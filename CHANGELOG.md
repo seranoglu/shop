@@ -1,5 +1,10 @@
 # Değişiklik günlüğü
 
+## 17 Aralık 2026 · ChatGPT · Müşteri yürüyüşü
+
+- Dwarf ve Elf kalça merkezleri geriye alındı. Adım uzunluğu, açıklığı, ayak yüksekliği, gövde salınımı ve yürüyüş hızı karaktere göre ayarlandı. Knight değerleri korundu.
+- Eklem ve satış testleri, iki yönde örs karşılaştırması ve dikey Canvas simülasyonu geçti. iPhone görsel kontrolü bekliyor.
+
 ## 17 Aralık 2026 · ChatGPT · Ses takibi
 
 - [Ses yenileme listesi](soundupg.md) oluşturuldu. Satış ve örs seslerinin kaynakları kodla karşılaştırıldı. Ortak geliştirme kurallarına listeyi güncelleme adımı eklendi.

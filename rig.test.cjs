@@ -73,4 +73,19 @@ for(const dt of [1/120,1/60,1/30,.1]){
  for(let i=0;i<2/dt;i++)R.advance(a,dt)
  close(R.state(a).sway,0)
 }
+// Foot spacing and shoulder width must not move the support center.
+for(const [i,s] of R.skins.entries()){
+ const center=[240,82,80,119][i]
+ for(const extra of [0,2]){
+  const skin={...s,shoulderSpan:s.shoulderSpan+extra,gait:{...s.gait,stance:s.gait.stance+extra}}
+  const p=R.pose(skin,{time:0})
+  close(p.pelvis[0],center)
+  close((p.legs[0].ankle[0]+p.legs[1].ankle[0])/2,center)
+ }
+ for(const ids of [[0],[4]])for(let k=0;k<64;k++){
+  const p=R.pose(s,{walk:true,time:k/30,dist:k*s.stride/64,purchase:{ids,armor:ids[0]===4,lift:0}})
+  close(p.pelvis[0],center)
+  for(const leg of p.legs)assert.ok(leg.ankle.every(Number.isFinite))
+ }
+}
 console.log('Rig tests passed')

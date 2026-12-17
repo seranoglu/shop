@@ -397,8 +397,9 @@ function customers(dt){
  }
  S.vis=S.vis.filter(a=>{
  if(a.receipt&&S.t-a.receipt.at<Sale.duration)return true
- if(a.leave)return !move(a,92,dt,1.6)
- if(!move(a,String(a.shop),dt,1.7))return true
+ const pace=Rig.skins[a.type+1].gait.pace
+ if(a.leave)return !move(a,92,dt,1.6*pace)
+ if(!move(a,String(a.shop),dt,1.7*pace))return true
  a.wait-=dt;if(a.wait>0)return true
  let r=O(a.shop),sum=0,count=0
  const ids=[]

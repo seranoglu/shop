@@ -35,3 +35,7 @@ Usta ve işçi aynı gövdeyi kullanır. Esnaf, Gezgin ve Kahraman kendi ölçü
 - Satış tek seferde hesaba geçer. Müşterinin receipt alanı ürün kimliklerini, tutarı ve oyun zamanını tutar. Kayıt yüklenirken ödeme ve ses tekrarlanmaz.
 - Gösterim 1,25 oyun saniyesi sürer. Müşteri ilk silahı tek elle kaldırır. İkinci silah diğer elindedir. Zırhı iki elle kaldırır ve taşır. Çıkarken kol pozu korunur. Satışsız çıkışta efekt üretilmez.
 - node sale.test.cjs komutuyla satış, kaldırma, kayıt yükleme ve çıkış davranışlarını denetle.
+
+## Müşteri yürüyüşleri
+
+Her gövdenin gait.center değeri kaynak görseldeki kalça merkezidir. Omuz genişliği, kalça eklemi uzaklığı (hipOffset) ve hareketsiz ayak açıklığının yarısı (stance) bu merkezi kaydırmaz. lift adım yüksekliğini, bend ve bounce diz bükülmesini etkileyen gövde alçalmasını, pace ise hareket hızını ayarlar. Yeni tipte bu değerleri yük taşırken ve boş yürürken denetle.

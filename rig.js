@@ -3,37 +3,41 @@
 const Rig=(()=>{
  const skins=[
   {id:1,w:480,h:480,center:240,floor:392,scale:.34,stride:61,heel:18,toe:30,
+   gait:{center:240,stance:21,hipOffset:7.56,lift:0.044,bend:3,bounce:2.3,pace:1},
    eyes:[[247,166,5],[272,164,4]],palm:15,
    neck:[235,199],shoulder:[202,227],elbow:[188,267],wrist:[201,310],
-   hip:[219,311],knee:[218,345],ankle:[218,377],span:21,
+   hip:[219,311],knee:[218,345],ankle:[218,377],shoulderSpan:53.55,
    head:'M155 80H320V214L265 209L245 205L211 194H155Z',
    torso:'M215 191L250 205L294 207L310 325L275 336L222 338L216 337L216 294L209 254L220 223L203 208Z',
    arm:'M204 208Q233 218 208 259Q206 280 191 286L166 289L156 246Z',
    sleeve:'M166 262Q178 228 204 252L207 278L216 302L215 324L189 324L181 301Z',
    leg:'M198 328L231 323L238 337L235 363Q219 384 200 365Z',
    boot:'M199 369L234 368L236 370L249 375L251 401H190Z'},
-  {id:'54d1',w:189,h:260,center:94,floor:257,scale:70/260,stride:36,heel:18,toe:39,
+  {id:'54d1',w:189,h:260,center:94,floor:257,scale:70/260,stride:29,heel:18,toe:39,
+   gait:{center:82,stance:19,hipOffset:8,lift:0.032,bend:2.3,bounce:1.55,pace:0.76},
    eyes:[[110,43,4],[135,39,3]],palm:16,
    neck:[100,86],shoulder:[61,110],elbow:[48,140],wrist:[50,166],
-   hip:[103,194],knee:[100,217],ankle:[98,237],span:17,
+   hip:[103,194],knee:[100,217],ankle:[98,237],shoulderSpan:43.35,
    head:'M0 0H189V100L162 104L155 128L121 138L102 121L90 101L71 84H0Z',
    torso:'M0 74L66 74L88 97L102 120L126 134L156 107L161 107L157 162L146 194L124 203L98 201L78 220L22 208Z',
    arm:'M25 122Q38 73 78 94L89 107L72 153L24 146Z',
    sleeve:'M26 123L50 122L73 132L66 177L35 183L27 162Z',
    leg:'M77 202L115 201L111 240L78 238Z',boot:'M78 229L110 227L118 232L144 239V260H79Z'},
-  {id:'54d5',w:145,h:260,center:73,floor:258,scale:83/260,stride:43,heel:13,toe:25,
+  {id:'54d5',w:145,h:260,center:73,floor:258,scale:83/260,stride:40,heel:13,toe:25,
+   gait:{center:80,stance:13,hipOffset:5,lift:0.039,bend:2.6,bounce:1.65,pace:0.96},
    eyes:[[104,48,5],[124,47,4]],palm:11,
    neck:[90,84],shoulder:[82,114],elbow:[84,143],wrist:[108,158],
-   hip:[85,193],knee:[85,219],ankle:[86,243],span:12,
+   hip:[85,193],knee:[85,219],ankle:[86,243],shoulderSpan:30.6,
    head:'M0 0H145V105L124 98L111 83L83 76L52 104L0 131Z',
    torso:'M0 119L49 102L80 76L118 88L121 111L120 175L145 191V207L102 214L65 211L42 220L0 202Z',
    arm:'M54 119L62 99L82 92L95 111L86 128L96 146L71 153Z',
    sleeve:'M68 130L82 117L94 136L119 153L117 165L103 168L74 156Z',
    leg:'M71 207H102L99 244H72Z',boot:'M73 237L99 237L103 240L115 245V260H72Z'},
   {id:'54d9',w:177,h:260,center:89,floor:258,scale:88/260,stride:49,heel:18,toe:35,
+   gait:{center:119,stance:17,hipOffset:6.12,lift:0.044,bend:3,bounce:2.3,pace:1},
    eyes:[[122,58,4],[142,58,3]],palm:14,
    neck:[96,89],shoulder:[78,115],elbow:[69,147],wrist:[92,180],
-   hip:[102,189],knee:[104,215],ankle:[103,242],span:17,
+   hip:[102,189],knee:[104,215],ankle:[103,242],shoulderSpan:43.35,
    head:'M0 0H177V101L143 96L137 113L115 117L93 93L0 79Z',
    torso:'M16 157L51 132L64 86L103 90L141 97L151 113L148 182L149 196L100 204L68 213L19 193Z',
    arm:'M45 133L53 95L75 85L102 95L117 122L101 138L85 160L46 154Z',
@@ -57,7 +61,7 @@ const Rig=(()=>{
  }
  // Roll around a stationary heel or toe, then solve the leg to that ankle.
  function footTarget(s,p,walk,center,side){
-  if(!walk)return {target:[center-side*s.span,s.ankle[1]],foot:0}
+  if(!walk)return {target:[center-side*s.gait.stance,s.ankle[1]],foot:0}
   const ease=x=>x*x*(3-2*x)
   const swing=Math.max(0,(p-.5)*2)
   const foot=p<.12 ? -.24*(1-ease(p/.12))
@@ -66,7 +70,7 @@ const Rig=(()=>{
    : p<.91 ? .50-.74*ease((p-.56)/.35)
    : -.24
   const pivot=foot>0?s.toe:-s.heel
-  const lift=Math.sin(Math.PI*swing)**2*s.h*.044
+  const lift=Math.sin(Math.PI*swing)**2*s.h*s.gait.lift
   const step=(p<=.5 ? .25-p : -.25+.5*ease(swing))*s.stride/s.scale
   const x=center+step
   return {target:turn([x,s.ankle[1]-lift],[x+pivot,s.floor-lift],foot),foot}
@@ -122,25 +126,25 @@ const Rig=(()=>{
   const breath=Math.sin(time*3.1+dist*.07)
 
   const hit=work?Math.pow((1+Math.cos((phase-impact)*tau))/2,3):0
-  const bob=walk?size*(3+2.3*Math.cos(2*tau*cycle)):0
+  const bob=walk?size*(s.gait.bend+s.gait.bounce*Math.cos(2*tau*cycle)):0
   const heavy=purchase?.armor,lift=purchase?.lift||0
   const loadLean=heavy ? -.08 : purchase ? -.03-.06*lift : crate ? -.085 : carry ? (dual ? -.055 : -.028) : 0
   const lean=work ? .04+.23*hit : inspect ? .09+.035*breath :
    .045*sway+loadLean+.012*breath
-  const pelvis=plus(s.hip,s.span,bob+size*2)
+  const pelvis=[s.gait.center,s.hip[1]+bob+size*2]
   const torso=p=>turn(plus(p,0,bob+size*2+(walk?0:breath*size)),pelvis,lean)
   const neck=torso(s.neck)
   const legs=[],arms=[]
   for(const side of [1,-1]){
    const p=(cycle+(side<0?.5:0))%1
    const {target,foot}=footTarget(s,p,walk,pelvis[0],side)
-   const hip=plus(pelvis,-side*s.span*.36,0)
+   const hip=plus(pelvis,-side*s.gait.hipOffset,0)
    const thigh=len(s.hip,s.knee),shin=len(s.knee,s.ankle)
    // Lower the hip on long steps so the planted boot remains on the ground.
    hip[1]=Math.max(hip[1],target[1]-Math.sqrt(Math.max(0,(thigh+shin)**2-(target[0]-hip[0])**2)))
    const [knee,ankle]=solve(hip,target,thigh,shin,-1)
    legs.push({hip,knee,ankle,foot})
-   const shoulder=torso(plus(s.shoulder,side<0?s.span*2.55+(purchase&&!heavy&&s.id==="54d1"?19:0):0,0))
+   const shoulder=torso(plus(s.shoulder,side<0?s.shoulderSpan+(purchase&&!heavy&&s.id==="54d1"?19:0):0,0))
    const a=len(s.shoulder,s.elbow),b=len(s.elbow,s.wrist)
    let targetHand=turn(plus(s.wrist,shoulder[0]-s.shoulder[0],shoulder[1]-s.shoulder[1]),shoulder,
     walk?side*.41*Math.cos(tau*cycle):.035*breath)
