@@ -1,0 +1,167 @@
+// Rest coordinates are in source pixels. The smith uses V8 frame 96 at 3x.
+// All skins use the same joint order and solver. Masks are cut once per skin.
+const Rig=(()=>{
+ const skins=[
+  {id:1,w:480,h:480,center:240,floor:392,scale:.34,stride:61,
+   neck:[235,199],shoulder:[202,227],elbow:[188,267],wrist:[201,310],
+   hip:[219,311],knee:[218,345],ankle:[218,377],span:21,
+   head:'M155 80H320V214L265 209L245 205L211 194H155Z',
+   torso:'M215 191L250 205L294 207L310 325L275 336L222 338L216 337L216 294L209 254L220 223L203 208Z',
+   arm:'M204 208Q233 218 208 259Q206 280 191 286L166 289L156 246Z',
+   sleeve:'M166 262Q178 228 204 252L207 278L216 302L215 324L189 324L181 301Z',
+   leg:'M198 328L231 323L238 337L235 369L195 367Z',
+   boot:'M200 357L234 359L236 370L249 375L251 401H190Z'},
+  {id:'54d1',w:189,h:260,center:94,floor:257,scale:70/260,stride:36,
+   neck:[100,86],shoulder:[61,110],elbow:[48,140],wrist:[50,166],
+   hip:[103,194],knee:[100,217],ankle:[98,237],span:17,
+   head:'M0 0H189V100L162 104L155 128L121 138L102 121L90 101L71 84H0Z',
+   torso:'M0 74L66 74L88 97L102 120L126 134L156 107L161 107L157 162L146 194L124 203L98 201L78 220L22 208Z',
+   arm:'M25 122Q38 73 78 94L89 107L72 153L24 146Z',
+   sleeve:'M26 123L50 122L73 132L66 177L35 183L27 162Z',
+   leg:'M77 202L115 201L111 240L78 238Z',boot:'M78 220L110 217L118 232L144 239V260H79Z'},
+  {id:'54d5',w:145,h:260,center:73,floor:258,scale:83/260,stride:43,
+   neck:[90,84],shoulder:[82,114],elbow:[84,143],wrist:[108,158],
+   hip:[85,193],knee:[85,219],ankle:[86,243],span:12,
+   head:'M0 0H145V105L124 98L111 83L83 76L52 104L0 131Z',
+   torso:'M0 119L49 102L80 76L118 88L121 111L120 175L145 191V207L102 214L65 211L42 220L0 202Z',
+   arm:'M54 119L62 99L82 92L95 111L86 128L96 146L71 153Z',
+   sleeve:'M68 130L82 117L94 136L119 153L117 165L103 168L74 156Z',
+   leg:'M71 207H102L99 244H72Z',boot:'M73 228L99 228L103 240L115 245V260H72Z'},
+  {id:'54d9',w:177,h:260,center:89,floor:258,scale:88/260,stride:49,
+   neck:[96,89],shoulder:[78,115],elbow:[69,147],wrist:[92,180],
+   hip:[102,189],knee:[104,215],ankle:[103,242],span:17,
+   head:'M0 0H177V101L143 96L137 113L115 117L93 93L0 79Z',
+   torso:'M16 157L51 132L64 86L103 90L141 97L151 113L148 182L149 196L100 204L68 213L19 193Z',
+   arm:'M45 133L53 95L75 85L102 95L117 122L101 138L85 160L46 154Z',
+   sleeve:'M47 147L64 135L86 141L103 173L111 187L91 196L68 176Z',
+   leg:'M84 200L122 199L117 245L85 244Z',boot:'M84 227L116 227L121 238L141 247V260H84Z'}
+ ]
+ const layers=new Map(),tau=2*Math.PI
+ const plus=([x,y],dx,dy)=>[x+dx,y+dy]
+ const angle=([x,y],[u,v])=>Math.atan2(v-y,u-x)
+ const len=([x,y],[u,v])=>Math.hypot(u-x,v-y)
+ function turn([x,y],[u,v],a){
+  const c=Math.cos(a),s=Math.sin(a)
+  return [u+(x-u)*c-(y-v)*s,v+(y-v)*c+(x-u)*s]
+ }
+ // Two-bone IK. Clamp the end target to the reachable annulus.
+ function solve(root,target,a,b,bend){
+  const d=Math.max(Math.abs(a-b)+1e-5,Math.min(a+b,len(root,target)))
+  const theta=angle(root,target)
+  const phi=theta+bend*Math.acos(Math.max(-1,Math.min(1,(d*d+a*a-b*b)/(2*d*a))))
+  return [plus(root,a*Math.cos(phi),a*Math.sin(phi)),plus(root,d*Math.cos(theta),d*Math.sin(theta))]
+ }
+ function pose(s,{time,dist=0,walk,work,carry,crate,phase=0,impact=.69,inspect=false}){
+  const size=s.h/260, stride=s.stride
+  const cycle=walk?dist/stride:0
+  const breath=Math.sin(time*3.1+dist*.07)
+
+  const hit=work?Math.pow((1+Math.cos((phase-impact)*tau))/2,3):0
+  const bob=walk?size*(3+2.3*Math.cos(2*tau*cycle)):0
+  const lean=work ? .04+.23*hit : inspect ? .09+.035*breath : walk ? .04 : .012*breath
+  const pelvis=plus(s.hip,s.span,bob+size*2)
+  const torso=p=>turn(plus(p,0,bob+size*2+(walk?0:breath*size)),pelvis,lean)
+  const neck=torso(s.neck)
+  const legs=[],arms=[]
+  for(const side of [1,-1]){
+   const p=(cycle+(side<0?.5:0))%1
+   const lift=walk&&p>.5?Math.sin((p-.5)*tau):0
+   const step=walk?(p<.5?.25-p:-.25+.5*(1-Math.cos((p-.5)*tau))/2)*stride/s.scale:-side*s.span
+   const hip=plus(pelvis,-side*s.span*.36,0)
+   const target=[pelvis[0]+step,s.ankle[1]-lift*size*9]
+   const thigh=len(s.hip,s.knee),shin=len(s.knee,s.ankle)
+   // Lower the hip on long steps so the planted boot remains on the ground.
+   hip[1]=Math.max(hip[1],target[1]-Math.sqrt(Math.max(0,(thigh+shin)**2-(target[0]-hip[0])**2)))
+   const [knee,ankle]=solve(hip,target,thigh,shin,-1)
+   legs.push({hip,knee,ankle,foot:lift*.22})
+   const shoulder=torso(plus(s.shoulder,side<0?s.span*2.55:0,0))
+   const a=len(s.shoulder,s.elbow),b=len(s.elbow,s.wrist)
+   let targetHand=turn(plus(s.wrist,shoulder[0]-s.shoulder[0],shoulder[1]-s.shoulder[1]),shoulder,
+    walk?side*.41*Math.cos(tau*cycle):.035*breath)
+   if(work)targetHand=side>0?[270+15*hit,194+57*hit]:[319,272]
+   else if(crate||carry)targetHand=plus(shoulder,side>0?61:58,side>0?55:30)
+   const [elbow,wrist]=solve(shoulder,targetHand,a,b,1)
+   arms.push({shoulder,elbow,wrist})
+  }
+  return {pelvis,neck,legs,arms,lean,head:lean+.025*breath,hit}
+ }
+ function prepare(s,art){
+  const parts={}
+  for(const key of ['head','torso','thigh','shin','boot','arm','sleeve']){
+   const c=document.createElement('canvas');c.width=s.w;c.height=s.h
+   const ctx=c.getContext('2d')
+   if(key==='thigh'||key==='shin'){
+    const cut=s.knee[1]
+    ctx.beginPath()
+    if(key==='thigh')ctx.rect(0,0,s.w,cut+6)
+    else ctx.rect(0,cut-6,s.w,s.h)
+    ctx.clip()
+    ctx.clip(new Path2D(s.leg))
+   }else ctx.clip(new Path2D(s[key]))
+   if(s.id===1)ctx.drawImage(art[1],960,1440,160,160,0,0,480,480)
+   else ctx.drawImage(art[s.id],0,0)
+   parts[key]=c
+  }
+  layers.set(s,parts)
+  return parts
+ }
+ function draw(g,art,index,opt){
+  const s=skins[index],parts=layers.get(s)||prepare(s,art),p=pose(s,opt)
+  const scale=opt.employee ? .30 : s.scale
+  g.scale(scale,scale);g.translate(-s.center,-s.floor)
+  function part(key,origin,to,rotation){
+   g.save();g.translate(...to);g.rotate(rotation);g.drawImage(parts[key],-origin[0],-origin[1]);g.restore()
+  }
+  function bone(key,a,b,start,end){part(key,a,start,angle(start,end)-angle(a,b))}
+  function leg({hip,knee,ankle,foot}){
+   // Overlap the hidden upper leg under the apron during wide steps.
+   g.save();g.lineCap='round';g.strokeStyle=['#59301b','#462418','#48291c','#514855'][index]
+   g.lineWidth=[32,30,24,29][index];g.beginPath()
+   g.moveTo(hip[0],Math.min(hip[1],p.pelvis[1])-s.h*.035)
+   g.lineTo(...knee);g.stroke();g.restore()
+   bone('thigh',s.hip,s.knee,hip,knee)
+   bone('shin',s.knee,s.ankle,knee,ankle)
+   part('boot',s.ankle,ankle,foot)
+  }
+  function arm({shoulder,elbow,wrist}){
+   bone('arm',s.shoulder,s.elbow,shoulder,elbow)
+   bone('sleeve',s.elbow,s.wrist,elbow,wrist)
+  }
+  leg(p.legs[1]);leg(p.legs[0])
+  arm(p.arms[1])
+  if(index===0){
+   g.save();g.translate(...p.neck);g.rotate(p.lean)
+   g.fillStyle='#492414';g.beginPath();g.roundRect(-33,44,49,88,10);g.fill()
+   g.fillStyle='#713c20';g.fillRect(-30,60,25,63);g.restore()
+  }
+  part('torso',s.neck,p.neck,p.lean)
+  if(opt.employee){
+   g.save();g.translate(...p.neck);g.rotate(p.lean)
+   g.fillStyle='#225674';g.fillRect(-34,60,82,16)
+   g.fillStyle='#ffce76';g.fillRect(17,60,10,16);g.restore()
+  }
+  part('head',s.neck,p.neck,p.head)
+  if(opt.crate){
+   const [x,y]=p.arms[0].wrist
+   g.drawImage(art[1],81,2636,30,21,x-12,y-64,90,63)
+  }
+  if(opt.work){
+   const [x,y]=p.arms[0].wrist,[u,v]=p.arms[1].wrist
+   g.save();g.translate(x,y);g.rotate(-1.08*(1-p.hit))
+   g.fillStyle='#482311';g.fillRect(-8,-7,108,14)
+   g.fillStyle='#b77038';g.fillRect(-6,-4,96,6)
+   g.fillStyle='#452419';g.fillRect(78,-25,32,47)
+   g.fillStyle='#af6233';g.fillRect(82,-21,24,39)
+   g.fillStyle='#df9758';g.fillRect(83,-20,22,6);g.restore()
+   g.fillStyle='#562f21';g.fillRect(u+12,v-5,76,11)
+   g.fillStyle='#ffbf79';g.fillRect(u+25,v-3,62,6)
+  }
+  arm(p.arms[0])
+  for(const item of opt.items||[]){
+   const far=opt.items.length>1&&item.hand===1
+   g.save();grip(g,p.arms[far?1:0].wrist,item.image,far,item.it.id);g.restore()
+  }
+  return p
+ }
+ return {draw,pose,skins,solve}
+})()

@@ -696,34 +696,25 @@ function actor(a){
  let x=a.x??X(a.p),y=(a.y??Y(a.p))+18
  if(a===S.hero&&S.jobs[0]?.run){
  let o=O(benchId(S.jobs[0].id)),dir=a.dir
- const point=workPoint(o,dir);x=point.x-dir*46;y=point.y+34
+ const point=workPoint(o,dir);x=point.x-dir*46;y=point.y+40
  }
  shadow(x,y,32,9);g.save();g.translate(x,y)
- if(a!==S.hero&&a!==S.worker){
- g.scale(a.dir,1);let k=a.type*4+(a.walk?Math.floor(a.dist/16)%4:1),im=art['54d'+k],h=[70,83,88][a.type],w=h*im.width/im.height
- g.drawImage(im,-w/2,-h,w,h);g.restore();return}
- let employee=a===S.worker,j=S.jobs[0],work=!employee&&j?.run,load=S.delivery?.role===courier(a)?S.delivery.goods:null,car=!work&&load?.length,idx=Math.floor((a.dist||0)/61*32)%32
- let hauling=(!employee&&j?.picked&&!j.run&&!car)||S.haul?.load&&a===(S.haul.role==='hero'?S.hero:S.worker)
- let n=hauling?160+(a.walk?idx:8):work?64+Math.floor(j.time%1*32):a.walk?(car?32:0)+idx:(car?128:96)+Math.floor(S.t*20)%32
+ const employee=a===S.worker,hero=a===S.hero,visitor=!hero&&!employee
+ const j=S.jobs[0],work=hero&&j?.run
+ const load=!visitor&&!work&&S.delivery?.role===courier(a)?S.delivery.goods:null
+ const crate=!visitor&&!work&&((hero&&j?.picked&&!load?.length)||
+  (S.haul?.load&&a===(S.haul.role==='hero'?S.hero:S.worker)))
  if(employee){
-  g.fillStyle='#251910';g.beginPath();g.arc(0,-106,12,0,7);g.fill();g.fillStyle='#ffc561';g.font='bold 16px system-ui';g.textAlign='center';g.fillText(due()?'!':'◆',0,-100)
-  
+  g.fillStyle='#251910';g.beginPath();g.arc(0,-106,12,0,7);g.fill()
+  g.fillStyle='#ffc561';g.font='bold 16px system-ui';g.textAlign='center'
+  g.fillText(due()?'!':'◆',0,-100)
  }
- g.scale(a.dir*(employee?.30:.34),employee?.30:.34)
- if(car&&!hauling) carryPose(g,art[1],n,load.length>1)
- else g.drawImage(art[1],n%10*160,Math.floor(n/10)*160,160,160,-240,-373,480,460)
- if(employee){
-  let b=a.walk?Math.sin(idx*Math.PI/8)*4:0
-  g.fillStyle='#225674';g.beginPath();g.moveTo(-37,-180+b);g.lineTo(53,-180+b);g.lineTo(44,-158+b);g.lineTo(-26,-160+b);g.fill()
-  g.fillStyle='#ffce76';g.fillRect(12,-178+b,10,16)
- }
- if(car&&!hauling){
-   for(const part of [...load].reverse()){
-    g.save()
-    grip(g,n,art[icon(part.it.id)],load.length>1&&part.hand===1,part.it.id)
-    g.restore()
-   }
- }
+ g.scale(a.dir,1)
+ Rig.draw(g,art,visitor?a.type+1:0,{
+  employee,time:S.t,dist:a.dist,walk:a.walk&&!work,work,
+  phase:work?j.time%1:0,impact:impactTime,inspect:visitor&&!a.walk&&!a.leave,
+  crate,carry:!!load?.length,items:crate?[]:load?.map(part=>({...part,image:art[icon(part.it.id)]}))
+ })
  g.restore()
  if(work){
  let p=j.time/dur[j.id];g.save();g.translate(x,Math.max(134,y-131))
@@ -802,7 +793,7 @@ function fail(reason,file,line){
  el.querySelector('p').textContent=tr('Sürüm 18.0 · '+(line?'Satır '+line+' · ':'')+String(reason?.message||reason).slice(0,120))
 }
 window.onerror=fail
-Promise.all(['bg','bin','store0','store1','store2','store3','armbench','spear','armor','leather',1,2,...Array.from({length:14},(_,i)=>'54d'+i),...Array.from({length:8},(_,i)=>'341'+i),...Array.from({length:4},(_,i)=>'8bd'+i)].map(id=>new Promise((yes,no)=>{
+Promise.all(['bg','bin','store0','store1','store2','store3','armbench','spear','armor','leather',1,2,'54d1','54d5','54d9','54d12','54d13',...Array.from({length:8},(_,i)=>'341'+i),...Array.from({length:4},(_,i)=>'8bd'+i)].map(id=>new Promise((yes,no)=>{
  const url='assets/'+id+(id=='bg'?'.webp':['store3','armbench','spear','armor','leather'].includes(id)?'.svg':'.webp')
  let tries=0
  function start(){

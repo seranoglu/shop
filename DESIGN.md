@@ -137,7 +137,14 @@ Prototipte yürüme emri aktif iş ve öncelikli stok yenilemesi bitince uygulan
 - Oyun genelinde ürünler sade, tür ve ölçü belirten adlar taşır. İlk örnekler Kısa Kılıç, Uzun Kılıç ve Çift Elli Kılıç.
 - Her kılıç türü için oyun içi demir maliyetine ek olarak bir odun ayrılır. İptal edilen bekleyen işin iki kaynağı da geri gelir. Demir simgesi gri külçelerdir.
 - İlk deneme için başlangıç değerleri 24 altın, 6 demir külçesi ve 3 odun. İlk raf yuvası Kısa Kılıç için ayrılmıştır.
-- Animasyon referansı V8. Elde taşıma ve kasada taşıma ayrı hareketlerdir. Tarayıcı prototipinde iskelet animasyonlarından önceden üretilmiş kareler kullanılır.
+- Animasyon referansı V8. Elde taşıma ve kasada taşıma ayrı hareketlerdir. Hareketler çalışma anında rig.js ile hesaplanır. V8 atlası ve müşteri görselleri eklem parçalarının kaynağıdır.
+
+### Karakter ekleme
+
+- Usta ve işçi aynı gövdeyi kullanır. Müşteri tipleri sırasıyla Esnaf, Gezgin, Kahraman olarak tanımlıdır.
+- Yeni tip için rig.js içindeki skins listesine kaynak görsel, ölçüler, zemin, adım uzunluğu, boyun, omuz, dirsek, bilek, kalça, diz ve ayak bileği koordinatları ile parça maskelerini ekle. Görseli game.js yükleme listesine al. Gizli üst bacak rengini de ayarla.
+- Rig.pose yürüyüş mesafesinden adım fazını, zamandan nefes ve eğilmeyi üretir. İki kemikli ters kinematik kol ve bacak uzunluklarını korur. Ürünler bileğe bağlanır. Darbe anı kıvılcım ve sesle ortaktır.
+- node rig.test.cjs ile eklem uzunluklarını ve darbe pozunu doğrula.
 - Aktardan alınan bitkisel hammaddenin Türkçe adı Şifalı Ot, deposunun adı Ot sepeti. İngilizcede Herb ve Herb Basket kullanılır.
 - Ürün satış fiyatı sabit hammadde fiyatlarından türetilir. Tüccar indirimi veya alış fiyatı ürün değerini etkilemez.
 - Oyun ilk açılışta cihazın dilini kullanır. Oyuncunun seçtiği dil kaydedilir ve önceliklidir.

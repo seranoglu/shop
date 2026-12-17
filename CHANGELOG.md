@@ -1,5 +1,10 @@
 # Değişiklik günlüğü
 
+## 17 Aralık 2026 · ChatGPT · Ortak iskelet
+
+- Usta, işçi ve üç müşteri aynı iki kemikli IK çözücüsünü kullanıyor. Ürünler el bileğine, örs hareketi vuruş anına bağlandı.
+- Sözdizimi, 2880 poz ve dikey Node Canvas simülasyonu geçti. Karakter görselleri gerçek, çevre ve ürün görselleri testte yer tutucuydu. Üretim, satış, ikili taşıma, kasa ve kayıt yükleme denendi. iOS ve tarayıcı doğrulaması bekliyor.
+
 ## 17 Aralık 2026 · ChatGPT
 
 - Örs kıvılcımlarına Kazma-8 kaydından tok ve kısa çınlamalı vuruş eklendi. Perde ±%5 değişiyor.
