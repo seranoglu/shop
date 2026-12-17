@@ -1,0 +1,761 @@
+'use strict'
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),g=canvas.getContext('2d'),art={},key='ocak.v2'
+const products=['Kısa Kılıç','Uzun Kılıç','Çift Elli Kılıç','Mızrak','Deri Zırh'],dur=[6,10,14,9,12],cost=[2,3,5,1,0],wood=[1,1,1,4,0],rates=[3,2,2,4],valueOfItem=(i,u=rates)=>i===4?3*u[3]:cost[i]*u[0]+wood[i]*u[1],icon=i=>i===4?'armor':i===3?'spear':2,matIcon=i=>i===3?'leather':'54d'+(12+i),grade=['Kusurlu','Sıradan','Kaliteli','Üstün','Usta işi','Efsanevi'],colors=['#b3ada6','#fff','#7de077','#68c8ff','#de95ff','#ffd669'],places=['Maden','Keresteci','Aktar','Tabakhane','Banka'],res=['Demir külçesi','Odun','Herb','Deri'],groups=['Esnaf','Gezgin','Kahraman'],names=['Demirci örsü','Satış rafı','Ürün kasası','Hammadde kasası','Zırh tezgahı']
+const fresh=()=>({t:0,bench:[0,0],gold:24,m:[6,3,0,0],armor:[],armorXP:0,spearXP:0,bag:[],jobs:[],output:[],xp:0,sales:0,rep:[0,0,0],sold:[0,0,0,0,0],log:[],loan:0,tech:false,rare:false,hero:{p:59,dir:1},objects:[{k:0,p:38,l:0},{k:1,p:16,l:0,slots:[0,-1,-1,-1],items:[null,null,null,null]},{k:2,p:64,l:0},{k:3,p:7,l:0,mat:0},{k:3,p:6,l:0,mat:1},{k:3,p:5,l:0,mat:2},{k:3,p:4,l:0,mat:3}],next:20,vis:[],bought:0})
+let S=fresh(),stored=true
+try{S=JSON.parse(localStorage.getItem(key))||S}catch{stored=false}
+S.m[3]??=0;S.armor??=[];S.armorXP??=0;S.spearXP??=0;S.sold[3]??=0;S.sold[4]??=0
+if(S.avg)S.avg[3]??=4
+const armIndex=()=>S.objects.findIndex(o=>o.k===4),benchId=i=>i===4?armIndex():0,stock=id=>id===0?S.output:S.armor,waiting=id=>S.jobs.filter(j=>benchId(j.id)===id).length
+// Older saves subtracted reservations immediately. Convert them back to physical inventory once.
+if(!S.bench){
+ S.bench=[0,0]
+ for(const j of S.jobs)if(!j.run){S.m[0]+=cost[j.id];S.m[1]++}
+}
+if(!Number.isInteger(S.gold)){S.gold=Math.ceil(S.gold);save()}
+let lang='en'
+try{if(localStorage.getItem('forge.lang')==='tr')lang='tr'}catch{}
+const english={"Kısa Kılıç": "Short Sword", "Uzun Kılıç": "Long Sword", "Çift Elli Kılıç": "Two Handed Sword", "Mızrak": "Spear", "Deri Zırh": "Leather Armor", "Kusurlu": "Flawed", "Sıradan": "Common", "Kaliteli": "Fine", "Üstün": "Superior", "Usta işi": "Masterwork", "Efsanevi": "Legendary", "Maden": "Mine", "Keresteci": "Lumberyard", "Aktar": "Herbalist", "Tabakhane": "Tannery", "Banka": "Bank", "Demir külçesi": "Iron Ingot", "Odun": "Wood", "Deri": "Leather", "Esnaf": "Merchant", "Gezgin": "Traveler", "Kahraman": "Hero", "Demirci örsü": "Blacksmith’s Anvil", "Satış rafı": "Display Rack", "Ürün kasası": "Item Chest", "Hammadde kasası": "Material Chest", "Zırh tezgahı": "Armor Bench", "Örs kasası": "Anvil bin", "Örs": "Anvil", "Ana kasalar": "Storage", "Yolda": "In transit", "Sıraya ayrılan": "Reserved", "demir": "iron", "odun": "wood", "deri": "leather", "herb": "herb", "demir külçesi": "iron ingot", "üretim daha gerekli": "more crafts needed", "Sıra dolu": "Queue full", "Deri eksik · Tabakhaneye uğra": "Need leather · Visit the tannery", "Demir külçesi eksik · Kasabada madene uğra": "Need iron · Visit the mine", "Odun eksik · Keresteciye uğra": "Need wood · Visit the lumberyard", "açıldı": "unlocked", "İşçi ekibe katıldı": "Worker hired", "İşçi maaşını aldı": "Worker paid", "altın": "gold", "Satış tamamlandı": "Sale complete", "Tüccar geldi": "Trader arrived", "Ürün yolda · Teslimi bekle": "Item in transit · Wait for delivery", "Ürün kasası dolu": "Item chest full", "Ürün kasaya taşınacak": "Returning item to chest", "Yalnızca tüm parti alınabilir": "Full batch only", "Altın yetersiz": "Not enough gold", "kasasında yer yok": "storage full", "Tüccarın stoğu tükendi": "Trader sold out", "Üretiliyor": "Crafting", "iptal": "cancel", "ve": "and", "Tezgah ayrıntıları": "Bench details", "Üretimi kapat": "Close crafting", "Kasayı yönet": "Manage chest", "Kapat": "Close", "Kasa boş.": "Chest empty.", "Geliştir": "Upgrade", "Ayarlar": "Settings", "Dil": "Language", "Yardım": "Help", "Sıra": "Queue", "Üretime dön": "Back to crafting", "Örste hazır": "Ready at the anvil", "üretim": "crafted", "sn": "sec", "Açık": "Unlocked", "Bir yuva ve ürün seç. Silik simge, stok bekleyen yuvayı gösterir.": "Choose a slot and an item. A faded icon means the slot is waiting for stock.", "Boş": "Empty", "Kısa": "Short", "Uzun": "Long", "Çift": "Two-Handed", "İade": "Returning", "Sıradan kalite için tahmini fiyatlar": "Estimated prices for common items", "Kasada": "In chest", "adet": "units", "Atandı": "Assigned", "Ata": "Assign", "Yuvayı boşalt": "Clear slot", "ürün · Atanan ürünleri usta rafa taşır.": "items · Assigned items are carried to the rack.", "Yuvalara dön": "Back to slots", "Yeni raf": "New rack", "Demir kasası": "Iron Chest", "Odun istifliği": "Wood Rack", "Herb sepeti": "Herb Basket", "Deri kasası": "Leather Chest", "Kasa": "Chest", ". seviye": " level", "Ayrılan": "Reserved", "Kullanılabilir toplam": "Total available", "Ustanın defteri": "Workshop Ledger", "Gün": "Day", "satış": "sales", "Düz işçi": "Worker", "Günlük ücret": "Daily wage", "Günlük": "Daily", "Bekleyen maaş": "Wages due", "Silah ustalığı": "Weapon mastery", "Kılıç ustalığı": "Sword mastery", "Mızrak ustalığı": "Spear mastery", "Zırh ustalığı": "Armor mastery", "Tüccarlık": "Trading", "Sv.": "Lv.", "İtibar": "Reputation", "Bu tarayıcıya otomatik kaydedilir.": "Autosaved in this browser.", "Tarayıcı kayda izin vermedi.": "Browser storage is unavailable.", "Yeni oyun": "New game", "Kayıt silinsin mi?": "Erase saved game?", "Yeni oyun mevcut dükkânın yerine geçer.": "A new game will replace your current shop.", "Evet, sıfırla": "Yes, reset", "İlk satışın": "Your first sale", "1. Örse dokun ve ilk simgeden Kısa Kılıç üret. Büyük külçe yığını beş demirdir. İlk raf yuvası hazır.": "1. Tap the anvil and choose the first icon to craft a Short Sword. A stack represents five iron ingots. The first rack slot is ready.", "2. Sol üstteki rafa dokunarak boş yuvalara ürün ata. Müşteriler otomatik ödeme yapar.": "2. Tap the upper-left rack to assign items to empty slots. Customers pay automatically.", "3. Kırmızı kasa ürünler içindir. Demir, odun, deri ve herb ayrı kasalarda tutulur. Kapıdan kasabaya çıkıp madenden külçe ve keresteciden odun al.": "3. The red chest stores finished items. Iron, wood, leather and herbs have separate storage. Visit town to buy iron at the mine and wood at the lumberyard.", "4. Eşyayı taşımak için basılı tut. Zemine dokunarak yürü. Bekleyen üretimi örs üstündeki simgeden iptal et.": "4. Hold furniture to move it. Tap the floor to walk. Tap a queued icon above a bench to cancel it.", "Örste iki ürün birikince ya da sıra boşalınca ürünler taşınır. Örste 8 demirden veya 2 odundan az kaldığında ikmal yapılır. Üst çubukta kasalar, taşınan ve örsteki kullanılabilir toplam görünür. Kasabada satış sürer. Defter, yardım ve yerleşim açıkken zaman durur.": "Items are carried away in pairs or when the queue is empty. The anvil is restocked below 8 iron or 2 wood, or when a recipe needs more. The top bar shows available materials across storage, transit and the anvil. Sales continue in town. The ledger, help, settings and layout mode pause time.", "Zırh tezgahını ürün kasasının ayarlarından kur. Deriyi tabakhaneden al.": "Build an Armor Bench from the item chest settings. Buy leather at the tannery.", "Anladım": "Got it", "Örse malzeme, satış raflarına ürün taşır.": "Carries supplies to the anvil and items to the racks.", "İşe alım": "Hiring cost", "Her yeni gün yanına gelip ücretini alır. Kasabadaysan dönüşünü bekler. Ücreti ödenene kadar çalışmaz.": "The worker collects wages at the start of each day and waits for your return if you are in town. Work stops until wages are paid.", "Ekibinde": "Hired", "İşe al": "Hire", "Kasaba bankası": "Town Bank", "50 altın borç · Her yeni gün 5 altın basit faiz.": "Borrow 50 gold. Interest adds 5 gold each day.", "Borcu kapat": "Repay loan", "50 altın al": "Borrow 50 gold", "Gezgin tüccar": "Traveling Trader", "Tek parti": "One batch", "Tümünü al": "Buy all", "Sandıkta yeterli yer yok.": "Not enough storage space.", "Stok": "Stock", "gün": "day", "Gece": "Night", "Gündüz": "Daylight", "Zaman durdu": "Paused", "Dükkâna dön": "Back to shop", "Kasaba": "Town", "Tüccar": "Trader", "Yeşil alana dokun, ardından onayla": "Tap a green tile, then confirm", "Kasabada satışlar sürüyor": "Sales continue while you’re in town", "İşçi maaş bekliyor": "Wages due", "Ürün taşınıyor": "Carrying items", "Zırh tezgahı dolu": "Armor bench full", "Örste iki ürün hazır": "Two items ready at the anvil", "Örs dolu · Rafta veya kasada yer aç": "Anvil full · Free up rack or chest space", "İşçi": "Worker", "Usta": "Smith", "Örs ikmali": "Restocking anvil", "Tezgaha gidiliyor": "Heading to bench", "İlk üretim için örse dokun": "Tap the anvil to start crafting", "Eksik malzemeler için kasabaya git": "Visit town for supplies", "İlk müşteriyi bekle": "Waiting for the first customer", "Üretim bitince tezgahı taşı": "Move the bench after crafting", "Keresteciden 4 odun al": "Get 4 wood at the lumberyard", "Dikey": "Vertical", "Yatay": "Horizontal", "Taşıma bitince tekrar dene": "Try again after delivery", "İş bitince yürüyecek": "Will walk after crafting", "Atölye açılamadı": "Could not open workshop", "Yeniden dene": "Retry", "Sürüm": "Version", "Satır": "Line", "Görsel yüklenemedi": "Could not load image", "Defter": "Ledger", "Herb": "Herb"}
+const vocabulary=new RegExp("Örste\\ iki\\ ürün\\ birikince\\ ya\\ da\\ sıra\\ boşalınca\\ ürünler\\ taşınır\\.\\ Örste\\ 8\\ demirden\\ veya\\ 2\\ odundan\\ az\\ kaldığında\\ ikmal\\ yapılır\\.\\ Üst\\ çubukta\\ kasalar,\\ taşınan\\ ve\\ örsteki\\ kullanılabilir\\ toplam\\ görünür\\.\\ Kasabada\\ satış\\ sürer\\.\\ Defter,\\ yardım\\ ve\\ yerleşim\\ açıkken\\ zaman\\ durur\\.|3\\.\\ Kırmızı\\ kasa\\ ürünler\\ içindir\\.\\ Demir,\\ odun,\\ deri\\ ve\\ herb\\ ayrı\\ kasalarda\\ tutulur\\.\\ Kapıdan\\ kasabaya\\ çıkıp\\ madenden\\ külçe\\ ve\\ keresteciden\\ odun\\ al\\.|4\\.\\ Eşyayı\\ taşımak\\ için\\ basılı\\ tut\\.\\ Zemine\\ dokunarak\\ yürü\\.\\ Bekleyen\\ üretimi\\ örs\\ üstündeki\\ simgeden\\ iptal\\ et\\.|1\\.\\ Örse\\ dokun\\ ve\\ ilk\\ simgeden\\ Kısa\\ Kılıç\\ üret\\.\\ Büyük\\ külçe\\ yığını\\ beş\\ demirdir\\.\\ İlk\\ raf\\ yuvası\\ hazır\\.|Her\\ yeni\\ gün\\ yanına\\ gelip\\ ücretini\\ alır\\.\\ Kasabadaysan\\ dönüşünü\\ bekler\\.\\ Ücreti\\ ödenene\\ kadar\\ çalışmaz\\.|2\\.\\ Sol\\ üstteki\\ rafa\\ dokunarak\\ boş\\ yuvalara\\ ürün\\ ata\\.\\ Müşteriler\\ otomatik\\ ödeme\\ yapar\\.|Zırh\\ tezgahını\\ ürün\\ kasasının\\ ayarlarından\\ kur\\.\\ Deriyi\\ tabakhaneden\\ al\\.|Bir\\ yuva\\ ve\\ ürün\\ seç\\.\\ Silik\\ simge,\\ stok\\ bekleyen\\ yuvayı\\ gösterir\\.|50\\ altın\\ borç\\ ·\\ Her\\ yeni\\ gün\\ 5\\ altın\\ basit\\ faiz\\.|Demir\\ külçesi\\ eksik\\ ·\\ Kasabada\\ madene\\ uğra|Örse\\ malzeme,\\ satış\\ raflarına\\ ürün\\ taşır\\.|ürün\\ ·\\ Atanan\\ ürünleri\\ usta\\ rafa\\ taşır\\.|Yeni\\ oyun\\ mevcut\\ dükkânın\\ yerine\\ geçer\\.|Sıradan\\ kalite\\ için\\ tahmini\\ fiyatlar|Örs\\ dolu\\ ·\\ Rafta\\ veya\\ kasada\\ yer\\ aç|Bu\\ tarayıcıya\\ otomatik\\ kaydedilir\\.|Yeşil\\ alana\\ dokun,\\ ardından\\ onayla|Eksik\\ malzemeler\\ için\\ kasabaya\\ git|Deri\\ eksik\\ ·\\ Tabakhaneye\\ uğra|Odun\\ eksik\\ ·\\ Keresteciye\\ uğra|Yalnızca\\ tüm\\ parti\\ alınabilir|Tarayıcı\\ kayda\\ izin\\ vermedi\\.|Üretim\\ bitince\\ tezgahı\\ taşı|Ürün\\ yolda\\ ·\\ Teslimi\\ bekle|İlk\\ üretim\\ için\\ örse\\ dokun|Taşıma\\ bitince\\ tekrar\\ dene|Sandıkta\\ yeterli\\ yer\\ yok\\.|Kasabada\\ satışlar\\ sürüyor|Tüccarın\\ stoğu\\ tükendi|Keresteciden\\ 4\\ odun\\ al|Ürün\\ kasaya\\ taşınacak|Kullanılabilir\\ toplam|Örste\\ iki\\ ürün\\ hazır|İş\\ bitince\\ yürüyecek|üretim\\ daha\\ gerekli|İlk\\ müşteriyi\\ bekle|İşçi\\ ekibe\\ katıldı|Tezgah\\ ayrıntıları|Kayıt\\ silinsin\\ mi\\?|İşçi\\ maaş\\ bekliyor|Görsel\\ yüklenemedi|İşçi\\ maaşını\\ aldı|kasasında\\ yer\\ yok|Zırh\\ tezgahı\\ dolu|Tezgaha\\ gidiliyor|Satış\\ tamamlandı|Ürün\\ kasası\\ dolu|Atölye\\ açılamadı|Çift\\ Elli\\ Kılıç|Hammadde\\ kasası|Ustanın\\ defteri|Mızrak\\ ustalığı|Sıraya\\ ayrılan|Altın\\ yetersiz|Odun\\ istifliği|Silah\\ ustalığı|Kılıç\\ ustalığı|Kasaba\\ bankası|Ürün\\ taşınıyor|Demir\\ külçesi|demir\\ külçesi|Üretimi\\ kapat|Yuvayı\\ boşalt|Bekleyen\\ maaş|Zırh\\ ustalığı|Evet,\\ sıfırla|Gezgin\\ tüccar|Demirci\\ örsü|Zırh\\ tezgahı|Tüccar\\ geldi|Kasayı\\ yönet|Yuvalara\\ dön|Demir\\ kasası|Günlük\\ ücret|Yeniden\\ dene|Ürün\\ kasası|Ana\\ kasalar|Üretime\\ dön|Örste\\ hazır|Herb\\ sepeti|Deri\\ kasası|İlk\\ satışın|Borcu\\ kapat|50\\ altın\\ al|Zaman\\ durdu|Dükkâna\\ dön|Kısa\\ Kılıç|Uzun\\ Kılıç|Satış\\ rafı|Örs\\ kasası|Üretiliyor|Örs\\ ikmali|Deri\\ Zırh|Keresteci|Tabakhane|Sıra\\ dolu|Kasa\\ boş\\.|Tüccarlık|Yeni\\ oyun|Tek\\ parti|Tümünü\\ al|Kaliteli|Usta\\ işi|Efsanevi|Kahraman|Geliştir|Yeni\\ raf|\\.\\ seviye|Düz\\ işçi|İşe\\ alım|Ekibinde|Kusurlu|Sıradan|Ayarlar|Ayrılan|Anladım|Mızrak|Gezgin|açıldı|Yardım|üretim|Kasada|Atandı|Günlük|İtibar|İşe\\ al|Gündüz|Kasaba|Tüccar|Defter|Üstün|Maden|Aktar|Banka|Esnaf|Yolda|demir|altın|iptal|Kapat|satış|Dikey|Yatay|Sürüm|Satır|Odun|Deri|odun|deri|herb|Sıra|Açık|Kısa|Uzun|Çift|İade|adet|Kasa|Stok|Gece|İşçi|Usta|Herb|Örs|Dil|Boş|Ata|Gün|Sv\\.|gün|ve|sn",'g')
+function tr(s){return lang==='tr'?s:String(s).replace(vocabulary,(m,i,t)=>m==='ve'&&t[i-1]!==' '?m:english[m])}
+function setLang(l){
+ lang=l;try{localStorage.setItem('forge.lang',l)}catch{}
+ $('msg').textContent='';labels();refresh();hud()
+}
+function labels(){
+ document.documentElement.lang=lang;document.title='shop'
+ $('start').innerHTML=document.title+'<br>'+(lang==='tr'?'Atölye açılıyor…':'Opening workshop…')
+ $('ledger').textContent=tr('Defter');$('settings').setAttribute('aria-label',tr('Ayarlar'))
+ res.forEach((r,i)=>$('m'+i).previousElementSibling.alt=tr(r))
+ buildTown()
+}
+function save(){try{localStorage.setItem(key,JSON.stringify(S))}catch{stored=false}}
+let panel='',obj=1,slot=0,stop=false,speed=1,town=false,edit=null,manual=null,toastEnd=0,clockTime=0,lastQ='',press=null,lastSave=0
+const O=i=>S.objects[i],cap=()=>[12,24,40][O(2).l],depot=i=>S.objects.find(o=>o.k===3&&o.mat===i),maxM=i=>100+50*depot(i).l,queueMax=()=>2+O(0).l,night=()=>S.t%360>=240,day=()=>1+Math.floor(S.t/360),trade=()=>!!S.vendor&&S.vendor.end>S.t&&S.vendor.left>0,loan=()=>Math.ceil(S.loan*(1+.1*(day()-S.borrowDay||0))),price=it=>money(1.10*(it.value??(valueOfItem(it.id)))*[1.05,1.30,1.6,2,2.6,3.5][it.q]),racks=()=>S.objects.filter(o=>o.k==1),locked=()=>edit||['settings','help','book','reset','upgrade','storage'].includes(panel)
+const money=x=>Math.round(x+1e-8),fmt=x=>x.toLocaleString('tr-TR',{maximumFractionDigits:0})
+function avg(){return S.avg??=rates.slice()}
+const limits=[18,6], triggers=[8,2]
+function physical(i){return S.m[i]+(i===3&&S.jobs[0]?.picked&&!S.jobs[0].run?3:0)+(S.bench[i]||0)+(S.haul?.load?.[i]||0)}
+function held(i){return S.jobs.reduce((n,j)=>n+(j.run?0:i===0?cost[j.id]:i===1?wood[j.id]:i===3&&j.id===4?3:0),0)}
+function available(i){return physical(i)-held(i)}
+function supply(i,n,unit){let a=avg(),v=physical(i);a[i]=(a[i]*v+unit*n)/(v+n);S.m[i]+=n}
+function low(){return triggers.some((n,i)=>S.bench[i]<n)}
+function ready(j){return j&&(j.id===4?j.picked||S.m[3]>=3:S.bench[0]>=cost[j.id]&&S.bench[1]>=wood[j.id])}
+function binAccess(){
+ const p=O(0).p,targets=[p+7,p+10,p+16,p+17].filter(n=>n>=0&&n<96&&Math.abs(n%8-p%8)<=2)
+ const r=path(91,targets)
+ return r?targets:near(O(0))
+}
+function carrySupply(a,dt){
+ const role=a===S.worker?'worker':'hero'
+ if(S.haul&&S.haul.role!==role)return false
+ if(!S.haul){
+  if(!low()&&!S.fillPending&&(!S.jobs.length||ready(S.jobs[0])))return false
+  if(!limits.some((n,i)=>S.m[i]&&S.bench[i]<n))return false
+  S.fillPending=true;S.haul={role}
+ }
+ const task=S.haul
+ // Pick up only at the matching physical depot. Preserve the load across saves.
+ const needed=limits.map((n,i)=>i).filter(i=>!task.load?.[i]&&S.m[i]>0&&S.bench[i]<limits[i])
+ if(needed.length){
+  if(!needed.includes(task.next))task.next=needed.sort((i,j)=>path(a.p,near(depot(i))).length-path(a.p,near(depot(j))).length)[0]
+  const i=task.next
+  if(move(a,String(S.objects.indexOf(depot(i))),dt)){
+   task.load??=[0,0]
+   task.load[i]=Math.min(limits[i]-S.bench[i],S.m[i])
+   S.m[i]-=task.load[i];delete task.next;save();refresh()
+  }
+ }else if(!task.load){S.haul=null;return false
+ }else if(move(a,'bin',dt)){
+  task.load.forEach((n,i)=>S.bench[i]+=n)
+  S.haul=null
+  S.fillPending=low()
+  say('Örs · '+S.bench[0]+' demir · '+S.bench[1]+' odun')
+  save();refresh()
+ }
+ return true
+}
+function benchStatus(){
+ return paragraph('Örs kasası · '+S.bench[0]+'/18 demir · '+S.bench[1]+'/6 odun')+
+ paragraph('Ana kasalar · '+S.m[0]+' demir · '+S.m[1]+' odun')+
+ (S.haul?.load?paragraph('Yolda · '+S.haul.load[0]+' demir · '+S.haul.load[1]+' odun'):'')+
+ paragraph('Sıraya ayrılan · '+held(0)+' demir · '+held(1)+' odun')
+}
+const thresholds=[0,3,8,12,0],known=i=>S.xp>=thresholds[i]||!!(i===1?S.tech:i===2&&S.rare)
+function say(s){$('msg').textContent=tr(s);toastEnd=performance.now()+2300}
+function log(s){S.log.unshift(s);S.log.length=Math.min(6,S.log.length);say(s);save()}
+const X=p=>54+(p%8+.5)*54,Y=p=>166+(Math.floor(p/8)+.5)*59,at=(x,y)=>Math.floor((x-54)/54)+8*Math.floor((y-166)/59),cells=o=>o.k?[o.p]:[o.p,o.p+1,o.p+8,o.p+9],neigh=p=>[p-1,p+1,p-8,p+8].filter(n=>n>=0&&n<96&&Math.abs(n%8-p%8)<2)
+function path(a,ends,os=S.objects){
+ let block=new Set(os.flatMap(cells)),q=[[a,[]]],seen=new Set([a])
+ for(let [p,r] of q){if(ends.includes(p))return r
+ for(let n of neigh(p))if(!block.has(n)&&!seen.has(n)){seen.add(n);q.push([n,r.concat(n)])}}return null
+}
+function near(o){
+ if(o.k===4)return [o.p-1,o.p+1].filter(p=>p>=0&&p<96&&Math.floor(p/8)===Math.floor(o.p/8))
+ if(o.k)return cells(o).flatMap(neigh)
+ let p=o.p,ends=[]
+ if(p%8)ends.push(p-1)
+ if(p%8<6)ends.push(p+2)
+ return ends
+}
+function people(){return [S.hero,...S.vis,...(S.worker?[S.worker]:[])]}
+function clearPaths(){for(let a of people()){delete a.route;delete a.target}}
+function splitStorage(){
+ const old=S.objects[3]
+ old.mat=0
+ for(let mat of [1,2,3]){
+  if(depot(mat))continue
+  const prefs=Array.from({length:96},(_,i)=>i).sort((a,b)=>Math.hypot(X(a)-X(old.p),2*(Y(a)-Y(old.p)))-Math.hypot(X(b)-X(old.p),2*(Y(b)-Y(old.p))))
+  for(let p of prefs){
+   if(p==91||p==92||people().some(a=>a.p==p)||S.objects.some(o=>cells(o).includes(p)))continue
+   let o={k:3,p,l:old.l,mat},os=S.objects.concat(o)
+   if(os.every(m=>path(91,near(m),os))&&people().every(a=>path(a.p,[91],os))){
+    S.objects.push(o);break
+   }
+  }
+ }
+}
+splitStorage()
+clearPaths()
+function clearLine(a,b){
+ const dx=b.x-a.x,dy=b.y-a.y,steps=Math.ceil(Math.hypot(dx,dy)/5)
+ for(const o of S.objects){
+  const l=X(o.p)-43,r=X(o.p)+(o.k?43:97),u=Y(o.p)-39,d=Y(o.p)+(o.k?39:98)
+  if(Math.max(a.x,b.x)<l||Math.min(a.x,b.x)>r||Math.max(a.y,b.y)<u||Math.min(a.y,b.y)>d)continue
+  for(let i=1;i<=steps;i++){
+   const x=a.x+dx*i/steps,y=a.y+dy*i/steps
+   if(x>l&&x<r&&y>u&&y<d)return false
+  }
+ }
+ return true
+}
+function plan(a,ends){
+ const route=path(a.p,ends)
+ if(!route)return null
+ let from=a,steps=route.map(p=>({p,x:X(p),y:Y(p)})),nodes=[]
+ if(!steps.length)steps.push({p:a.p,x:X(a.p),y:Y(a.p)})
+ while(steps.length){
+  let i=steps.length-1
+  while(i>0&&!clearLine(from,steps[i]))i--
+  if(!clearLine(from,steps[i])&&from===a)nodes.push({p:a.p,x:X(a.p),y:Y(a.p)})
+  from=steps[i];nodes.push(from);steps.splice(0,i+1)
+ }
+ return nodes
+}
+function move(a,target,dt,v=2.2){
+ a.x??=X(a.p);a.y??=Y(a.p)
+ if(a.target!==target||!a.route){
+  const ends=target==='bin'?binAccess():typeof target=='string'?near(O(+target)):[target]
+  a.route=plan(a,ends);a.target=target
+  if(!a.route){a.walk=false;return false}
+  if(target==='0'||target===String(armIndex())&&armIndex()>0){
+   const dest=a.route.at(-1),dir=X(O(+target).p)>dest.x?1:-1,pt=workPoint(O(+target),dir)
+   a.route.push({p:dest.p,x:pt.x-dir*46,y:pt.y+16})
+  }
+ }
+ let remaining=dt*v*54
+ while(a.route.length){
+  let n=a.route[0],dx=n.x-a.x,dy=n.y-a.y,L=Math.hypot(dx,dy),ds=Math.min(L,remaining)
+  a.walk=true;a.dist=(a.dist||0)+ds
+  if(Math.abs(dx)>1)a.dir=Math.sign(dx)
+  if(L>ds){
+   a.x+=dx*ds/L;a.y+=dy*ds/L
+   let cell=at(a.x,a.y)
+   if(!S.objects.some(o=>cells(o).includes(cell)))a.p=cell
+   return false
+  }
+  a.p=n.p;a.x=n.x;a.y=n.y;a.route.shift();remaining-=ds
+ }
+ a.walk=false
+ if(typeof target=='string')a.dir=X(O(target==='bin'?0:+target).p)>=a.x?1:-1
+ return true
+}
+// The output tray, a courier, and the destination never own the same item simultaneously.
+if(!S.output){
+ S.output=S.stuck?[S.stuck]:[]
+ delete S.stuck
+ // Pre-update shelf trips still have their items in the chest.
+ S.delivery=null
+}
+const courier=a=>a===S.worker?'worker':'hero'
+function accepts(r,id){return r?.k===1&&(r.armorRack?id===4:id>=0&&id<4)}
+function migrateRacks(){
+ for(const r of racks())r.slots=r.slots.map(id=>accepts(r,id)?id:-1)
+ let free=cap()-S.bag.length-(S.delivery?.goods||[]).filter(x=>x.dest===2).length
+ for(const x of S.delivery?.goods||[]){
+  if(x.dest!==2&&!accepts(O(x.dest),x.it.id)){
+   x.dest=free-- > 0||armIndex()<0?2:armIndex();delete x.slot
+  }
+ }
+}
+migrateRacks()
+function reservedSlot(o,k){return S.delivery?.goods?.some(x=>x.dest===S.objects.indexOf(o)&&x.slot===k)}
+function planGoods(source){
+ const goods=[]
+ let free=cap()-S.bag.length
+ const items=source===2?S.bag:stock(source)
+ for(let i=0;i<items.length&&goods.length<2;i++){
+  const it=items[i]
+  let found=false
+  for(const r of racks()){
+   if(!accepts(r,it.id))continue
+   const dest=S.objects.indexOf(r)
+   const slot=r.slots.findIndex((id,k)=>id===it.id&&!r.items[k]&&!goods.some(x=>x.dest===dest&&x.slot===k))
+   if(slot<0)continue
+   goods.push({i,dest,slot,it});found=true;break
+  }
+  if(!found&&source!==2&&free>0){goods.push({i,dest:2,it});free--}
+ }
+ return goods
+}
+function pendingReturn(){
+ for(const r of racks()){
+  const slot=r.items.findIndex((it,k)=>it&&it.id!==r.slots[k])
+  if(slot>=0)return {source:S.objects.indexOf(r),slot}
+ }
+}
+function jobForCourier(){
+ for(const source of [0,armIndex()])if(source>=0&&stock(source).length&&(stock(source).length===2||!waiting(source))&&planGoods(source).length)return {source}
+ if(planGoods(2).length)return {source:2}
+ if(S.bag.length<cap())return pendingReturn()
+}
+function takeGoods(d){
+ if(d.source===0||d.source===2||d.source===armIndex()){
+  d.goods=planGoods(d.source)
+  const src=d.source===2?S.bag:stock(d.source)
+  for(const x of [...d.goods].reverse())src.splice(x.i,1)
+ }else{
+  const r=O(d.source),it=r.items[d.slot]
+  if(!it||r.slots[d.slot]===it.id||S.bag.length>=cap())return false
+  d.goods=[{it,dest:2}];r.items[d.slot]=null
+ }
+ if(!d.goods.length)return false
+ d.goods.sort((a,b)=>Number(a.dest===2)-Number(b.dest===2))
+ d.goods.forEach((x,i)=>x.hand=i)
+ d.until=S.t+.32
+ return true
+}
+function transport(a,dt){
+ let d=S.delivery
+ if(!d){
+  const job=jobForCourier()
+  if(!job)return false
+  d=S.delivery={...job,role:courier(a)}
+ }
+ if(d.role!==courier(a))return false
+ if(S.t<d.until)return true
+ if(!d.goods){
+  if(move(a,String(d.source),dt)){
+   if((d.source===0||d.source===armIndex())&&S.t<(S.pickupAfter||0))return true
+   if((d.source===0||d.source===armIndex())&&stock(d.source).length===1&&waiting(d.source)){S.delivery=null;return false}
+   if(!takeGoods(d))S.delivery=null
+   save();refresh()
+  }
+  return true
+ }
+ const x=d.goods[0]
+ if(!move(a,String(x.dest),dt))return true
+ if(x.dest===armIndex()){if(S.armor.length>=2)return true;S.armor.push(x.it)}
+ else if(x.dest===2&&S.bag.length>=cap())return true
+ else if(x.dest===2)S.bag.push(x.it)
+ else O(x.dest).items[x.slot]=x.it
+ d.goods.shift()
+ if(!d.goods.length)S.delivery=null
+ else d.until=S.t+.35
+ save();refresh()
+ return true
+}
+function cancel(i){if(!S.jobs[i]||S.jobs[i].run||S.jobs[i].picked)return;S.jobs.splice(i,1);save();refresh()}
+function add(i){
+ if(!known(i))return say(products[i]+' · '+(thresholds[i]-S.xp)+' üretim daha gerekli')
+ const b=benchId(i)
+ if(b<0)return
+ if(waiting(b)>=2+O(b).l)return say('Sıra dolu')
+ if(i===4&&available(3)<3)return say('Deri eksik · Tabakhaneye uğra')
+ if(available(0)<cost[i])return say('Demir külçesi eksik · Kasabada madene uğra')
+ if(available(1)<wood[i])return say('Odun eksik · Keresteciye uğra')
+ S.jobs.push({id:i,time:0,units:avg().slice()});save();refresh()
+}
+function complete(j){
+ S.jobs.shift();if(j.id===4)S.armorXP++;else S.xp++;if(j.id===3)S.spearXP++
+ let q=Math.min(5,O(benchId(j.id)).l+Number(j.id===2)+(Math.random()<.12?0:1)+Number(Math.random()<Math.min(.8,(j.id===4?S.armorXP:S.xp)/180))+Number(Math.random()<Math.min(.6,(j.id===4?S.armorXP:S.xp)/370)))
+ let it={id:j.id,q,value:valueOfItem(j.id,j.units)}
+ stock(benchId(j.id)).push(it);S.pickupAfter=S.t+.55
+ log(j.id!==4&&[1,2,3].some(i=>thresholds[i]==S.xp)?products[thresholds.indexOf(S.xp)]+' açıldı':products[j.id]+' · '+grade[q])
+ refresh()
+}
+const hireCost=20,pay=5
+function hire(){
+ if(S.worker||S.gold<hireCost)return
+ S.gold-=hireCost;S.worker={p:92,dir:-1,paid:day(),walk:false}
+ log('İşçi ekibe katıldı');refresh()
+}
+function due(){return S.worker?(day()-S.worker.paid)*pay:0}
+function worker(dt){
+ let a=S.worker
+ if(!a)return
+ a.walk=false
+ if(S.delivery?.role==='worker'){transport(a,dt);return}
+ if(due()&&!(S.haul?.role==='worker'&&S.haul.load)){
+  if(S.haul?.role==='worker')S.haul=null
+  if(town)return
+  let h=S.hero
+  if(Math.hypot((h.x??X(h.p))-(a.x??X(a.p)),(h.y??Y(h.p))-(a.y??Y(a.p)))>75){
+   let route=path(a.p,neigh(h.p))
+   if(route?.length){move(a,route.at(-1),dt);return}
+   if(!route)return
+  }
+  if(S.gold<pay)return
+  a.paid++;S.gold-=pay;a.dir=(S.hero.x??X(S.hero.p))>(a.x??X(a.p))?1:-1
+  a.wait=S.t+1.25;log('İşçi maaşını aldı · −'+pay+' altın');refresh();return
+ }
+ if(S.t<(a.wait||0))return
+ if(S.haul?.role==='worker'&&carrySupply(a,dt))return
+ if(transport(a,dt))return
+ if(!carrySupply(a,dt))move(a,'2',dt)
+}
+function player(dt){
+ let a=S.hero,j=S.jobs[0]
+
+ a.walk=false
+ if(town)return
+ if(j?.run){j.time+=dt;if(j.time>=dur[j.id])complete(j);return}
+ if(S.haul?.role==='hero'&&!S.haul.load&&ready(j))S.haul=null
+ if(S.haul?.role==='hero'&&carrySupply(a,dt))return
+ if(S.delivery?.role==='hero'){transport(a,dt);return}
+ if(!j?.picked&&(!S.worker||due())&&transport(a,dt))return
+ if(j&&stock(benchId(j.id)).length>=2){if(manual!=null&&move(a,manual,dt))manual=null;return}
+ if(j&&!ready(j)){
+  if(!S.worker||due())carrySupply(a,dt)
+  return
+ }
+
+ if(!j?.picked&&manual!=null){if(move(a,manual,dt))manual=null;return}
+ if(!j&&(!S.worker||due())){carrySupply(a,dt);return}
+ if(j?.id===4&&!j.picked){
+  if(move(a,String(S.objects.indexOf(depot(3))),dt)){j.picked=true;S.m[3]-=3;save();refresh()}
+  return
+ }
+ if(j&&move(a,String(benchId(j.id)),dt)){S.bench[0]-=cost[j.id];S.bench[1]-=wood[j.id];a.dir=X(O(benchId(j.id)).p)+(j.id===4?0:27)>a.x?1:-1;j.run=true;refresh();save()}
+}
+function customers(dt){
+ if(S.t>=S.next){
+ let type=night()&&Math.random()<.68?2:Math.floor(Math.random()*3),choices=racks().filter(o=>o.items.some((it,k)=>it&&accepts(o,it.id)&&o.slots[k]===it.id)),r=choices[Math.floor(Math.random()*choices.length)]||O(1)
+ S.vis.push({p:91,dir:1,type,shop:S.objects.indexOf(r),wait:5+Math.random()*3,budget:24+type*24+Math.random()*50})
+ const popularity=Math.min(1,S.sales/120+S.sold.filter(Boolean).length*.05)
+ S.next=S.t+(night()?38+14*Math.random():22+10*Math.random())-popularity*(night()?6:4)
+ }
+ S.vis=S.vis.filter(a=>{
+ if(a.leave)return !move(a,92,dt,1.6)
+ if(!move(a,String(a.shop),dt,1.7))return true
+ a.wait-=dt;if(a.wait>0)return true
+ let r=O(a.shop),sum=0,count=0
+ // One purchase decision per visit, independent of duplicate slots.
+ let interest=S.sales===0?1:[.58,.70,.83][a.type]
+ if(Math.random()>interest){a.leave=true;return true}
+ for(let k=0;k<4;k++){let it=r.items[k];if(!it||!accepts(r,it.id)||it.id!==r.slots[k])continue
+ let v=price(it);if(v>a.budget)continue
+ a.budget-=v;sum+=v;S.sales++;S.sold[it.id]++;S.rep[a.type]++;r.items[k]=null
+ count++;if(count>=2||!a.type||S.sales<10||Math.random()>(a.type===2?.20:.08))break}
+ a.leave=true;if(sum){S.gold=money(S.gold+sum);log(groups[a.type]+' · Satış tamamlandı');refresh()}return true})
+}
+function visit(){
+ S.due??=S.t+75+Math.random()*45
+ if(S.t>=S.due){
+ let id=Math.floor(Math.random()*4)
+ S.vendor={id,left:3+Math.floor(Math.random()*6),end:S.t+35}
+ S.due=S.vendor.end+120+Math.random()*90
+ say('Tüccar geldi · '+res[id]);save()
+ }
+}
+function tick(dt){S.t+=dt;visit();worker(dt);player(dt);customers(dt);if(panel==='trade'&&!trade())closeP();if(S.t-lastSave>2){save();lastSave=S.t}}
+function closeP(){$('chest').hidden=true;$('craft').hidden=true;panel='';$('shade').hidden=true;save()}
+$('shade').onclick=e=>{if(e.target===$('shade'))closeP()}
+function openP(p,i=obj){if(p=='bag')bagPage=0;panel=p;obj=i;slot=0;refresh()}
+const btn=(txt,act,cl='',off=false)=>'<button class="'+cl+'" onclick="'+act+'" '+(off?'disabled':'')+'>'+txt+'</button>',img=k=>'<img src="assets/'+k+(['leather','store3'].includes(k)?'.svg':'.webp')+'">',row=(a,b,c)=>'<div class=row><div>'+a+'<small>'+b+'</small></div>'+c+'</div>',paragraph=t=>'<p>'+t+'</p>',wide=(t,f)=>btn(t,f,'wide')
+function info(it){return '<span style="color:'+colors[it.q]+'">'+grade[it.q]+'</span>'+(panel=='rack'?' · '+fmt(price(it))+' altın':'')}
+function assign(id){
+ if(id!==-1&&!accepts(O(obj),id))return
+ let o=O(obj),it=o.items[slot]
+ if(reservedSlot(o,slot))return say('Ürün yolda · Teslimi bekle')
+ if(it&&it.id!==id&&S.bag.length>=cap())return say('Ürün kasası dolu')
+ if(it&&it.id!==id)say('Ürün kasaya taşınacak')
+ o.slots[slot]=id;save();refresh()
+}
+function upgrade(){let o=O(obj),v=45*(1+o.l);if(o.l<2&&S.gold>=v){S.gold=money(S.gold-v);o.l++;save();refresh()}}
+
+function buy(i,n){
+ if(panel=='trade'){
+  if(!trade())return closeP()
+  if(i!==S.vendor.id||n!==S.vendor.left)return say('Yalnızca tüm parti alınabilir')
+ }
+ let v=n*(rates[i]-(panel=='trade'?1:0));if(v>S.gold)return say('Altın yetersiz')
+ if(S.m[i]+n>maxM(i))return say(res[i]+' kasasında yer yok')
+ supply(i,n,v/n);S.gold=money(S.gold-v);S.bought+=n
+ if(panel=='trade'){S.vendor.left-=n;if(!S.vendor.left){closeP();hud();say('Tüccarın stoğu tükendi');return}}
+ save();refresh();say('+'+n+' '+res[i].toLowerCase())}
+function bank(){if(!S.loan){S.gold=money(S.gold+50);S.loan=50;S.borrowDay=day()}else if(S.gold>=loan()){S.gold=money(S.gold-loan());S.loan=0}else return say('Altın yetersiz');refresh();save()}
+function productIcon(i){return '<img class="prod p'+i+'" src="assets/'+icon(i)+(i>=3?'.svg':'.webp')+'" alt="'+products[i]+'">'}
+function ticket(j,i){
+ let icon=tr(productIcon(j.id))
+ return j.run||j.picked?'<span class="ticket active" title="'+tr('Üretiliyor')+'" >'+icon+'</span>':'<button class="ticket" aria-label="'+tr(products[j.id]+' iptal')+'" onclick="cancel('+i+')">'+icon+'<i>×</i></button>'
+}
+function bars(n){
+ const b='<path d="M1 10L4 4L17 1L22 4L23 9L8 14Z" fill="#92939e" stroke="#282335"/><path d="M4 4L17 1L22 4L9 8Z" fill="#f9f4ea"/><path d="M9 8L22 4L23 9L8 14Z" fill="#75798a"/><path d="M2 10L4 5L9 8L8 13Z" fill="#c2bfd0"/>'
+ return n==5?'<svg class="heap" viewBox="0 0 58 38">'+[[0,19],[16,21],[32,18],[8,8],[24,6]].map(([x,y])=>'<g transform="translate('+x+' '+y+')">'+b+'</g>').join('')+'</svg>':('<svg viewBox="0 0 24 15">'+b+'</svg>').repeat(n)
+}
+function forge(o){
+ const el=$('craft');el.hidden=false;$('shade').hidden=true
+ el.classList.toggle('armor',o.k===4)
+ el.style.left=Math.min(o.k===4?81:55,Math.max(o.k===4?19:45,(X(o.p)+(o.k?0:27))/5.4))+'%'
+ el.style.top=(Y(o.p)+(o.p>=64?-139:o.k?34:83))/9.6+'%'
+ el.innerHTML=tr(products.map((p,i)=>(i===4)!==(o.k===4)?'':'<button aria-label="'+p+' · '+(i===4?'3 deri':cost[i]+' demir ve '+wood[i]+' odun')+'" class="'+(known(i)?'':'sealed')+'" onclick="add('+i+')">'+productIcon(i)+'<span class="need '+(available(0)<cost[i]||available(1)<wood[i]||i===4&&available(3)<3?'missing':'')+'">'+(i===4?img('leather').repeat(3):bars(cost[i])+img('54d13').repeat(wood[i]))+'</span>'+(known(i)?'':'<small>🔒 '+S.xp+'/'+thresholds[i]+'</small>')+'</button>').join('')+`<div class="tools"><button aria-label="Tezgah ayrıntıları" onclick="openP('upgrade',obj)">⚙</button><button aria-label="Üretimi kapat" onclick="closeP()">×</button></div>`)
+ hud()
+}
+let bagPage=0
+function inspectItem(i){
+ const it=S.bag[i]
+ if(it)say(products[it.id]+' · '+grade[it.q])
+}
+function chest(o){
+ const el=$('chest'), pages=Math.ceil(cap()/12)
+ el.hidden=false;$('shade').hidden=true
+ el.style.left=Math.min(72,Math.max(28,X(o.p)/5.4))+'%'
+ const above=Y(o.p)>530
+ el.style.top=(Y(o.p)+(above?-58:32))/9.6+'%'
+ el.style.transform=above?'translate(-50%,-100%)':'translateX(-50%)'
+ let html='<div class=line><button aria-label="Kasayı yönet" onclick="openP(\'storage\',2)">⚙</button>'
+ if(pages>1)html+=btn('‹','bagPage--;refresh()','',bagPage===0)
+ html+='<b>'+S.bag.length+'/'+cap()+(pages>1?' · '+(bagPage+1)+'/'+pages:'')+'</b>'
+ if(pages>1)html+=btn('›','bagPage++;refresh()','',bagPage===pages-1)
+ html+='<button aria-label="Kapat" onclick="closeP()">×</button></div><div id=cells>'
+ for(let k=0;k<12;k++){
+ const i=bagPage*12+k,it=S.bag[i]
+ html+=it?'<button aria-label="'+products[it.id]+' · '+grade[it.q]+'" style="--quality:'+colors[it.q]+'" onclick="inspectItem('+i+')">'+productIcon(it.id)+'</button>':i<cap()?'<span></span>':'<span class=void></span>'
+ }
+ el.innerHTML=tr(html+'</div>');hud()
+}
+function refresh(){
+ if(!panel)return
+ let o=O(obj),html='',title=names[o.k],bag=()=>S.bag.filter(it=>accepts(o,it.id)).map(it=>row(products[it.id],info(it),'')).join('')||paragraph('Kasa boş.'),up=()=>o.l<2?wide('Geliştir · '+45*(o.l+1)+' altın','upgrade()'):''
+ $('craft').hidden=panel!='forge';$('chest').hidden=panel!='bag';if(panel=='bag')return chest(o)
+ if(panel=='forge'){$('shade').hidden=true;return forge(o)}
+ if(panel=='settings'){
+ title='Ayarlar';html=paragraph('Dil')+['en','tr'].map((l,i)=>btn(i?'Türkçe':'English',"setLang('"+l+"')",'wide '+(lang===l?'hot':''))).join('')+wide('Yardım',"openP('help')")
+ }else if(panel=='upgrade'&&o.k===4){
+ html=paragraph('Deri Zırh · 3 deri · 12 sn')+paragraph('Sıra '+waiting(obj)+'/'+(2+o.l)+' · '+S.armor.length+'/2')+up()+wide('Üretime dön',"openP('forge',obj)")
+ }else if(panel=='upgrade'){
+ html=paragraph('Örste hazır · '+S.output.length+'/2')+benchStatus()+paragraph('Sıra '+waiting(0)+'/'+queueMax()+' · '+S.xp+' üretim')+products.slice(0,4).map((p,i)=>row(productIcon(i)+' '+p,dur[i]+' sn',known(i)?'Açık':S.xp+'/'+thresholds[i])).join('')+up()+wide('Üretime dön',"openP('forge',0)")
+ }else if(panel=='rack'){
+ title=o.armorRack?(lang==='en'?'Armor Rack':'Zırh rafı'):(lang==='en'?'Weapon Rack':'Silah rafı')
+ html=paragraph('Bir yuva ve ürün seç. Silik simge, stok bekleyen yuvayı gösterir.')+'<div class=tabs>'+o.slots.map((id,i)=>btn((i+1)+'<br>'+(id<0?'Boş':products[id].split(' ')[0])+'<small>'+(o.items[i]?(id===o.items[i].id?grade[o.items[i].q]:'İade'):reservedSlot(o,i)?'Yolda':'—')+'</small>','slot='+i+';refresh()',i==slot?'sel':'')).join('')+'</div>'
+ html+=paragraph(o.items[slot]?products[o.items[slot].id]+' · '+info(o.items[slot]):'Sıradan kalite için tahmini fiyatlar')
+ products.forEach((p,i)=>{if(accepts(o,i))html+=row(p,fmt(price({id:i,q:1,value:valueOfItem(i,avg())}))+' altın · Kasada '+S.bag.filter(it=>it.id==i).length+' adet',btn(o.slots[slot]==i?'Atandı':'Ata','assign('+i+')',o.slots[slot]==i?'hot':''))})
+ html+=wide('Yuvayı boşalt','assign(-1)')+paragraph('Ürün kasası · '+S.bag.length+'/'+cap())+bag()
+ }else if(panel=='storage'){html=paragraph(S.bag.length+' / '+cap()+' ürün · Atanan ürünleri usta rafa taşır.')+wide('Yuvalara dön',"openP('bag',2)")+up()+(armIndex()<0?wide('Zırh tezgahı · 4 odun','newRack(true)'):'')+wide(lang==='en'?'Weapon Rack · 4 wood':'Silah rafı · 4 odun','newRack()')+wide(lang==='en'?'Armor Rack · 4 wood':'Zırh rafı · 4 odun','newRack(false,true)')}
+ else if(panel=='mat'){
+  const i=o.mat
+  title=['Demir kasası','Odun istifliği','Herb sepeti','Deri kasası'][i]
+  html=row(img('store'+i)+' '+res[i],(lang==='en'?'Chest · Level '+(o.l+1):'Kasa · '+(o.l+1)+'. seviye'),S.m[i]+' / '+maxM(i))+
+  (i<2?paragraph('Örs · '+S.bench[i]+' / '+limits[i]+' &nbsp; · &nbsp; Yolda '+(S.haul?.load?.[i]||0)+' &nbsp; · &nbsp; Ayrılan '+held(i)):'')+
+  paragraph('Kullanılabilir toplam · '+available(i))+(i===3&&armIndex()<0?wide('Zırh tezgahı · 4 odun','newRack(true)'):'')+up()
+ }
+ else if(panel=='book'){
+ title='Ustanın defteri'
+ html=paragraph('Gün '+day()+' · '+S.sales+' satış · '+(S.xp+S.armorXP)+' üretim')+(S.worker?paragraph('Düz işçi · Günlük '+pay+' altın · Bekleyen maaş '+due()+' altın'):'')+row('Silah ustalığı',S.xp+' XP','Sv. '+(1+Math.floor(S.xp/20)))+row('Kılıç ustalığı',(S.xp-S.spearXP)*3+' XP','Sv. '+(1+Math.floor((S.xp-S.spearXP)/6)))+row('Mızrak ustalığı',S.spearXP*3+' XP','Sv. '+(1+Math.floor(S.spearXP/6)))+row('Zırh ustalığı',S.armorXP+' XP','Sv. '+(1+Math.floor(S.armorXP/20)))+row('Tüccarlık',S.sales*2+' XP','Sv. '+(1+Math.floor(S.sales/8)))+paragraph('İtibar · '+groups.map((r,i)=>r+' '+S.rep[i]).join(' / '))+S.log.map(paragraph).join('')+paragraph(stored?'Bu tarayıcıya otomatik kaydedilir.':'Tarayıcı kayda izin vermedi.')+wide('Yeni oyun','openP(\'reset\')')}
+ else if(panel=='reset'){title='Kayıt silinsin mi?';html=paragraph('Yeni oyun mevcut dükkânın yerine geçer.')+wide('Evet, sıfırla','resetGame()')}
+ else if(panel=='help'){title='İlk satışın';html=paragraph('1. Örse dokun ve ilk simgeden Kısa Kılıç üret. Büyük külçe yığını beş demirdir. İlk raf yuvası hazır.')+paragraph('2. Sol üstteki rafa dokunarak boş yuvalara ürün ata. Müşteriler otomatik ödeme yapar.')+paragraph('3. Kırmızı kasa ürünler içindir. Demir, odun, deri ve herb ayrı kasalarda tutulur. Kapıdan kasabaya çıkıp madenden külçe ve keresteciden odun al.')+paragraph('4. Eşyayı taşımak için basılı tut. Zemine dokunarak yürü. Bekleyen üretimi örs üstündeki simgeden iptal et.')+paragraph('Örste iki ürün birikince ya da sıra boşalınca ürünler taşınır. Örste 8 demirden veya 2 odundan az kaldığında ikmal yapılır. Üst çubukta kasalar, taşınan ve örsteki kullanılabilir toplam görünür. Kasabada satış sürer. Defter, yardım ve yerleşim açıkken zaman durur.')+paragraph('Zırh tezgahını ürün kasasının ayarlarından kur. Deriyi tabakhaneden al.')+wide('Anladım','closeP()')}
+ else if(panel=='saloon'){
+ title='Saloon'
+ html=row('<b>◆</b> Düz işçi','Örse malzeme, satış raflarına ürün taşır.','')+paragraph('İşe alım · '+hireCost+' altın &nbsp; • &nbsp; Günlük ücret · '+pay+' altın')+paragraph('Her yeni gün yanına gelip ücretini alır. Kasabadaysan dönüşünü bekler. Ücreti ödenene kadar çalışmaz.')+(S.worker?paragraph('Ekibinde · Bekleyen maaş '+due()+' altın'):btn('İşe al · '+hireCost+' altın','hire()','wide hot',S.gold<hireCost))
+ }
+ else if(panel=='bank'){title='Kasaba bankası';html=paragraph('50 altın borç · Her yeni gün 5 altın basit faiz.')+wide(S.loan?'Borcu kapat · '+loan():'50 altın al','bank()')}
+ else {let tr=panel=='trade';title=tr?'Gezgin tüccar':places[obj];let material=tr?S.vendor.id:obj;html=paragraph(res[material]+' · Kasada '+S.m[material]+' / '+maxM(material))
+ if(tr&&S.vendor){
+ let {id,left}=S.vendor,costAll=left*[2,1,1,3][id],room=maxM(id)-S.m[id]
+ html+=row(img(matIcon(id))+' '+res[id],'Tek parti · '+left+' adet',costAll+' altın')+btn('Tümünü al · '+costAll+' altın','buy('+id+','+left+')','wide hot',costAll>S.gold||left>room)
+ if(costAll>S.gold||left>room)html+=paragraph(left>room?'Sandıkta yeterli yer yok.':'Altın yetersiz.')
+ }else res.forEach((r,i)=>{if(obj==i)html+=row(img(matIcon(i))+' '+r,rates[i]+' altın / adet · Stok '+available(i),btn('+1','buy('+i+',1)')+btn('+5','buy('+i+',5)','hot'))})}
+ $('shade').hidden=false;$('title').textContent=tr(title);$('body').innerHTML=tr(html);hud()
+}
+function resetGame(){S=fresh();town=false;stop=false;speed=1;manual=null;lastSave=0;closeP();hud()}
+function buildTown(){
+$('town').innerHTML=places.map((p,i)=>'<button style="left:'+[26,74,26,50,74][i]+'%;top:'+ [38,38,74,62,74][i]+'%" onclick="openP(\''+(i==4?'bank':'shop')+'\','+i+')">'+tr(p)+'</button>').join('')
+$('town').innerHTML+=`<button style="left:50%;top:53%" onclick="openP('saloon',0)">Saloon</button>`
+}
+labels()
+function exitTown(){town=!town;manual=null;closeP();hud()}
+function hud(){
+ S.m.forEach((v,i)=>{$('m'+i).textContent=available(i)})
+ $('clock').style.setProperty('--turn',(S.t%360)+'deg')
+ $('clock').setAttribute('aria-label',tr('Gün '+day()+' · '+(night()?'Gece':'Gündüz')))
+ $('clock').textContent=night()?'☾':'☀'
+ $('gold').textContent=fmt(S.gold);$('stat').textContent=tr(fmt(S.gold)+' altın'+(locked()?' · Zaman durdu':''))
+ $('pause').textContent=stop?'▶':'❚❚';$('rate').textContent=speed+'×';$('town').hidden=!town;$('door').textContent=tr(town?'Dükkâna dön':'Kasaba ›')
+ if(trade())$('merchant').textContent=tr('Tüccar · '+res[S.vendor.id]+' · '+S.vendor.left+' adet · '+Math.ceil(S.vendor.end-S.t)+' sn');$('merchant').hidden=town||!trade()||!!edit
+ $('note').textContent=tr(edit?'Yeşil alana dokun, ardından onayla':stop?'Zaman durdu':town?'Kasabada satışlar sürüyor':due()?'İşçi maaş bekliyor · '+due()+' altın':S.delivery?'Ürün taşınıyor':S.armor.length===2?'Zırh tezgahı dolu':S.output.length===2?(planGoods(0).length?'Örste iki ürün hazır':'Örs dolu · Rafta veya kasada yer aç'):S.haul&&!S.jobs[0]?.run?(S.haul.role==='worker'?'İşçi':'Usta')+' · Örs ikmali':S.jobs.length?(S.jobs[0].picked&&!S.jobs[0].run?(lang==='en'?'Carrying leather':'Deri taşınıyor'):S.jobs[0].run?'Üretiliyor · '+Math.ceil(dur[S.jobs[0].id]-S.jobs[0].time)+' sn':'Tezgaha gidiliyor'):S.xp+S.armorXP==0?'İlk üretim için örse dokun':available(0)<2||available(1)<1?'Eksik malzemeler için kasabaya git':!S.sales?'İlk müşteriyi bekle':'')
+ let q=town||edit?'':S.jobs.map((j,i)=>j.run||j.id===4?'':ticket(j,i)).join('')
+ const aq=$('aq')
+ if(armIndex()>0){
+ const p=O(armIndex()).p,h=town||edit?'':S.jobs.map((j,i)=>j.run||j.id!==4?'':ticket(j,i)).join('')
+ if(aq._h!==h){aq.innerHTML=h;aq._h=h}
+ aq.style.left=Math.min(84,Math.max(16,X(p)/5.4))+'%';aq.style.top=(Y(p)-54)/9.6+'%'
+ }else {aq.innerHTML='';aq._h=''}
+ if(lastQ!==q){$('q').innerHTML=q;lastQ=q}
+ $('q').style.left=Math.max(26,Math.min(74,(X(O(0).p)+27)/5.4))+'%';$('q').style.top=(O(0).p<8?Y(O(0).p)+132:Y(O(0).p)-49)/9.6+'%'
+ if(performance.now()>toastEnd)$('msg').textContent=''
+}
+function valid(p){
+ let o={...edit.o,p},os=S.objects.slice();os[edit.i]=o
+ if(p<0||p>=96||!o.k&&(p%8==7||p>=88))return false
+ let block=os.flatMap(cells)
+ if(S.jobs[0]?.run&&block.includes(S.hero.p))return false
+ if(new Set(block).size<block.length||block.some(c=>[91,92,...people().map(a=>a.p)].includes(c)))return false
+ return os.every(m=>path(91,near(m),os))&&people().every(a=>path(a.p,[91],os))
+}
+function startEdit(i,o){
+ if((S.jobs[0]?.run||S.jobs[0]?.picked)&&i===benchId(S.jobs[0].id))return say('Üretim bitince tezgahı taşı')
+ closeP();edit={i,o:{...o},p:o.p};$('edit').hidden=false
+ document.querySelector('footer').hidden=true;document.querySelector('header').hidden=true
+ edit.valid=Array.from({length:96},(_,p)=>!!valid(p));selectSpot(o.p)
+}
+function newRack(armor=false,armorRack=false){
+ if(available(1)<4)return say('Keresteciden 4 odun al')
+ startEdit(S.objects.length,armor?{k:4,p:-1,l:0}:{k:1,armorRack,p:-1,l:0,slots:[-1,-1,-1,-1],items:[null,null,null,null]})
+}
+function selectSpot(p){
+ edit.p=p;$('ok').disabled=!edit.valid[p]
+ $('edit').style.left=p<0?'50%':Math.min(82,Math.max(18,X(p)/5.4))+'%'
+ $('edit').style.top=p<0?'15%':(Y(p)-64)/9.6+'%'
+}
+function rotate(){edit.o.rot=!edit.o.rot; say(edit.o.rot?'Dikey':'Yatay')}
+function endEdit(ok){
+ if(ok){if(!edit.valid[edit.p])return;if(edit.i==S.objects.length){
+ if(S.m[1]+S.bench[1]<4)return say('Taşıma bitince tekrar dene')
+ const n=Math.min(S.m[1],4);S.m[1]-=n;S.bench[1]-=4-n
+ }
+ S.objects[edit.i]={...edit.o,p:edit.p};manual=null;clearPaths()}
+ edit=null;$('edit').hidden=true;document.querySelector('header').hidden=false;document.querySelector('footer').hidden=false;save();hud()
+}
+function point(e){let r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*540/r.width,(e.clientY-r.top)*960/r.height]}
+function hit(x,y){
+ return S.objects.findIndex(o=>cells(o).includes(at(x,y))&&x>=54&&x<486||Math.abs(x-X(o.p))<27&&Math.abs(y-Y(o.p)+11)<33)
+}
+canvas.oncontextmenu=e=>e.preventDefault()
+canvas.onpointerdown=e=>{
+ let [x,y]=point(e),i=hit(x,y);canvas.setPointerCapture(e.pointerId)
+ press={x,y,i}
+ if(!edit&&i>=0)press.timer=setTimeout(()=>{if(press){startEdit(i,O(i));press.long=true}},480)
+}
+canvas.onpointermove=e=>{if(!press)return;let [x,y]=point(e);if(Math.hypot(x-press.x,y-press.y)>10){clearTimeout(press.timer);press.drag=true;if(edit&&x>=54&&x<486&&y>=166&&y<874)selectSpot(at(x,y))}}
+canvas.onpointercancel=()=>{clearTimeout(press?.timer);press=null}
+canvas.onpointerup=e=>{
+ if(!press)return
+ let {x,y,i,long,drag}=press;canvas.onpointercancel()
+ if(drag||long)return
+ let p=at(x,y)
+ if(edit){if(x>=54&&x<486&&y>=166&&y<874)selectSpot(p);return}
+ if(panel=='bag'&&i===2)return closeP()
+ if(panel=='bag'){closeP();if(i<0)return}
+ if(panel=='forge'&&i===obj)return closeP()
+ if(panel=='forge')closeP()
+ if(i>=0){openP(['forge','rack','bag','mat','forge'][O(i).k],i);return}
+ if(y>=874&&Math.abs(x-270)<80)return exitTown()
+ if(x>=54&&x<486&&p>=0&&p<96){if(path(S.hero.p,[p])){manual=p;if(S.jobs[0]?.run)say('İş bitince yürüyecek')}}
+}
+function shadow(x,y,w,h){g.save();g.translate(x,y);g.scale(w,h);let f=g.createRadialGradient(0,0,.1,0,0,1);f.addColorStop(0,'#2b1009ac');f.addColorStop(1,'#32110600');g.fillStyle=f;g.fillRect(-1,-1,2,2);g.restore()}
+function station(o){
+ // Coordinates follow the top of the original anvil sprite, independently of its old stand.
+ const skin=art['8bd0']
+ shadow(0,-50,54,12)
+ g.save()
+ g.translate(-49.5,-100);g.scale(99/227,44/127)
+ const contour=new Path2D('M0 0H227V47L173 51L158 65L160 82L176 86L182 127H154L151 121Q120 111 92 121L88 127H60L67 86L81 82L78 70L0 65Z')
+ g.clip(contour)
+ if(o.l===1)g.filter='brightness(1.17) saturate(.54)'
+ if(o.l===2)g.filter='brightness(1.25) sepia(.44)'
+ g.drawImage(skin,0,0);g.restore()
+ g.drawImage(art.bin,-50,-42,100,43)
+ g.fillStyle='#331d13';g.fillRect(-49,-57,98,17)
+ for(let i=0;i<2;i++){
+  const left=-47+i*48,it=S.output[i]
+  g.fillStyle='#170e0a';g.fillRect(left,-56,45,14)
+  g.strokeStyle=it?colors[it.q]:'#775139';g.lineWidth=1.2;g.strokeRect(left,-56,45,14)
+  if(it)g.drawImage(art[icon(it.id)],left+2,-56,Math.min(41,35+3*it.id),14)
+ }
+ for(let i=0;i<2;i++){
+  const f=S.bench[i]/limits[i],x=i?21:-21
+  if(f>0){
+   const w=16+21*f,h=11+19*f
+   g.drawImage(art['54d'+(12+i)],x-w/2,-15-h,w,h)
+  }
+  g.fillStyle='#271912';g.fillRect(x-17,-10,34,5)
+  g.fillStyle=S.bench[i]<triggers[i]?'#ff854d':'#aada81';g.fillRect(x-16,-9,Math.round(32*f),3)
+  if(S.bench[i]<triggers[i]){
+   g.fillStyle='#8c2e15';g.beginPath();g.arc(x+14,-28,7,0,Math.PI*2);g.fill()
+   g.textAlign='center';g.fillStyle='#ffec99';g.font='bold 12px system-ui';g.fillText('!',x+14,-24)
+  }
+ }
+}
+function drawObject(o){
+ let k=o.k,x=X(o.p)+(k?0:27),y=Y(o.p)+(k?19:73),w=[99,55,54,55][k],h=[98,68,50,53][k]
+ if(k===4){
+ g.save();if(o.rot){g.translate(2*x,0);g.scale(-1,1)}
+ shadow(x,y,38,9);g.drawImage(art.armbench,x-29,y-67,58,68)
+ S.armor.forEach((it,i)=>{g.strokeStyle=colors[it.q];g.strokeRect(x-21+i*22,y-23,20,20);g.drawImage(art.armor,x-21+i*22,y-23,20,20)});g.restore()
+ return
+ }
+ let im=k===3?art['store'+o.mat]:art[[['8bd0','8bd0','3412'],['3411','8bd1','3413'],['3414','8bd2','3416'],['3415','8bd3','3417']][k][o.l]]
+ shadow(x+2,y,w*.77,h*.26)
+ g.save();g.translate(x,y);if(o.rot){g.scale(.77,1.08);g.transform(1,-.22,0,1,0,-4);g.scale(-1,1)}
+ if(!k)station(o);else g.drawImage(im,-w/2,-h,w,h)
+ if(k===3){
+  let fraction=S.m[o.mat]/maxM(o.mat)
+  if(!fraction){g.fillStyle='#210f0888';g.beginPath();g.roundRect?.(-22,-40,44,28,6);g.fill()}
+  g.fillStyle='#26160e';g.fillRect(-20,0,40,5)
+  g.fillStyle=['#d4e5ff','#ffbd67','#a6e663','#ec994f'][o.mat];g.fillRect(-19,1,Math.ceil(38*fraction),3)
+ }
+ if(k===1&&o.armorRack){
+  g.fillStyle='#402618';g.fillRect(-24,-61,48,48)
+  g.fillStyle='#ae7137';g.fillRect(-25,-38,50,3)
+  g.drawImage(art.armor,-10,-78,20,20)
+  o.slots.forEach((id,i)=>{
+   if(id<0&&!o.items[i])return
+   g.save();g.globalAlpha=o.items[i]?1:.36
+   const u=-22+i%2*23,v=-59+Math.floor(i/2)*24
+   g.drawImage(art.armor,u,v,21,21)
+   if(o.items[i]){g.strokeStyle=colors[o.items[i].q];g.strokeRect(u,v,21,21)}
+   g.restore()
+  })
+ }else if(k==1)o.slots.forEach((id,i)=>{
+ if(id<0&&!o.items[i])return
+ g.save();g.translate(-17+i*11.5,-31);g.rotate(-Math.PI/2);g.globalAlpha=o.items[i]?1:.37;const type=o.items[i]?.id??id;g.drawImage(art[icon(type)],-18,-5,type===4?17:32+type*5,10)
+ if(o.items[i]){g.fillStyle=colors[o.items[i].q];g.fillRect(-21,-2,4,4)}g.restore()})
+ 
+ g.restore()
+}
+function workPoint(o,dir){
+ if(o.k===4)return {x:X(o.p)-dir*10,y:Y(o.p)-30};const side=o.rot?16:21
+ return {x:X(o.p)+27-dir*side,y:Y(o.p)+(o.rot?-31+dir*5:-19)}
+}
+function actor(a){
+ let x=a.x??X(a.p),y=(a.y??Y(a.p))+18
+ if(a===S.hero&&S.jobs[0]?.run){
+ let o=O(benchId(S.jobs[0].id)),dir=a.dir
+ const point=workPoint(o,dir);x=point.x-dir*46;y=point.y+34
+ }
+ shadow(x,y,32,9);g.save();g.translate(x,y)
+ if(a!==S.hero&&a!==S.worker){
+ g.scale(a.dir,1);let k=a.type*4+(a.walk?Math.floor(a.dist/16)%4:1),im=art['54d'+k],h=[70,83,88][a.type],w=h*im.width/im.height
+ g.drawImage(im,-w/2,-h,w,h);g.restore();return}
+ let employee=a===S.worker,j=S.jobs[0],work=!employee&&j?.run,load=S.delivery?.role===courier(a)?S.delivery.goods:null,car=!work&&load?.length,idx=Math.floor((a.dist||0)/61*32)%32
+ let hauling=(!employee&&j?.picked&&!j.run&&!car)||S.haul?.load&&a===(S.haul.role==='hero'?S.hero:S.worker)
+ let n=hauling?160+(a.walk?idx:8):work?64+Math.floor(j.time%1*32):a.walk?(car?32:0)+idx:(car?128:96)+Math.floor(S.t*20)%32
+ if(employee){
+  g.fillStyle='#251910';g.beginPath();g.arc(0,-106,12,0,7);g.fill();g.fillStyle='#ffc561';g.font='bold 16px system-ui';g.textAlign='center';g.fillText(due()?'!':'◆',0,-100)
+  
+ }
+ g.scale(a.dir*(employee?.30:.34),employee?.30:.34)
+ if(car&&!hauling) carryPose(g,art[1],n,load.length>1)
+ else g.drawImage(art[1],n%10*160,Math.floor(n/10)*160,160,160,-240,-373,480,460)
+ if(employee){
+  let b=a.walk?Math.sin(idx*Math.PI/8)*4:0
+  g.fillStyle='#225674';g.beginPath();g.moveTo(-37,-180+b);g.lineTo(53,-180+b);g.lineTo(44,-158+b);g.lineTo(-26,-160+b);g.fill()
+  g.fillStyle='#ffce76';g.fillRect(12,-178+b,10,16)
+ }
+ if(car&&!hauling){
+   for(const part of [...load].reverse()){
+    g.save()
+    grip(g,n,art[icon(part.it.id)],load.length>1&&part.hand===1,part.it.id)
+    g.restore()
+   }
+ }
+ g.restore()
+ if(work){
+ let p=j.time/dur[j.id];g.save();g.translate(x,Math.max(134,y-131))
+ g.beginPath();g.arc(0,0,22,0,7);g.fillStyle='#241116e8';g.fill();g.strokeStyle='#ffca64';g.lineWidth=2;g.stroke()
+ for(let i=0;i<2;i++){g.save();if(i){g.beginPath();g.rect(-22,17-34*p,44,34*p);g.clip()}g.globalAlpha=i?1:.22;if(j.id===4)g.drawImage(art.armor,-16,-16,32,32);else{g.rotate(-.8);g.drawImage(art[icon(j.id)],-20,-8,40,16)};g.restore()}g.restore()
+ }
+}
+function glow(x,y,r,c){let b=g.createRadialGradient(x,y,0,x,y,r);b.addColorStop(0,c);b.addColorStop(1,'#ff9b2300');g.fillStyle=b;g.fillRect(x-r,y-r,r*2,r*2)}
+function windowSky(fade){
+ if(fade<=0)return
+ const sky=g.createLinearGradient(0,50,0,114)
+ sky.addColorStop(0,'#060c26');sky.addColorStop(.63,'#21366c');sky.addColorStop(1,'#727fbb')
+ for(const cx of [164,375]){
+  g.save();g.translate(cx,0);g.globalAlpha=fade
+  g.beginPath();g.moveTo(-24,113);g.lineTo(-24,69);g.quadraticCurveTo(0,36,24,69);g.lineTo(24,113);g.closePath();g.clip()
+  g.fillStyle=sky;g.fillRect(-25,49,50,66)
+  for(let i=0;i<26;i++){
+   let x=((i*23+cx)%47)-23,y=54+(i*19+cx)%52
+   g.globalAlpha=fade*(.68+.32*Math.sin(S.t*1.6+i));g.fillStyle='#e0efff'
+   g.fillRect(x,y,i%4?1:1.65,i%4?1:1.65)
+  }
+  g.globalAlpha=fade
+  if(cx===375){
+   g.fillStyle='#fff1be';g.beginPath();g.arc(10,95,5,0,Math.PI*2);g.fill()
+   g.fillStyle='#13204a';g.beginPath();g.arc(12,93,4.6,0,Math.PI*2);g.fill()
+  }
+  for(let i=0;i<10;i++){
+   let x=i*5-22,y=104+Math.sin(i+cx)*5+7*Math.cos(i*.75)
+   g.fillStyle=i%2?'#0b1835':'#101f43'
+   for(let k=0;k<4;k++){let w=k*1.6+2;g.beginPath();g.moveTo(x,y+k*5);g.lineTo(x+w,y+k*5+11);g.lineTo(x-w,y+k*5+11);g.fill()}
+  }
+  for(let side of [-1,1])for(let y of [46,67,88,109]){
+   g.beginPath();g.moveTo(-25,y-side*21);g.lineTo(25,y+side*21);g.strokeStyle='#1a1015';g.lineWidth=2.6;g.stroke()
+   g.strokeStyle='#745348';g.lineWidth=.85;g.stroke()
+  }
+  g.fillStyle='#25171b';g.fillRect(-1.9,48,3.8,67);g.fillStyle='#704f40';g.fillRect(-1.25,48,.85,66)
+  g.restore()
+  g.save();g.globalAlpha=fade*.85;g.fillStyle='#382739';g.fillRect(cx-23,113,46,4);g.fillStyle='#758ac1';g.fillRect(cx-20,115,40,1);g.restore()
+ }
+}
+
+function draw(){
+ if(town)return
+ g.setTransform(2,0,0,2,0,0);g.drawImage(art.bg,0,0,540,960)
+ const phase=S.t%360;windowSky(Math.max(0,Math.min(1,(phase-225)/15,(360-phase)/19)))
+ let all=S.objects.filter((o,i)=>!edit||i!==edit.i).map(o=>[Y(o.p)+(o.k?18:58),()=>drawObject(o)])
+ for(let a of people())all.push([a===S.hero&&S.jobs[0]?.run?Y(O(benchId(S.jobs[0].id)).p)+59:(a.y??Y(a.p))+18,()=>actor(a)])
+ all.sort((a,b)=>a[0]-b[0]).forEach(pair=>pair[1]())
+ let d=S.t%360,n=Math.min(1,Math.max(0,(d-225)/23),Math.max(0,(360-d)/19))
+ g.fillStyle='rgba(15,23,68,'+n*.53+')';g.fillRect(0,0,540,960)
+ for(let x of [32,508]){
+ let y=612,t=S.t;glow(x,y,132+6*Math.sin(11*t),n>.4?'#ff9323a5':'#ffad4677')
+ g.fillStyle='#432216';g.fillRect(x-4,y,8,38);g.fillStyle='#a6652a';g.fillRect(x-10,y-2,20,7)
+ for(let i=0;i<3;i++){g.fillStyle=['#ff6418','#ffad1d','#fff1a3'][i];g.beginPath();g.ellipse(x+Math.sin(t*9+i)*2,y-12+i*3,8-i*2,14-i*3+Math.cos(11*t+i)*2,.1,0,7);g.fill()}
+ }
+ if(!n)for(let i=0;i<26;i++){g.fillStyle='#fff7ba99';g.fillRect(110+i*43%340+10*Math.sin(S.t+i),370-(S.t*6+39*i)%220,2,2)}
+ if(!S.xp&&!S.armorXP&&!S.jobs.length&&!edit&&panel!='forge'){let x=X(O(0).p)+27,y=Y(O(0).p)-47+4*Math.sin(S.t*4);g.fillStyle='#fff09a';g.strokeStyle='#6e351b';g.lineWidth=3;g.beginPath();g.moveTo(x-13,y);g.lineTo(x+13,y);g.lineTo(x,y+16);g.closePath();g.fill();g.stroke()}
+ if(!edit&&S.jobs[0]?.run){
+ let j=S.jobs[0],o=O(benchId(j.id)),t=j.time%1,{x,y}=workPoint(o,S.hero.dir)
+ if(t>.69&&t<.94){let k=(t-.69)*4;for(let r=0;r<7;r++){g.fillStyle='#fff497';g.fillRect(x+Math.sin(8*r)*k*23,y-k*(24+r*5)+30*k*k,2,3)}}
+ }
+ if(edit){for(let i=0;i<96;i++){g.fillStyle=edit.valid[i]?'#23794366':'#ae242278';g.fillRect(X(i)-26,Y(i)-28,52,56)}
+ if(edit.p>=0){drawObject({...edit.o,p:edit.p});g.strokeStyle=edit.valid[edit.p]?'#8eff89':'#ff5444';g.lineWidth=3;for(let p of cells({...edit.o,p:edit.p}))g.strokeRect(X(p)-26,Y(p)-28,52,56)}}
+}
+let last=0,nextHUD=0
+function frame(t){
+ let dt=last?Math.min(.1,(t-last)/1000):0;last=t
+ if(!stop&&!locked()&&!document.hidden)for(let i=0;i<speed;i++)tick(dt)
+ draw();if(t>nextHUD){hud();nextHUD=t+100}requestAnimationFrame(frame)
+}
+document.addEventListener('visibilitychange',()=>{save();last=0});window.addEventListener('pagehide',save)
+function fail(reason,file,line){
+ const el=$('start')
+ el.hidden=false
+ el.innerHTML=tr('<div>Atölye açılamadı<p></p>'+btn('Yeniden dene','location.reload()')+'</div>')
+ el.querySelector('p').textContent=tr('Sürüm 18.0 · '+(line?'Satır '+line+' · ':'')+String(reason?.message||reason).slice(0,120))
+}
+window.onerror=fail
+Promise.all(['bg','bin','store0','store1','store2','store3','armbench','spear','armor','leather',1,2,...Array.from({length:14},(_,i)=>'54d'+i),...Array.from({length:8},(_,i)=>'341'+i),...Array.from({length:4},(_,i)=>'8bd'+i)].map(id=>new Promise((yes,no)=>{
+ const url='assets/'+id+(id=='bg'?'.webp':['store3','armbench','spear','armor','leather'].includes(id)?'.svg':'.webp')
+ let tries=0
+ function start(){
+ const im=art[id]=new Image()
+ im.onload=yes
+ im.onerror=()=>{if(++tries<3)setTimeout(start,tries*600);else no(new Error('Görsel yüklenemedi · '+url))}
+ im.src=url+(tries?'?retry='+Date.now():'')
+ }
+ start()
+}))).then(()=>{$('start').hidden=true;hud();requestAnimationFrame(frame)}).catch(fail)

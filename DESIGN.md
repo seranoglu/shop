@@ -1,0 +1,140 @@
+# shop tasarım notları
+
+Aşağıdaki belge erken prototipi anlatır. Güncel sürüm zırh üretimini de içerir.
+
+# Fantastik Orta Çağ dükkânı
+Tasarım kararları · 16 Aralık 2026 · Sürüm 0.13
+
+## İlk oynanabilir sürüm
+İlk prototip yalnızca silah kategorisini kapsar. Zırh ve iksir sonraki sürümlerde açılır. Normal hızda her ürünün üretimi 5–15 saniye sürer. Karakter enerji, açlık veya uyku sınırı olmadan çalışır.
+
+Oyuncu öğreticide temel işleyişi öğrenmeye yetecek kadar altın ve hammaddeyle başlar. Kısa süre içinde yeni hammadde alması gerekir. Başlangıçta yalnızca kasabadaki üreticilerden ve dükkâna gelen tüccarlardan alışveriş yapılır. Dükkân ekranında market simgesi bulunmaz.
+
+## Kasaba ekranı
+Dükkândan çıkınca ayrı bir kasaba ekranı açılır. Kasabada zaman akar ve sergilenen ürünlerin satışı sürer. Oyuncu dönene kadar üretim ve stok yenileme yapılamaz. İlk sürümde oyuncu kasaba içinde yürümeden doğrudan mekânlara dokunarak işlem yapar. Maden, keresteci ve çiçekçi örnek tedarik noktalarıdır. Bankadan faizli borç alınabilir. Faiz oranı, vade ve geri ödeme kuralları daha sonra belirlenecek.
+
+## İlk dükkân
+Oyuncu küçük ve sade bir dükkânda tek başına başlar. İlk karede yalnızca oyuncu karakteri görünür. Müşteri, çalışan veya başka bir NPC bulunmaz.
+
+Dükkânda başlangıçta bir demirci örsü (silah tezgâhı), bir sergileme ünitesi, bir envanter kasası ve bir hammadde sandığı bulunur. Oyuncu zırh ve iksir tezgâhlarını ileride kendisi üretir. Hammadde satın alma, üretim ve stok yönetimi ilk aşamada tek kişinin sorumluluğundadır. Müşteriler sergilenen ürünleri seçip otomatik ödeme yapar. Satış, karakterin üretimini kesmez.
+
+## Dokunma kontrolleri
+Üretim veya satış tezgâhına kısa dokunuş ilgili iş emirlerini açar. Boş zemine dokunulduğunda karakter o noktaya yürür. Dükkân çıkışı kasaba ekranına açılır.
+
+## Üretim sırası
+- Karakter işleri tezgâhlar arasında seçim sırasına göre tek tek yürütür. İlgili tezgâha gider ve üretim bitene kadar orada çalışır.
+- Her tezgâhın başlangıç kuyruk kapasitesi aktif iş dahil iki üründür. Kapasite her tezgâh için bağımsız hesaplanır. Örste bir kılıç üretilirken bir kılıç daha bekleyebilir. Aynı anda iksir tezgâhında iki iksir bekleyebilir. Tezgâh geliştikçe kapasite artar.
+- Üretimdeki ürünün simgesi karakterin başının üzerinde görünür. Simge ilerleme oranına göre aşağıdan yukarı dolar.
+- Bekleyen her ürünün simgesi ait olduğu tezgâhın üzerinde görünür. Simgeye dokunmak yalnızca o bekleyen işi iptal eder. Diğer işlerin sırası korunur.
+- Sıraya alınan işin hammaddeleri ayrılır ve kullanılabilir miktar azalır. Bekleyen iş iptal edilirse tamamı serbest kalır. Üretim başlayınca ayrılan malzeme tüketilir ve iş artık iptal edilemez.
+
+## Sergileme ve satış
+Satış tezgâhı, silah rafı gibi sergileme ünitelerinin genel adıdır. Müşteri ürünü doğrudan üniteden satın alır. Ödeme için ayrı bir kasa bulunmaz. Oyuncu yeni üniteler üretebilir. Her zemin karesi dört ürün yeri sağlar. Örneğin 2×1 ünite sekiz ürün alır.
+
+Satış ünitesine dokununca envanter ve ünitenin yuvaları birlikte açılır. Başlangıç ünitesinin dört yuvasına ayrı ayrı ürün atanır. Aynı ürün birden fazla yuvaya atanabilir. Her yuva seçilen ürünün tüm kalite seviyelerini kabul eder. Kalite farkı küçük görsel ayrıntılarla gösterilebilir.
+
+Oyuncu stokta bulunmayan bir ürünü de bir yere atayabilir. Boş yerde ürünün yarı saydam simgesi kalır. Ürün gelince simge tam görünür ve satışa açılır. Satılınca atama korunur. Üretimi tamamlanan ürün eşleşen boş yere doğrudan gider. Uygun yer yoksa ürün envanterine aktarılır.
+
+## Üretim tezgâhının dolması
+Uygun sergileme yeri ve kasada boş alan yoksa üretim tamamlanır ve ürün tezgâhta kalır. Yalnız o tezgâhta bekleyen tüm işler iptal edilir ve ayrılan hammaddeler serbest kalır. Diğer tezgâhlardaki işler sıralarını korur. Ürün uygun bir yuvaya veya kasaya aktarılana kadar bu tezgâh yeni iş kabul etmez.
+
+## Envanter ve iş önceliği
+Oyuncu ürün envanterine dükkândaki fiziksel kasadan erişir. Kapasite sınırlıdır ve kasa büyütülebilir. Hammadde deposu ayrı, daha geniş ve yine sınırlıdır.
+
+Satılan ürünün yedeği kasada varsa karakter devam eden işi bitirir, kasadan ürünü alıp boş yeri doldurur ve ardından bekleyen üretime geçer. Boştaysa hemen stok yeniler. Yedek yoksa simge silik kalır. İlk aşamada otomatik üretim emri verilmez.
+
+## Fiyatlar ve tüccarlık
+Başlangıçta fiyatları kasaba ekonomisi ve arz talep belirler. Oyuncu elle fiyat girmez. Tüccarlık XP’si satış ustalığını geliştirir ve zamanla yeni seçenekler açar. İleride üç fiyat seçeneği sunulur. Önerilen adlar ucuz, normal ve pahalıdır. Ekonomi formülü ve açılma koşulları daha sonra belirlenecek.
+
+## Ustalık ve kalite
+Her tamamlanan üretim iki ayrı ustalığa XP verir. Silah, zırh ve iksir ana dalları yavaş, bunlara bağlı alt dallar daha hızlı gelişir. Örneğin herhangi bir balta üretmek Silah ve Balta ustalıklarını ilerletir. Balta ustalığı tüm balta tiplerinde geçerlidir. Her model için ayrı XP tutulmaz.
+
+Hammadde ve tezgâh kaliteye sabit katkı sağlar. Ustalık yükseldikçe daha yüksek kalite elde etme olasılığı artar. Ürün özellikleri malzeme, kalite, nadirlik, dayanıklılık ve satış fiyatıdır.
+
+Yeni ürünler ustalık kazanarak, tarif satın alarak veya araştırma yaparak açılabilir. Her ürün için hangi yöntemin geçerli olacağı ayrıca belirlenir.
+
+| Kalite | Renk |
+|---|---|
+| Kusurlu | Gri |
+| Sıradan | Beyaz |
+| Kaliteli | Yeşil |
+| Üstün | Mavi |
+| Usta işi | Mor |
+| Efsanevi | Altın |
+
+Sıradan kalitenin üzerine çıkmak uzun sürecek. Daha yüksek kalite elde etme olasılığı zaman içinde kademeli artacak.
+
+## Zaman ve gün döngüsü
+Eşya yerleştirme ve detaylı yönetim ekranları zamanı otomatik durdurur. Normal üretim ve satış menülerinde zaman akar.
+
+Normal hızda bir oyun günü 6 dakika sürer. Gündüz 4 dakika, gece 2 dakikadır. Dükkân 24 saat açıktır. Gece bitince gün sayacı artar. Üretim, satışlar ve müşteri hareketleri gün geçişinde kesilmez. Oyuncu zamanı durdurabilir ve hızlandırabilir. İlk sürümde oyun kapalıyken her şey durur. Zorluk dengelidir. Yanlış kararların ekonomik sonuçları olur.
+
+## Müşteriler ve itibar
+- Gece daha az müşteri gelir. Gelenler arasında kahramanların ve satın alma niyeti daha güçlü müşterilerin payı yükselir.
+- Müşteri sıklığını günün saati, kasaba nüfusu, dükkânın itibarı, satılan ürün çeşitliliği ve kasaba ekonomisi etkiler. Ürünlere olan talep ekonomik koşullara göre değişir.
+- Her müşterinin mesleği, bütçesi, ihtiyaçları ve tercihleri vardır. Müşteri tipine ve bütçesine göre aynı ziyarette birden fazla ürün satın alabilir.
+- Dükkânın itibarı her müşteri grubunda ayrı izlenir. Dükkânın zaman içinde sattığı ürünler, hangi grupların burayı daha sık tercih edeceğini etkiler.
+
+## İleri aşamalar
+- Mevsimler, gece ve gündüze özgü daha ayrıntılı müşteri davranışları, büyük olaylar ve kasaba yaşamı ileride geliştirilecek.
+- Oyun kapalıyken de ilerleme sağlayan sistem ileride tasarlanacak.
+- Satış görevlileri satın alma olasılığını ve satış miktarını bir miktar artırabilir.
+- Başının üzerinde ünlem bulunan özel müşterilerle oyuncu karakteri konuşabilir ve özel seçeneklere erişebilir.
+- Oyunun orta ve ileri aşamalarında çalışanlar eksilen ürünleri yeniden üreterek stokları otomatik tamamlayabilir. İlk sürüm tek kişilik işletmeye odaklanır.
+
+## Kasaba ve uzun vadeli gelişim
+Elflerin, cücelerin ve orkların yaşadığı, büyünün var olduğu bir dünyada amaç dükkânı süresiz yönetmek ve servet biriktirmektir.
+
+- Ekonomi dinamiktir. Başlangıçta küçük miktarlarda alışveriş yapan oyuncu fiyat hareketlerinden az etkilenir.
+- Oyuncu dükkâna uğrayan tüccarlardan hammadde alabilir veya kasabadaki üreticileri ziyaret edip tedarik anlaşmaları yapabilir.
+- Zamanla çalışanlar işe alabilir, dükkânın yerleşimini kapsamlı biçimde değiştirebilir ve büyük bir üretim ve ticaret merkezi kurabilir.
+- Kasabada kendi hammadde üretim tesislerini kurarak yerel ekonomiye katılabilir.
+- Müşteriler arasından kahramanlar seçip ekibine katabilir. Onları donatıp kasabanın zindanına göndererek ganimet toplayabilir.
+
+## Ekran ve platform
+2D oyun, dikey telefon ekranının tamamını kaplar. Kamera yukarıdan eğimli bakar. Zemin geniş görünürken karakter yüzleri ve mobilyaların ön yüzleri de seçilir. Kenarlarda küçük simgeler yer alır. Paneller ihtiyaç duyulduğunda açılır.
+
+Oyun tarayıcıda ve iOS uygulaması olarak çalışacak. Uzun vadeli hedef App Store’da ticari yayın.
+
+## Görsel tarz ve yerleşim
+F tarzı ve son dikey konseptteki kamera mesafesi, karakter ölçeği ve ekran yerleşimi onaylandı. Ayrıntılı el çizimi çevre içinde piksel sanatı karakterler ve ürünler kullanılır. Karakterler F örneğindeki vücut oranlarını korur ve ekranda biraz daha küçük görünür. Kamera sabittir. Yakınlaştırma, uzaklaştırma ve döndürme yoktur.
+
+Başlangıç için önerilen ölçü 12 satır × 8 sütundur. Dükkânın tamamı ekrana sığar. 96 karelik yerleşim ızgarası normal oyun sırasında görünmez. Zemin sade ahşap döşemedir. Dekoratif görseller yalnızca duvarlarda bulunur. Zemine yerleştirilen her eşyanın oyun içinde bir işlevi vardır.
+
+## Eşya taşıma
+1. Uzun basınca eşya seçilir. Izgara açılır ve eşyanın üzerinde küçük döndürme, iptal (×) ve onay (✓) düğmeleri belirir.
+2. Döndürme yalnızca yatay ve dikey yönler arasında geçiş yapar. Geçerli alanlar yeşil, geçersiz alanlar kırmızı görünür.
+3. Yeşil bir konum seçilene kadar ✓ pasiftir. Konum veya yön değiştiğinde uygunluk tekrar kontrol edilir.
+4. ✓ yeni konumu ve yönü kaydeder. × eşyayı önceki konumuna ve yönüne döndürür. Her ikisi de taşıma modunu kapatır ve ızgarayı gizler.
+
+## Başlangıç eşyaları
+| Eşya | Genişlik × derinlik | Kapasite |
+|---|---|---|
+| Demirci örsü | 2×2 | Aktif iş dahil 2 üretim |
+| Silah sergileme ünitesi | 1×1 | 4 ürün |
+| Ürün kasası | 1×1 | 12 ürün |
+| Hammadde sandığı | 1×1 | 100 birim |
+
+## Eşya geliştirmeleri
+Örs, satış rafı, ürün kasası ve hammadde sandığı geliştikçe kapasiteleri artar ve görünümleri değişir. Üst seviyelerin kapasite değerleri daha sonra belirlenecek.
+
+1. B seti — Rustik ahşap, kırmızı ve demir detaylar
+2. A seti — Mavi ve altın işlemeler
+3. C seti — Yeşil, bakır ve yaprak motifleri
+
+## Ana karakter
+Onaylanan referans B seçeneğinin yoğun kırçıllı kirli sakallı son çizimidir. Orta yaşlı dükkân sahibinin geriye taranmış koyu saçları, beyaz şakakları ve güler yüzü korunur. Kolları sıvalı zeytin yeşili gömlek, kahverengi deri askılar, kısa koyu önlük, kemer çantası ve kahverengi botlar giyer. Animasyonlarda aynı yüz, kıyafet ve vücut oranları kullanılır. Diğer çizimler müşteri veya kahraman adayı olarak saklanır.
+
+## Görsel katmanlar
+Boş dükkân arka planı, şeffaf mobilyalar, karakter animasyonları, müşteriler, ürün simgeleri, ışıklandırma ve arayüz ayrı hazırlanır. Başlangıç arka planı olarak B seçeneğinin açık meşe zeminli dikey sürümü onaylandı. Krem sıvalı duvarlar, koyu ahşap kirişler, iki kemerli pencere ve mavi sancak korunur.
+
+## Açık kararlar
+Prototipte yürüme emri aktif iş ve öncelikli stok yenilemesi bitince uygulanır.
+
+İleride üretime yeni ayrıntılar, özel müşteri türleri ve ürünlere büyülü özellikler kazandıran özel hammaddeler eklenecek. Bu sistemlerin ayrıntıları henüz belirlenmedi.
+
+## Prototip kararları
+- Oyun genelinde ürünler sade, tür ve ölçü belirten adlar taşır. İlk örnekler Kısa Kılıç, Uzun Kılıç ve Çift Elli Kılıç.
+- Her kılıç türü için oyun içi demir maliyetine ek olarak bir odun ayrılır. İptal edilen bekleyen işin iki kaynağı da geri gelir. Demir simgesi gri külçelerdir.
+- İlk deneme için başlangıç değerleri 24 altın, 6 demir külçesi ve 3 odun. İlk raf yuvası Kısa Kılıç için ayrılmıştır.
+- Animasyon referansı V8. Elde taşıma ve kasada taşıma ayrı hareketlerdir. Tarayıcı prototipinde iskelet animasyonlarından önceden üretilmiş kareler kullanılır.
