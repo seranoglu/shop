@@ -38,9 +38,10 @@ for(const s of R.skins){
    close(ankle[0]+dx*Math.cos(foot)-h*Math.sin(foot)+p*s.stride/s.scale,
     pelvis[0]+dx+.25*s.stride/s.scale)
   }else assert.ok(bottom<s.floor)
-  if(i===0)assert.ok(foot<-.2)
+  if(i===0)close(foot,-s.landing)
   if(i===50)close(foot,0)
-  if(i===100)assert.ok(foot>.35)
+  if(i===100)assert.ok(foot>s.push*.7&&foot<=s.push)
+  if(s.id!==1&&p>=.08&&p<=.4)close(foot,0)
  }
 }
 for(const s of R.skins){

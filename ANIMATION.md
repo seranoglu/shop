@@ -39,3 +39,5 @@ Usta ve işçi aynı gövdeyi kullanır. Esnaf, Gezgin ve Kahraman kendi ölçü
 ## Müşteri yürüyüşleri
 
 Her gövdenin gait.center değeri kaynak görseldeki kalça merkezidir. Omuz genişliği, kalça eklemi uzaklığı (hipOffset) ve hareketsiz ayak açıklığının yarısı (stance) bu merkezi kaydırmaz. lift adım yüksekliğini, bend ve bounce diz bükülmesini etkileyen gövde alçalmasını, pace ise hareket hızını ayarlar. Yeni tipte bu değerleri yük taşırken ve boş yürürken denetle.
+
+Müşterilerde stride bir çift adımın oyun içi mesafesidir. Dwarf 34, Elf 51, Knight 53 birim yürür. landing ve push radyan cinsinden topuk teması ve itiş açılarıdır. Müşteri tabanı adım çevriminin %7,5–40,5 aralığında düz basar. Ustanın zamanlaması ayrıdır.

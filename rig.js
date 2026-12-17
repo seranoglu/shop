@@ -2,7 +2,7 @@
 // All skins use the same joint order and solver. Masks are cut once per skin.
 const Rig=(()=>{
  const skins=[
-  {id:1,w:480,h:480,center:240,floor:392,scale:.34,stride:61,heel:18,toe:30,
+  {id:1,w:480,h:480,center:240,floor:392,scale:.34,stride:61,push:.50,landing:.24,heel:18,toe:30,
    gait:{center:240,stance:21,hipOffset:7.56,lift:0.044,bend:3,bounce:2.3,pace:1},
    eyes:[[247,166,5],[272,164,4]],palm:15,
    neck:[235,199],shoulder:[202,227],elbow:[188,267],wrist:[201,310],
@@ -13,8 +13,8 @@ const Rig=(()=>{
    sleeve:'M166 262Q178 228 204 252L207 278L216 302L215 324L189 324L181 301Z',
    leg:'M198 328L231 323L238 337L235 363Q219 384 200 365Z',
    boot:'M199 369L234 368L236 370L249 375L251 401H190Z'},
-  {id:'54d1',w:189,h:260,center:94,floor:257,scale:70/260,stride:29,heel:18,toe:39,
-   gait:{center:82,stance:19,hipOffset:8,lift:0.032,bend:2.3,bounce:1.55,pace:0.76},
+  {id:'54d1',w:189,h:260,center:94,floor:259,scale:70/260,stride:34,push:0.24,landing:0.14,heel:18,toe:39,
+   gait:{center:82,stance:19,hipOffset:8,lift:0.025,bend:3.2,bounce:1.55,pace:0.76},
    eyes:[[110,43,4],[135,39,3]],palm:16,
    neck:[100,86],shoulder:[61,110],elbow:[48,140],wrist:[50,166],
    hip:[103,194],knee:[100,217],ankle:[98,237],shoulderSpan:43.35,
@@ -23,8 +23,8 @@ const Rig=(()=>{
    arm:'M25 122Q38 73 78 94L89 107L72 153L24 146Z',
    sleeve:'M26 123L50 122L73 132L66 177L35 183L27 162Z',
    leg:'M77 202L115 201L111 240L78 238Z',boot:'M78 229L110 227L118 232L144 239V260H79Z'},
-  {id:'54d5',w:145,h:260,center:73,floor:258,scale:83/260,stride:40,heel:13,toe:25,
-   gait:{center:80,stance:13,hipOffset:5,lift:0.039,bend:2.6,bounce:1.65,pace:0.96},
+  {id:'54d5',w:145,h:260,center:73,floor:259,scale:83/260,stride:51,push:0.28,landing:0.16,heel:13,toe:25,
+   gait:{center:80,stance:13,hipOffset:5,lift:0.031,bend:3.6,bounce:1.7,pace:0.96},
    eyes:[[104,48,5],[124,47,4]],palm:11,
    neck:[90,84],shoulder:[82,114],elbow:[84,143],wrist:[108,158],
    hip:[85,193],knee:[85,219],ankle:[86,243],shoulderSpan:30.6,
@@ -33,8 +33,8 @@ const Rig=(()=>{
    arm:'M54 119L62 99L82 92L95 111L86 128L96 146L71 153Z',
    sleeve:'M68 130L82 117L94 136L119 153L117 165L103 168L74 156Z',
    leg:'M71 207H102L99 244H72Z',boot:'M73 237L99 237L103 240L115 245V260H72Z'},
-  {id:'54d9',w:177,h:260,center:89,floor:258,scale:88/260,stride:49,heel:18,toe:35,
-   gait:{center:119,stance:17,hipOffset:6.12,lift:0.044,bend:3,bounce:2.3,pace:1},
+  {id:'54d9',w:177,h:260,center:89,floor:259,scale:88/260,stride:53,push:0.16,landing:0.105,heel:18,toe:35,
+   gait:{center:119,stance:17,hipOffset:6.12,lift:0.029,bend:3.6,bounce:1.4,pace:1},
    eyes:[[122,58,4],[142,58,3]],palm:14,
    neck:[96,89],shoulder:[78,115],elbow:[69,147],wrist:[92,180],
    hip:[102,189],knee:[104,215],ankle:[103,242],shoulderSpan:43.35,
@@ -64,11 +64,13 @@ const Rig=(()=>{
   if(!walk)return {target:[center-side*s.gait.stance,s.ankle[1]],foot:0}
   const ease=x=>x*x*(3-2*x)
   const swing=Math.max(0,(p-.5)*2)
-  const foot=p<.12 ? -.24*(1-ease(p/.12))
-   : p<.34 ? 0
-   : p<.56 ? .50*ease((p-.34)/.22)
-   : p<.91 ? .50-.74*ease((p-.56)/.35)
-   : -.24
+  // Customers spend longer in flat stance. Keep the smith's cycle intact.
+  const [flat,release,peak,land]=s.id===1?[.12,.34,.56,.91]:[.075,.405,.54,.93]
+  const foot=p<flat ? -s.landing*(1-ease(p/flat))
+   : p<release ? 0
+   : p<peak ? s.push*ease((p-release)/(peak-release))
+   : p<land ? s.push-(s.push+s.landing)*ease((p-peak)/(land-peak))
+   : -s.landing
   const pivot=foot>0?s.toe:-s.heel
   const lift=Math.sin(Math.PI*swing)**2*s.h*s.gait.lift
   const step=(p<=.5 ? .25-p : -.25+.5*ease(swing))*s.stride/s.scale
@@ -138,7 +140,9 @@ const Rig=(()=>{
   for(const side of [1,-1]){
    const p=(cycle+(side<0?.5:0))%1
    const {target,foot}=footTarget(s,p,walk,pelvis[0],side)
-   const hip=plus(pelvis,-side*s.gait.hipOffset,0)
+   // Rotate the hips toward the advancing leg, keeping the foot planted.
+   const hipX=walk&&s.id!==1 ? s.gait.hipOffset*Math.cos(tau*p) : -side*s.gait.hipOffset
+   const hip=plus(pelvis,hipX,0)
    const thigh=len(s.hip,s.knee),shin=len(s.knee,s.ankle)
    // Lower the hip on long steps so the planted boot remains on the ground.
    hip[1]=Math.max(hip[1],target[1]-Math.sqrt(Math.max(0,(thigh+shin)**2-(target[0]-hip[0])**2)))

@@ -1,5 +1,9 @@
 # Değişiklik günlüğü
 
+## 17 Aralık 2026 · ChatGPT · Adım ritmi
+
+- Müşteri adım çevrimleri uzatıldı. Knight topuk kaldırma açısı azaltıldı. Tabanın düz bastığı süre arttı. Eklem, satış, örs ve dikey Canvas denetimleri geçti.
+
 ## 17 Aralık 2026 · ChatGPT · Müşteri yürüyüşü
 
 - Dwarf ve Elf kalça merkezleri geriye alındı. Adım uzunluğu, açıklığı, ayak yüksekliği, gövde salınımı ve yürüyüş hızı karaktere göre ayarlandı. Knight değerleri korundu.
