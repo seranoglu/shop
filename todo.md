@@ -4,6 +4,8 @@ Yeni işleri açık kutuyla ekle. Tamamlanan işleri işaretleyip ilgili PR bağ
 
 ## Yapılacaklar
 
+Oyun tasarımı için [RULEBOOK.md](RULEBOOK.md) geçerlidir. Aşağıdaki işler ilerlemeyi izler.
+
 ### 01 · Modüler müşterilerde ırk, kıyafet ve ekipman çeşitliliği
 
 - [ ] Irkı modüler müşteri sistemine ekle. Müşterileri ırk adlarıyla an. Mevcut Knight karakterinin ırkı Human. Miğfer veya zırh seçimi ırkı değiştirmez.
@@ -37,4 +39,15 @@ Yeni işleri açık kutuyla ekle. Tamamlanan işleri işaretleyip ilgili PR bağ
 - [ ] İşçileri küçük boylu Goblin karakterler olarak tasarla.
 - [ ] Müşterilerin modüler ırk ve kıyafet sisteminden ayrı tut. İşçiler için 4–5 farklı Goblin görünümü yeterli.
 
+### 03 · Müşteri davranışı ve ekonomi
+
+- [ ] Sınıf ağırlıkları, ekonomik seviye ve uygun ekipman üretimi (01–06).
+- [ ] Tezgâhla açılan kalıcı talep, çoklu raf ziyareti ve iki ürün sınırı (07).
+- [ ] Ürünü kaldırıp kuşanma ve bulunamayan ürün balonu (07).
+- [ ] Sınıf memnuniyeti ve test için defter görünümü (09). Geliş hızını şimdilik koru (10).
+- [ ] İlk dört iksirin üretimi ve satışı (08).
+- [ ] İleride kasaba kahramanlarının envanterini kalıcı tut (11).
+
 ## Tamamlananlar
+
+- [x] [Müşteri ve ekipman kural kitabı](RULEBOOK.md) · [PR #3](https://github.com/seranoglu/shop/pull/3)

@@ -1,5 +1,7 @@
 # shop tasarım notları
 
+Müşteri, sınıf, ekipman ve ekonomi kararları için [RULEBOOK.md](RULEBOOK.md) esas alınır. Aşağıdaki prototip açıklamaları ve tarihsel önerilerle farklılık olduğunda kural kitabını izle.
+
 Aşağıdaki belge erken prototipi anlatır. Güncel sürüm zırh üretimini de içerir.
 
 # Fantastik Orta Çağ dükkânı
@@ -70,6 +72,9 @@ Eşya yerleştirme ve detaylı yönetim ekranları zamanı otomatik durdurur. No
 Normal hızda bir oyun günü 6 dakika sürer. Gündüz 4 dakika, gece 2 dakikadır. Dükkân 24 saat açıktır. Gece bitince gün sayacı artar. Üretim, satışlar ve müşteri hareketleri gün geçişinde kesilmez. Oyuncu zamanı durdurabilir ve hızlandırabilir. İlk sürümde oyun kapalıyken her şey durur. Zorluk dengelidir. Yanlış kararların ekonomik sonuçları olur.
 
 ## Müşteriler ve itibar
+
+Aşağıdakiler önceki tasarım fikirleridir. Güncel ziyaret sınırı, sınıf memnuniyeti ve geliş hızı için kural kitabının 07, 09 ve 10. bölümlerine bak.
+
 - Gece daha az müşteri gelir. Gelenler arasında kahramanların ve satın alma niyeti daha güçlü müşterilerin payı yükselir.
 - Müşteri sıklığını günün saati, kasaba nüfusu, dükkânın itibarı, satılan ürün çeşitliliği ve kasaba ekonomisi etkiler. Ürünlere olan talep ekonomik koşullara göre değişir.
 - Her müşterinin mesleği, bütçesi, ihtiyaçları ve tercihleri vardır. Müşteri tipine ve bütçesine göre aynı ziyarette birden fazla ürün satın alabilir.
@@ -145,7 +150,7 @@ Görsel bütünlüğü her değişiklikte koru. Yeni hareketli parçaların renk
 
 [Ortak iskelet ve V8 hareket kuralları](ANIMATION.md) göz ve avuç maskelerini, yük pozlarını ve kabul testlerini içerir.
 
-- Usta ve işçi aynı gövdeyi kullanır. Müşteri tipleri sırasıyla Esnaf, Gezgin, Kahraman olarak tanımlıdır.
+- Mevcut prototipte usta ve işçi aynı gövdeyi kullanır. Esnaf, Gezgin ve Kahraman eski tip adlarıdır. Hedef ırklar ve Goblin işçiler için kural kitabının 01 ve 12. bölümlerine bak.
 - Yeni tip için rig.js içindeki skins listesine kaynak görsel, ölçüler, zemin, adım uzunluğu, boyun, omuz, dirsek, bilek, kalça, diz ve ayak bileği koordinatları ile parça maskelerini ekle. Görseli game.js yükleme listesine al. Gizli üst bacak rengini de ayarla.
 - Rig.pose yürüyüş mesafesinden adım fazını, zamandan nefes ve eğilmeyi üretir. İki kemikli ters kinematik kol ve bacak uzunluklarını korur. Ürünler bileğe bağlanır. Darbe anı kıvılcım ve sesle ortaktır.
 - node rig.test.cjs ile eklem uzunluklarını ve darbe pozunu doğrula.

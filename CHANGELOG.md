@@ -1,5 +1,9 @@
 # Değişiklik günlüğü
 
+## 17 Aralık 2026 · ChatGPT · Ortak kural kitabı
+
+- [RULEBOOK.md](RULEBOOK.md) içinde 12 tasarım bölümü toplandı. AGENTS.md ve CLAUDE.md kural kitabına bağlandı. Prototip ve hedef tasarım ayrımları belirtildi. Bölüm, tablo ve belge bağlantıları kontrol edildi. Oyun kodu değişmedi.
+
 ## 17 Aralık 2026 · ChatGPT · Yapılacaklar
 
 - [Yapılacaklar listesi](todo.md) açıldı. İlk iş olarak müşteri kıyafetleri ve ekipman çeşitliliği kaydedildi. Oyun kodu değişmedi.

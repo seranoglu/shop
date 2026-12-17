@@ -4,7 +4,7 @@ V8 hareketlerini referans alan bu uygulama, mevcut görsellerden kesilen parçal
 
 ## Ortak model
 
-Usta ve işçi aynı gövdeyi kullanır. Esnaf, Gezgin ve Kahraman kendi ölçüleriyle aynı çözücüye bağlanır. Yön, tüm poz hesaplandıktan sonra yatay yansıtmayla uygulanır.
+Mevcut prototipte usta ve işçi aynı gövdeyi kullanır. Esnaf, Gezgin ve Kahraman kendi ölçüleriyle aynı çözücüye bağlanır. Yön, tüm poz hesaplandıktan sonra yatay yansıtmayla uygulanır.
 
 - Gövdenin merkezi pelvis. Boyun kökü gövdeyi izler. Boyun açısı başın konumunu, baş açısı yüzün dönüşünü belirler. Gözler başın yerel koordinatlarında hedefe kayar.
 - İki kolun her birinde omuz, dirsek, bilek ve ayrı dönen el bulunur. İki kemikli ters kinematik (IK) kemik uzunluklarını korur. Tek ürün taşırken boş kol salınır. İki ürün ayrı ellere bağlanır. Kasa iki kolu aşağıda tutar. Parmaklar ayrı hareket etmez.
@@ -31,6 +31,9 @@ Usta ve işçi aynı gövdeyi kullanır. Esnaf, Gezgin ve Kahraman kendi ölçü
 
 ## Örs ve satış
 
+Burada prototipin mevcut çizim davranışı anlatılır. [Kural kitabının](RULEBOOK.md) 07. bölümüne göre yeni müşteri sisteminde iki silah satın alınamaz. İki elde taşıma pozu, bu alışverişe izin vermez. Hedef animasyonda ekipman kaldırıldıktan sonra kuşanılır.
+
+
 - Örs için assets/1.webp içindeki 64–95 numaralı kareler, saniyede 32 kare ve 0,34 ölçek korunur. game.js içindeki actor bu hareketi doğrudan çizer. İki yönde de workPoint konumuna göre yatay uzaklık 46, düşey uzaklık 34 birimdir.
 - Satış tek seferde hesaba geçer. Müşterinin receipt alanı ürün kimliklerini, tutarı ve oyun zamanını tutar. Kayıt yüklenirken ödeme ve ses tekrarlanmaz.
 - Gösterim 1,25 oyun saniyesi sürer. Müşteri ilk silahı tek elle kaldırır. İkinci silah diğer elindedir. Zırhı iki elle kaldırır ve taşır. Çıkarken kol pozu korunur. Satışsız çıkışta efekt üretilmez.
@@ -40,7 +43,7 @@ Usta ve işçi aynı gövdeyi kullanır. Esnaf, Gezgin ve Kahraman kendi ölçü
 
 Her gövdenin gait.center değeri kaynak görseldeki kalça merkezidir. Omuz genişliği, kalça eklemi uzaklığı (hipOffset) ve hareketsiz ayak açıklığının yarısı (stance) bu merkezi kaydırmaz. lift adım yüksekliğini, bend ve bounce diz bükülmesini etkileyen gövde alçalmasını, pace ise hareket hızını ayarlar. Yeni tipte bu değerleri yük taşırken ve boş yürürken denetle.
 
-Müşterilerde stride bir çift adımın oyun içi mesafesidir. Dwarf 34, Elf 51, Knight 53 birim yürür. landing ve push radyan cinsinden topuk teması ve itiş açılarıdır. Müşteri tabanı adım çevriminin %7,5–40,5 aralığında düz basar. Ustanın zamanlaması ayrıdır.
+Müşterilerde stride bir çift adımın oyun içi mesafesidir. Dwarf 34, Elf 51, Human (eski Knight görseli) 53 birim yürür. landing ve push radyan cinsinden topuk teması ve itiş açılarıdır. Müşteri tabanı adım çevriminin %7,5–40,5 aralığında düz basar. Ustanın zamanlaması ayrıdır.
 
 ## Bakış ve göz kırpma
 
