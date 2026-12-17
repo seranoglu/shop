@@ -141,6 +141,8 @@ Prototipte yürüme emri aktif iş ve öncelikli stok yenilemesi bitince uygulan
 
 ### Karakter ekleme
 
+Görsel bütünlüğü her değişiklikte koru. Yeni hareketli parçaların renkleri, ışığı, dokusu, kenar yumuşaklığı ve ayrıntı düzeyi karakterin özgün çizimiyle uyumlu olmalı. Özellikle yüz ve gözleri yakın planda ve oyun ölçeğinde karşılaştır.
+
 [Ortak iskelet ve V8 hareket kuralları](ANIMATION.md) göz ve avuç maskelerini, yük pozlarını ve kabul testlerini içerir.
 
 - Usta ve işçi aynı gövdeyi kullanır. Müşteri tipleri sırasıyla Esnaf, Gezgin, Kahraman olarak tanımlıdır.

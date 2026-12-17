@@ -1,5 +1,9 @@
 # Değişiklik günlüğü
 
+## 17 Aralık 2026 · ChatGPT · Göz dokuları
+
+- Bakış hareketi özgün göz dokusunu kullanıyor. Göz kapağı her yüzün kendi ten örneğinden oluşturuluyor. Yakın plan, oyun ölçeği, eklem, satış, raf takibi ve örs denetimleri geçti. iPhone kontrolü bekliyor.
+
 ## 17 Aralık 2026 · ChatGPT · Bakış ve göz kırpma
 
 - Karakterler yolu ve dolu raf yuvalarını gözleriyle takip eder. Baş gözlerden sonra döner. Kırpma her karakterde farklı zamanda gerçekleşir.

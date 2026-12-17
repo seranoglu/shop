@@ -4,7 +4,7 @@ const Rig=(()=>{
  const skins=[
   {id:1,w:480,h:480,center:240,floor:392,scale:.34,stride:61,push:.50,landing:.24,heel:18,toe:30,
    gait:{center:240,stance:21,hipOffset:7.56,lift:0.044,bend:3,bounce:2.3,pace:1},
-   eyes:[[249,165,7,6],[274,165,5,5]],iris:'#784125',lid:'#d48d52',palm:15,
+   eyes:[[249,165,7,6,242,175],[274,165,5,5,265,175]],palm:15,
    neck:[235,199],shoulder:[202,227],elbow:[188,267],wrist:[201,310],
    hip:[219,311],knee:[218,345],ankle:[218,377],shoulderSpan:53.55,
    head:'M155 80H320V214L265 209L245 205L211 194H155Z',
@@ -15,7 +15,7 @@ const Rig=(()=>{
    boot:'M199 369L234 368L236 370L249 375L251 401H190Z'},
   {id:'54d1',w:189,h:260,center:94,floor:259,scale:70/260,stride:34,push:0.24,landing:0.14,heel:18,toe:39,
    gait:{center:82,stance:19,hipOffset:8,lift:0.025,bend:3.2,bounce:1.55,pace:0.76},
-   eyes:[[108,43,7,5.5],[134,38,4.6,5]],iris:'#47625a',lid:'#e48d51',palm:16,
+   eyes:[[108,43,7,5.5,106,51],[134,38,4.6,5,129,44]],palm:16,
    neck:[100,86],shoulder:[61,110],elbow:[48,140],wrist:[50,166],
    hip:[103,194],knee:[100,217],ankle:[98,237],shoulderSpan:43.35,
    head:'M0 0H189V100L162 104L155 128L121 138L102 121L90 101L71 84H0Z',
@@ -25,7 +25,7 @@ const Rig=(()=>{
    leg:'M77 202L115 201L111 240L78 238Z',boot:'M78 229L110 227L118 232L144 239V260H79Z'},
   {id:'54d5',w:145,h:260,center:73,floor:259,scale:83/260,stride:51,push:0.28,landing:0.16,heel:13,toe:25,
    gait:{center:80,stance:13,hipOffset:5,lift:0.031,bend:3.6,bounce:1.7,pace:0.96},
-   eyes:[[102,48,7,7],[124,46,4.9,6]],iris:'#52782b',lid:'#efad6b',palm:11,
+   eyes:[[102,48,7,7,100,59],[124,46,4.9,6,116,54]],palm:11,
    neck:[90,84],shoulder:[82,114],elbow:[84,143],wrist:[108,158],
    hip:[85,193],knee:[85,219],ankle:[86,243],shoulderSpan:30.6,
    head:'M0 0H145V105L124 98L111 83L83 76L52 104L0 131Z',
@@ -35,7 +35,7 @@ const Rig=(()=>{
    leg:'M71 207H102L99 244H72Z',boot:'M73 237L99 237L103 240L115 245V260H72Z'},
   {id:'54d9',w:177,h:260,center:89,floor:259,scale:88/260,stride:53,push:0.16,landing:0.105,heel:18,toe:35,
    gait:{center:119,stance:17,hipOffset:6.12,lift:0.029,bend:3.6,bounce:1.4,pace:1},
-   eyes:[[121,58,6.8,5.8],[142,57,4,5]],iris:'#57662d',lid:'#dc9256',palm:14,
+   eyes:[[121,58,6.8,5.8,118,68],[142,57,4,5,135,66]],palm:14,
    neck:[96,89],shoulder:[78,115],elbow:[69,147],wrist:[92,180],
    hip:[102,189],knee:[104,215],ankle:[103,242],shoulderSpan:43.35,
    head:'M0 0H177V101L143 96L137 113L115 117L93 93L0 79Z',
@@ -147,24 +147,48 @@ const Rig=(()=>{
   if(age>=.195)f.blink=time+2.2+3.6*jitter()
   return f
  }
- function drawEyes(g,s,p){
-  for(const [x,y,w,dx,dy,h] of p.eyes){
-   g.save();g.translate(x,y);g.scale(w,h)
-   g.fillStyle=s.lid
-   g.beginPath();g.ellipse(0,0,1.02,.97,0,0,tau);g.fill()
-   const top=.25-1.72*p.open,bottom=.25+1.06*p.open
-   g.beginPath();g.moveTo(-1,.12);g.quadraticCurveTo(0,top,1,-.1)
-   g.quadraticCurveTo(.06,bottom,-1,.12);g.closePath()
-   g.save();g.clip()
-   g.fillStyle='#f4dcbc';g.fillRect(-1,-1,2,2)
-   g.translate(dx,dy)
-   g.fillStyle=s.iris;g.beginPath();g.ellipse(0,0,.68,.90,0,0,tau);g.fill()
-   g.fillStyle='#271810';g.beginPath();g.ellipse(0,-.08,.36,.65,0,0,tau);g.fill()
-   g.fillStyle='#fff8e7';g.beginPath();g.arc(-.18,-.34,.16,0,tau);g.fill()
-   g.restore()
-   g.strokeStyle='#422015';g.lineWidth=.23;g.lineCap='round'
-   g.beginPath();g.moveTo(-1,.12);g.quadraticCurveTo(0,top,1,-.1);g.stroke()
-   g.restore()
+ // Sample each painted eye once. Warp only its interior and keep the original
+ // brow, outline, skin grain, iris shading and catchlight at native resolution.
+ function eyeTexture(head,[x,y,w,h,cx,cy]){
+  const rx=Math.ceil(w*1.6),ry=Math.ceil(h*1.6)
+  const tile=document.createElement('canvas')
+  const W=tile.width=rx*2+1,H=tile.height=ry*2+1
+  const ctx=tile.getContext('2d'),left=x-rx,top=y-ry
+  const original=head.getContext('2d').getImageData(left,top,W,H).data
+  const cheek=head.getContext('2d').getImageData(cx-2,cy-2,5,5).data
+  const frame=ctx.createImageData(W,H)
+  function sample(u,v,k){
+   const a=Math.max(0,Math.min(W-1.001,u)),b=Math.max(0,Math.min(H-1.001,v))
+   const i=Math.floor(a),j=Math.floor(b),t=a-i,f=b-j
+   const p=(j*W+i)*4+k,q=p+W*4
+   return (original[p]*(1-t)+original[p+4]*t)*(1-f)+(original[q]*(1-t)+original[q+4]*t)*f
+  }
+  let previous=''
+  return (g,[,,,dx,dy],open)=>{
+   const key=[dx,dy,open].map(n=>Math.round(n*50)).join('/')
+   if(key!==previous){
+    previous=key
+    for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+     const u=(i-rx)/w,v=(j-ry)/h
+     const fade=Math.min(1,Math.max(0,(1.57-u*u-v*v)*1.45))
+     const p=(j*W+i)*4
+     if(!fade){frame.data[p+3]=0;continue}
+     const iris=Math.max(0,1-.62*(u*u+v*v))
+     const sx=i-(dx-.26)*w*1.05*iris
+     const sy=j-dy*h*.88*iris
+     const seam=.14-.14*u-.16*u*u
+     const line=Math.exp(-((v-seam)**2)*24)
+     const close=Math.max(0,Math.min(1,(1-open)*1.3-.3*Math.abs(v-seam)))
+     for(let k=0;k<3;k++){
+      const skin=cheek[(Math.round(2+u)+5*Math.round(2+v))*4+k]*.73+sample(i,ry+h*1.16,k)*.21
+      const lid=skin*(1-line*.79)
+      frame.data[p+k]=sample(sx,sy,k)*(1-close)+lid*close
+     }
+     frame.data[p+3]=original[p+3]*fade
+    }
+    ctx.putImageData(frame,0,0)
+   }
+   g.drawImage(tile,left,top)
   }
  }
  function pose(s,{time,dist=0,walk,work,carry,crate,phase=0,impact=.69,inspect=false,sway=walk?1:0,dual=false,look=null,purchase=null,actor=null}){
@@ -249,6 +273,7 @@ const Rig=(()=>{
    }
    parts[key]=c
   }
+  parts.eyes=s.eyes.map(eye=>eyeTexture(parts.head,eye))
   layers.set(s,parts)
   return parts
  }
@@ -305,7 +330,7 @@ const Rig=(()=>{
   }
   g.save();g.translate(...p.headBase);g.rotate(p.head);g.translate(-s.neck[0],-s.neck[1])
   g.drawImage(parts.head,0,0)
-  drawEyes(g,s,p)
+  parts.eyes.forEach((render,i)=>render(g,p.eyes[i],p.open))
   g.restore()
   if(opt.crate){
    const [x,y]=p.arms[0].wrist

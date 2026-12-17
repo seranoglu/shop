@@ -44,6 +44,6 @@ Müşterilerde stride bir çift adımın oyun içi mesafesidir. Dwarf 34, Elf 51
 
 ## Bakış ve göz kırpma
 
-Her gövde için iki gözün merkezini ve yatay/dikey yarıçaplarını, iris ve kapak renklerini tanımla. Göz akı, iris, göz bebeği ve kapak ayrı çizilir. rig.js dosyasındaki track içindeki hareket hesabı oyun zamanını izler. Gözler önce hedefe yönelir, ardından boyun ve baş döner. Her karakterin kırpma zamanı ayrıdır. Duraklatma sırasında ilerlemez.
+Her göz için merkez, yatay ve düşey yarıçaplar ve yanaktan örnek alınacak nokta tanımlanır. eyeTexture gözün içindeki özgün pikselleri bakış yönüne göre kaydırır. Kırpma sırasında kapak için karakterin kendi ten dokusu kullanılır. Yeni karakterlerde göz açık, yarı kapalı ve kapalı durumları hem yakın planda hem oyun ölçeğinde kontrol et. rig.js dosyasındaki track içindeki hareket hesabı oyun zamanını izler. Gözler önce hedefe yönelir, ardından boyun ve baş döner. Her karakterin kırpma zamanı ayrıdır. Duraklatma sırasında ilerlemez.
 
 Yürüyüşte sıradaki yol noktası, rafta dolu yuvalar, satış gösteriminde satın alınan ürün izlenir. Örsün özgün 32 karesindeki bakış korunur.
