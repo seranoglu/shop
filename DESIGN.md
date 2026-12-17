@@ -143,3 +143,4 @@ Prototipte yürüme emri aktif iş ve öncelikli stok yenilemesi bitince uygulan
 - Oyun ilk açılışta cihazın dilini kullanır. Oyuncunun seçtiği dil kaydedilir ve önceliklidir.
 - Kasabadaki işçi kiralama yerinin Türkçe adı Han, İngilizcesi Saloon.
 - İşçiye dokununca işten çıkarma seçeneği açılır ve onay ister. Bekleyen maaş altının yettiği kadar ödenir, kalan borç silinir.
+- Şifalı Ot iksir üretiminde kullanılacak. İksir tezgâhı tasarım aşamasında.
