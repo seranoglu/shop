@@ -116,14 +116,15 @@ const Rig=(()=>{
   }
   g.restore()
  }
- function pose(s,{time,dist=0,walk,work,carry,crate,phase=0,impact=.69,inspect=false,sway=walk?1:0,dual=false,look=null}){
+ function pose(s,{time,dist=0,walk,work,carry,crate,phase=0,impact=.69,inspect=false,sway=walk?1:0,dual=false,look=null,purchase=null}){
   const size=s.h/260, stride=s.stride
   const cycle=walk?dist/stride:0
   const breath=Math.sin(time*3.1+dist*.07)
 
   const hit=work?Math.pow((1+Math.cos((phase-impact)*tau))/2,3):0
   const bob=walk?size*(3+2.3*Math.cos(2*tau*cycle)):0
-  const loadLean=crate ? -.085 : carry ? (dual ? -.055 : -.028) : 0
+  const heavy=purchase?.armor,lift=purchase?.lift||0
+  const loadLean=heavy ? -.08 : purchase ? -.03-.06*lift : crate ? -.085 : carry ? (dual ? -.055 : -.028) : 0
   const lean=work ? .04+.23*hit : inspect ? .09+.035*breath :
    .045*sway+loadLean+.012*breath
   const pelvis=plus(s.hip,s.span,bob+size*2)
@@ -139,21 +140,29 @@ const Rig=(()=>{
    hip[1]=Math.max(hip[1],target[1]-Math.sqrt(Math.max(0,(thigh+shin)**2-(target[0]-hip[0])**2)))
    const [knee,ankle]=solve(hip,target,thigh,shin,-1)
    legs.push({hip,knee,ankle,foot})
-   const shoulder=torso(plus(s.shoulder,side<0?s.span*2.55:0,0))
+   const shoulder=torso(plus(s.shoulder,side<0?s.span*2.55+(purchase&&!heavy&&s.id==="54d1"?19:0):0,0))
    const a=len(s.shoulder,s.elbow),b=len(s.elbow,s.wrist)
    let targetHand=turn(plus(s.wrist,shoulder[0]-s.shoulder[0],shoulder[1]-s.shoulder[1]),shoulder,
     walk?side*.41*Math.cos(tau*cycle):.035*breath)
-   if(work)targetHand=side>0?[270+15*hit,194+57*hit]:[319,272]
+   // The far arm can lift a weapon clear of the face. A second uses the near hand.
+   const bought=purchase&&(heavy||side<0||purchase.ids.length>1)
+   const raised=bought&&side<0&&!heavy
+   if(heavy){
+    targetHand=plus(shoulder,(a+b)*.68,(a+b)*(.67-.25*lift))
+   }else if(bought){
+    const reach=a+b
+    targetHand=plus(shoulder,reach*(raised ? .94 : .72),reach*(raised ? .35-1.29*lift : .58))
+   }else if(work)targetHand=side>0?[270+15*hit,194+57*hit]:[319,272]
    else if(crate)targetHand=plus(shoulder,side>0?60:68,side>0?56:48)
    else if(carry&&(side>0||dual))targetHand=plus(shoulder,side>0?69:64,side>0?31:9)
    const [elbow,wrist]=solve(shoulder,targetHand,a,b,1)
    const held=carry&&(side>0||dual)
-   const hand=work ? (side>0 ? -1.08*(1-hit) : 0) :
+   const hand=heavy ? -.16 : bought ? (raised ? -.18-1.09*lift : .39) : work ? (side>0 ? -1.08*(1-hit) : 0) :
     crate ? -.15 : held ? (side>0 ? .47 : .26) :
     angle(elbow,wrist)-angle(s.elbow,s.wrist)+.09*Math.sin(cycle*tau)*side
    arms.push({shoulder,elbow,wrist,hand})
   }
-  const focus=look||(work?[375,272]:crate?plus(arms[0].wrist,48,-48):
+  const focus=look||(purchase?plus(arms[1].wrist,20,-16-36*lift):null)||(work?[375,272]:crate?plus(arms[0].wrist,48,-48):
    carry?plus(arms[0].wrist,64,0):inspect?plus(neck,s.w*.55,s.h*.15):plus(neck,s.w,-s.h*.08))
   const aim=Math.max(-.55,Math.min(1.15,angle(neck,focus)))
   const neckAngle=.32*aim+.025*breath-.03*sway
@@ -254,6 +263,23 @@ const Rig=(()=>{
    if(opt.product<3)blank(g,u,v,opt.progress)
    else {g.fillStyle='#562f21';g.fillRect(u+12,v-5,76,11)
    g.fillStyle='#ffbf79';g.fillRect(u+25,v-3,62,6)}
+  }
+  if(opt.purchase){
+   const {ids,armor}=opt.purchase
+   if(armor){
+    const [x,y]=p.arms[0].wrist,[u,v]=p.arms[1].wrist
+    const width=Math.max(70,u-x+31)
+    ids.forEach((id,i)=>g.drawImage(art.armor,x-10+10*i,(y+v)/2-width+9-7*i,width,width))
+    part('palm',s.wrist,[u,v],p.arms[1].hand)
+   }else{
+    ids.forEach((id,i)=>{
+     const arm=p.arms[1-i],spear=id===3,w=spear?152:105+id*11,h=spear?w/5:w*56/144
+     g.save();g.translate(...arm.wrist);g.rotate(arm.hand)
+     g.drawImage(spear?art.spear:art[2],-w*(spear ? .39 : .16),-h/2,w,h)
+     g.restore()
+     if(!i)part('palm',s.wrist,arm.wrist,arm.hand)
+    })
+   }
   }
   arm(p.arms[0])
   for(const item of opt.items||[]){

@@ -19,7 +19,7 @@ Usta ve işçi aynı gövdeyi kullanır. Esnaf, Gezgin ve Kahraman kendi ölçü
 | V4 | Başlangıçta hızlanma, hedefte yavaşlama ve gövde ataleti | Rig.travel kalan yolu aşmaz. Rig.advance sönümlü yayla gövdeyi duruşa döndürür. Hareket durumu WeakMap içinde kalır. |
 | V5 | Topuk teması, tam basış, itiş ve havada ilerleme | Basan temas noktası sabit kalır. Botu baldırla tek parça döndürme. |
 | V6 | Boyun ve gözler | Usta örse veya taşıdığı yüke, müşteri rafı incelerken öne ve aşağı bakar. |
-| V7 | İkinci el ve kılıç üretimi | Kısa, uzun ve çift elli kılıçta ikinci el parçayı tutar. Her çeyrekte kütük, uzatılmış metal, sivriltilmiş namlu ve kabzalı kılıç sırasıyla görünür. Son bölümde yüzey ve ilerleme simgesi parlar. |
+| V7 | İkinci el ve kılıç üretimi | Örste ana dalın özgün 32 karelik döngüsü kullanılır. Dört aşama ilerleme simgesinin altındaki işaretlerde görünür. Son bölümde simge parlar. |
 | V8 | Taşıma | Tek ürün, iki ürün ve kasa pozlarında el hedefleri ve gövde eğimi ayrıdır. Ürün açısı elden alınır. |
 
 ## Yeni karakter ve test
@@ -28,3 +28,10 @@ Usta ve işçi aynı gövdeyi kullanır. Esnaf, Gezgin ve Kahraman kendi ölçü
 2. game.js görsel yüklemesini ve karakter eşlemesini güncelle. Her iki yönde yakın ve uzak kolun sırasını incele. Ürün kavraması hand.js içindedir.
 3. node --check game.js, node --check hand.js, node --check rig.js ve node rig.test.cjs çalıştır. Testler kemik boylarını, temas ve kaymayı, bakış yönünü, yükleri, darbe pozunu, üretim aşamalarını ve farklı zaman adımlarını denetler.
 4. Dikey ekranda üretim, teslimat, satış ve kayıt yüklemeyi dene. Yakın planda iki yönde bot birleşimini, gözleri, tutuşu ve çekiç temasını izle. Sayısal testler görsel kusurları yakalamayabilir.
+
+## Örs ve satış
+
+- Örs için assets/1.webp içindeki 64–95 numaralı kareler, saniyede 32 kare ve 0,34 ölçek korunur. game.js içindeki actor bu hareketi doğrudan çizer. İki yönde de workPoint konumuna göre yatay uzaklık 46, düşey uzaklık 34 birimdir.
+- Satış tek seferde hesaba geçer. Müşterinin receipt alanı ürün kimliklerini, tutarı ve oyun zamanını tutar. Kayıt yüklenirken ödeme ve ses tekrarlanmaz.
+- Gösterim 1,25 oyun saniyesi sürer. Müşteri ilk silahı tek elle kaldırır. İkinci silah diğer elindedir. Zırhı iki elle kaldırır ve taşır. Çıkarken kol pozu korunur. Satışsız çıkışta efekt üretilmez.
+- node sale.test.cjs komutuyla satış, kaldırma, kayıt yükleme ve çıkış davranışlarını denetle.

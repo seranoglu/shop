@@ -1,5 +1,10 @@
 # Değişiklik günlüğü
 
+## 17 Aralık 2026 · ChatGPT · Satış ve özgün örs hareketi
+
+- Müşteriler satın aldıkları ürünleri gösterip taşır. Tutar ve metal para sesi satış başına bir kez tetiklenir.
+- Örs hareketi main sürümüne döndü. İki yönde 32 kare için kaynak, hedef ve dönüşümler eşleşti. Satış, kayıt ve Canvas testleri geçti. iPhone doğrulaması bekliyor.
+
 ## 17 Aralık 2026 · ChatGPT · V8 hareketleri
 
 - Boyun, göz ve el kontrolü, hareket hızına bağlı sönümlü yay, yük pozları ve dört aşamalı kılıç üretimi eklendi. Kurallar ANIMATION.md dosyasında.

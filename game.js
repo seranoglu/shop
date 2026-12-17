@@ -396,18 +396,28 @@ function customers(dt){
  S.next=S.t+(night()?38+14*Math.random():22+10*Math.random())-popularity*(night()?6:4)
  }
  S.vis=S.vis.filter(a=>{
+ if(a.receipt&&S.t-a.receipt.at<Sale.duration)return true
  if(a.leave)return !move(a,92,dt,1.6)
  if(!move(a,String(a.shop),dt,1.7))return true
  a.wait-=dt;if(a.wait>0)return true
  let r=O(a.shop),sum=0,count=0
+ const ids=[]
  // One purchase decision per visit, independent of duplicate slots.
  let interest=S.sales===0?1:[.58,.70,.83][a.type]
  if(Math.random()>interest){a.leave=true;return true}
  for(let k=0;k<4;k++){let it=r.items[k];if(!it||!accepts(r,it.id)||it.id!==r.slots[k])continue
  let v=price(it);if(v>a.budget)continue
- a.budget-=v;sum+=v;S.sales++;S.sold[it.id]++;S.rep[a.type]++;r.items[k]=null
+ ids.push(it.id);a.budget-=v;sum+=v;S.sales++;S.sold[it.id]++;S.rep[a.type]++;r.items[k]=null
  count++;if(count>=2||!a.type||S.sales<10||Math.random()>(a.type===2?.20:.08))break}
- a.leave=true;if(sum){S.gold=money(S.gold+sum);log(groups[a.type]+' · Satış tamamlandı');refresh()}return true})
+ a.leave=true
+ if(sum){
+  S.gold=money(S.gold+sum)
+  a.receipt={ids,sum,at:S.t}
+  log(groups[a.type]+' · Satış tamamlandı')
+  refresh()
+  if(!town&&!document.hidden&&!stop)Sale.sound(audioCtx)
+ }
+ return true})
 }
 function visit(){
  S.due??=S.t+75+Math.random()*45
@@ -701,7 +711,7 @@ function actor(a){
  let x=a.x??X(a.p),y=(a.y??Y(a.p))+18
  if(a===S.hero&&S.jobs[0]?.run){
  let o=O(benchId(S.jobs[0].id)),dir=a.dir
- const point=workPoint(o,dir);x=point.x-dir*46;y=point.y+40
+ const point=workPoint(o,dir);x=point.x-dir*46;y=point.y+(o.k===0?34:40)
  }
  shadow(x,y,32,9);g.save();g.translate(x,y)
  const employee=a===S.worker,hero=a===S.hero,visitor=!hero&&!employee
@@ -715,7 +725,13 @@ function actor(a){
   g.fillText(due()?'!':'◆',0,-100)
  }
  g.scale(a.dir,1)
- Rig.draw(g,art,visitor?a.type+1:0,{
+ if(work&&O(benchId(j.id)).k===0){
+  // Preserve the original main atlas, anchor, scale and 32 fps hammer cycle.
+  const frame=64+Math.floor(j.time%1*32)
+  g.scale(.34,.34)
+  g.drawImage(art[1],frame%10*160,Math.floor(frame/10)*160,160,160,-240,-373,480,460)
+ }else Rig.draw(g,art,visitor?a.type+1:0,{
+  purchase:a.receipt?Sale.pose(a.receipt,S.t):null,
   employee,time:S.t,dist:a.dist,walk:a.walk&&!work,work,
   sway:Rig.state(a).sway,product:j?.id,progress:work?j.time/dur[j.id]:0,
   phase:work?j.time%1:0,impact:impactTime,inspect:visitor&&!a.walk&&!a.leave,
@@ -725,6 +741,13 @@ function actor(a){
  if(work){
  let p=j.time/dur[j.id];g.save();g.translate(x,Math.max(134,y-131))
  g.beginPath();g.arc(0,0,22,0,7);g.fillStyle='#241116e8';g.fill();g.strokeStyle='#ffca64';g.lineWidth=2;g.stroke()
+ if(j.id<3){
+  const stage=Rig.stage(p)
+  for(let i=0;i<4;i++){
+   g.fillStyle=i<=stage?'#ffcc62':'#65432a'
+   g.fillRect(-17+i*9,25,7,3)
+  }
+ }
  if(p>.9)glow(0,0,30,'#ffe39599')
  for(let i=0;i<2;i++){g.save();if(i){g.beginPath();g.rect(-22,17-34*p,44,34*p);g.clip()}g.globalAlpha=i?1:.22;if(j.id===4)g.drawImage(art.armor,-16,-16,32,32);else{g.rotate(-.8);g.drawImage(art[icon(j.id)],-20,-8,40,16)};g.restore()}g.restore()
  }
@@ -782,6 +805,10 @@ function draw(){
  if(!edit&&S.jobs[0]?.run){
  let j=S.jobs[0],o=O(benchId(j.id)),t=j.time%1,{x,y}=workPoint(o,S.hero.dir)
  if(t>=impactTime&&t<.94){let k=(t-impactTime)*4;for(let r=0;r<7;r++){g.fillStyle='#fff497';g.fillRect(x+Math.sin(8*r)*k*23,y-k*(24+r*5)+30*k*k,2,3)}}
+ }
+ for(const a of S.vis)if(a.receipt){
+  const x=a.x??X(a.p),y=(a.y??Y(a.p))+18
+  Sale.reward(g,x,Math.max(155,y-115),a.receipt,S.t)
  }
  if(edit){for(let i=0;i<96;i++){g.fillStyle=edit.valid[i]?'#23794366':'#ae242278';g.fillRect(X(i)-26,Y(i)-28,52,56)}
  if(edit.p>=0){drawObject({...edit.o,p:edit.p});g.strokeStyle=edit.valid[edit.p]?'#8eff89':'#ff5444';g.lineWidth=3;for(let p of cells({...edit.o,p:edit.p}))g.strokeRect(X(p)-26,Y(p)-28,52,56)}}
