@@ -1,5 +1,9 @@
 # Değişiklik günlüğü
 
+## 17 Aralık 2026 · ChatGPT · Yapılacaklar
+
+- [Yapılacaklar listesi](todo.md) açıldı. İlk iş olarak müşteri kıyafetleri ve ekipman çeşitliliği kaydedildi. Oyun kodu değişmedi.
+
 ## 17 Aralık 2026 · ChatGPT · Göz dokuları
 
 - Bakış hareketi özgün göz dokusunu kullanıyor. Göz kapağı her yüzün kendi ten örneğinden oluşturuluyor. Yakın plan, oyun ölçeği, eklem, satış, raf takibi ve örs denetimleri geçti. iPhone kontrolü bekliyor.

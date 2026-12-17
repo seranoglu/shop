@@ -6,3 +6,4 @@
 4. CHANGELOG.md içine tarih, katkıyı yapan araç, değişiklik ve test sonucunu yaz. Karar değiştiyse DESIGN.md dosyasını güncelle.
 5. Dalı gönderip main hedefine PR aç. Birleştirmeden önce main değişikliklerini al ve tekrar test et. Kullanıcının yayın izni kapsamında ilerle.
 6. Her yeni basit veya geçici sesi ve yenilenmesi planlanan sesleri aynı değişiklikte [soundupg.md](soundupg.md) listesine kaydet. Ses yenilendiğinde kaydı silmeden güncelle.
+7. Planlanan işleri [todo.md](todo.md) üzerinden takip et. İlgili iş tamamlandığında kutuyu işaretle ve PR bağlantısıyla Tamamlananlar bölümüne taşı.
