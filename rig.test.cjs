@@ -26,3 +26,21 @@ close(strike.hit,1)
 close(strike.arms[0].wrist[0],285)
 close(strike.arms[0].wrist[1],251)
 console.log('Rig tests passed')
+for(const s of R.skins){
+ for(let i=0;i<200;i++){
+  const p=i/200
+  const {legs,pelvis}=R.pose(s,{walk:true,time:0,dist:p*s.stride})
+  const {ankle,foot}=legs[0]
+  const h=s.floor-s.ankle[1]
+  const dx=foot>0?s.toe:-s.heel
+  const bottom=ankle[1]+dx*Math.sin(foot)+h*Math.cos(foot)
+  if(p<=.5){
+   close(bottom,s.floor)
+   close(ankle[0]+dx*Math.cos(foot)-h*Math.sin(foot)+p*s.stride/s.scale,
+    pelvis[0]+dx+.25*s.stride/s.scale)
+  }else assert.ok(bottom<s.floor)
+  if(i===0)assert.ok(foot<-.2)
+  if(i===50)close(foot,0)
+  if(i===100)assert.ok(foot>.35)
+ }
+}

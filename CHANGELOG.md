@@ -1,5 +1,9 @@
 # Değişiklik günlüğü
 
+## 17 Aralık 2026 · ChatGPT · Bot hareketi
+
+- Topuk teması, düz basış ve parmak ucundan itiş geri eklendi. Bot ve baldır maskeleri ayrıldı. Dört gövdede 800 ek yürüyüş örneği, zemin teması ve kayma kontrolleri ile Canvas simülasyonu geçti.
+
 ## 17 Aralık 2026 · ChatGPT · Ortak iskelet
 
 - Usta, işçi ve üç müşteri aynı iki kemikli IK çözücüsünü kullanıyor. Ürünler el bileğine, örs hareketi vuruş anına bağlandı.

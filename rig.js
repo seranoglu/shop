@@ -2,39 +2,39 @@
 // All skins use the same joint order and solver. Masks are cut once per skin.
 const Rig=(()=>{
  const skins=[
-  {id:1,w:480,h:480,center:240,floor:392,scale:.34,stride:61,
+  {id:1,w:480,h:480,center:240,floor:392,scale:.34,stride:61,heel:18,toe:30,
    neck:[235,199],shoulder:[202,227],elbow:[188,267],wrist:[201,310],
    hip:[219,311],knee:[218,345],ankle:[218,377],span:21,
    head:'M155 80H320V214L265 209L245 205L211 194H155Z',
    torso:'M215 191L250 205L294 207L310 325L275 336L222 338L216 337L216 294L209 254L220 223L203 208Z',
    arm:'M204 208Q233 218 208 259Q206 280 191 286L166 289L156 246Z',
    sleeve:'M166 262Q178 228 204 252L207 278L216 302L215 324L189 324L181 301Z',
-   leg:'M198 328L231 323L238 337L235 369L195 367Z',
-   boot:'M200 357L234 359L236 370L249 375L251 401H190Z'},
-  {id:'54d1',w:189,h:260,center:94,floor:257,scale:70/260,stride:36,
+   leg:'M198 328L231 323L238 337L235 363Q219 384 200 365Z',
+   boot:'M199 369L234 368L236 370L249 375L251 401H190Z'},
+  {id:'54d1',w:189,h:260,center:94,floor:257,scale:70/260,stride:36,heel:18,toe:39,
    neck:[100,86],shoulder:[61,110],elbow:[48,140],wrist:[50,166],
    hip:[103,194],knee:[100,217],ankle:[98,237],span:17,
    head:'M0 0H189V100L162 104L155 128L121 138L102 121L90 101L71 84H0Z',
    torso:'M0 74L66 74L88 97L102 120L126 134L156 107L161 107L157 162L146 194L124 203L98 201L78 220L22 208Z',
    arm:'M25 122Q38 73 78 94L89 107L72 153L24 146Z',
    sleeve:'M26 123L50 122L73 132L66 177L35 183L27 162Z',
-   leg:'M77 202L115 201L111 240L78 238Z',boot:'M78 220L110 217L118 232L144 239V260H79Z'},
-  {id:'54d5',w:145,h:260,center:73,floor:258,scale:83/260,stride:43,
+   leg:'M77 202L115 201L111 240L78 238Z',boot:'M78 229L110 227L118 232L144 239V260H79Z'},
+  {id:'54d5',w:145,h:260,center:73,floor:258,scale:83/260,stride:43,heel:13,toe:25,
    neck:[90,84],shoulder:[82,114],elbow:[84,143],wrist:[108,158],
    hip:[85,193],knee:[85,219],ankle:[86,243],span:12,
    head:'M0 0H145V105L124 98L111 83L83 76L52 104L0 131Z',
    torso:'M0 119L49 102L80 76L118 88L121 111L120 175L145 191V207L102 214L65 211L42 220L0 202Z',
    arm:'M54 119L62 99L82 92L95 111L86 128L96 146L71 153Z',
    sleeve:'M68 130L82 117L94 136L119 153L117 165L103 168L74 156Z',
-   leg:'M71 207H102L99 244H72Z',boot:'M73 228L99 228L103 240L115 245V260H72Z'},
-  {id:'54d9',w:177,h:260,center:89,floor:258,scale:88/260,stride:49,
+   leg:'M71 207H102L99 244H72Z',boot:'M73 237L99 237L103 240L115 245V260H72Z'},
+  {id:'54d9',w:177,h:260,center:89,floor:258,scale:88/260,stride:49,heel:18,toe:35,
    neck:[96,89],shoulder:[78,115],elbow:[69,147],wrist:[92,180],
    hip:[102,189],knee:[104,215],ankle:[103,242],span:17,
    head:'M0 0H177V101L143 96L137 113L115 117L93 93L0 79Z',
    torso:'M16 157L51 132L64 86L103 90L141 97L151 113L148 182L149 196L100 204L68 213L19 193Z',
    arm:'M45 133L53 95L75 85L102 95L117 122L101 138L85 160L46 154Z',
    sleeve:'M47 147L64 135L86 141L103 173L111 187L91 196L68 176Z',
-   leg:'M84 200L122 199L117 245L85 244Z',boot:'M84 227L116 227L121 238L141 247V260H84Z'}
+   leg:'M84 200L122 199L117 245L85 244Z',boot:'M84 235L116 235L121 238L141 247V260H84Z'}
  ]
  const layers=new Map(),tau=2*Math.PI
  const plus=([x,y],dx,dy)=>[x+dx,y+dy]
@@ -51,6 +51,22 @@ const Rig=(()=>{
   const phi=theta+bend*Math.acos(Math.max(-1,Math.min(1,(d*d+a*a-b*b)/(2*d*a))))
   return [plus(root,a*Math.cos(phi),a*Math.sin(phi)),plus(root,d*Math.cos(theta),d*Math.sin(theta))]
  }
+ // Roll around a stationary heel or toe, then solve the leg to that ankle.
+ function footTarget(s,p,walk,center,side){
+  if(!walk)return {target:[center-side*s.span,s.ankle[1]],foot:0}
+  const ease=x=>x*x*(3-2*x)
+  const swing=Math.max(0,(p-.5)*2)
+  const foot=p<.12 ? -.24*(1-ease(p/.12))
+   : p<.34 ? 0
+   : p<.56 ? .50*ease((p-.34)/.22)
+   : p<.91 ? .50-.74*ease((p-.56)/.35)
+   : -.24
+  const pivot=foot>0?s.toe:-s.heel
+  const lift=Math.sin(Math.PI*swing)**2*s.h*.044
+  const step=(p<=.5 ? .25-p : -.25+.5*ease(swing))*s.stride/s.scale
+  const x=center+step
+  return {target:turn([x,s.ankle[1]-lift],[x+pivot,s.floor-lift],foot),foot}
+ }
  function pose(s,{time,dist=0,walk,work,carry,crate,phase=0,impact=.69,inspect=false}){
   const size=s.h/260, stride=s.stride
   const cycle=walk?dist/stride:0
@@ -65,15 +81,13 @@ const Rig=(()=>{
   const legs=[],arms=[]
   for(const side of [1,-1]){
    const p=(cycle+(side<0?.5:0))%1
-   const lift=walk&&p>.5?Math.sin((p-.5)*tau):0
-   const step=walk?(p<.5?.25-p:-.25+.5*(1-Math.cos((p-.5)*tau))/2)*stride/s.scale:-side*s.span
+   const {target,foot}=footTarget(s,p,walk,pelvis[0],side)
    const hip=plus(pelvis,-side*s.span*.36,0)
-   const target=[pelvis[0]+step,s.ankle[1]-lift*size*9]
    const thigh=len(s.hip,s.knee),shin=len(s.knee,s.ankle)
    // Lower the hip on long steps so the planted boot remains on the ground.
    hip[1]=Math.max(hip[1],target[1]-Math.sqrt(Math.max(0,(thigh+shin)**2-(target[0]-hip[0])**2)))
    const [knee,ankle]=solve(hip,target,thigh,shin,-1)
-   legs.push({hip,knee,ankle,foot:lift*.22})
+   legs.push({hip,knee,ankle,foot})
    const shoulder=torso(plus(s.shoulder,side<0?s.span*2.55:0,0))
    const a=len(s.shoulder,s.elbow),b=len(s.elbow,s.wrist)
    let targetHand=turn(plus(s.wrist,shoulder[0]-s.shoulder[0],shoulder[1]-s.shoulder[1]),shoulder,
@@ -120,6 +134,11 @@ const Rig=(()=>{
    g.moveTo(hip[0],Math.min(hip[1],p.pelvis[1])-s.h*.035)
    g.lineTo(...knee);g.stroke();g.restore()
    bone('thigh',s.hip,s.knee,hip,knee)
+   // Rounded ankle overlap closes the seam when the shin and sole diverge.
+   g.save();g.translate(...ankle);g.rotate(foot)
+   g.fillStyle=['#61361c','#482518','#542e1a','#645f69'][index]
+   g.beginPath();g.ellipse(0,-3,[17,16,12,15][index],s.h*.027,0,0,tau);g.fill()
+   g.restore()
    bone('shin',s.knee,s.ankle,knee,ankle)
    part('boot',s.ankle,ankle,foot)
   }
