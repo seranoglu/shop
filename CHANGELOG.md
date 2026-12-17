@@ -1,5 +1,9 @@
 # Değişiklik günlüğü
 
+## 17 Aralık 2026 · ChatGPT · Özel test sitesi
+
+- ChatGPT / Codex için [test sitesi akışı](CODEX.md) belgelendi. Claude kapsam dışında tutuldu. Belge bağlantıları ve talimat kapsamı kontrol edildi.
+
 ## 17 Aralık 2026 · ChatGPT · Ses kaydı kuralı
 
 - RULEBOOK.md ve CLAUDE.md içinde basit ve geçici efektlerin aynı değişiklikte soundupg.md listesine eklenmesi ve PR öncesinde kontrol edilmesi belirtildi. AGENTS.md ile tutarlılık doğrulandı.
