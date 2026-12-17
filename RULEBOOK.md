@@ -145,7 +145,13 @@ Her sınıf 0–100 aralığında **50** ile başlar. Ziyaretin sonucunu bir kez
 
 İşçiler küçük boylu Goblinler olacak. Human boyunun yaklaşık %55’i görsel referanstır. Dört veya beş görünüm yeterlidir. İşçileri müşterilerin modüler ırk, sınıf ve kıyafet üretiminden ayrı tut.
 
+## Ses efektlerinin takibi
+
+Oyuna eklenen her basit veya geçici ses efektini aynı değişiklikte [soundupg.md](soundupg.md) tablosuna kaydet. Kodla üretilen efektler de bu kapsamdadır. Her satırda sesin hangi olayda çaldığını, dosyasını veya kod kaynağını, durumunu ve iyileştirme hedefini belirt. Efekt yenilendiğinde eski kaydı koruyarak durumunu güncelle.
+
 ## Değişiklik kontrolü
+
+- Basit veya geçici bir ses eklediysen PR öncesinde her yeni efektin [soundupg.md](soundupg.md) içinde bir satırı olduğunu doğrula.
 
 - İlgili bölümleri öneri hazırlarken ve kodu değiştirirken kontrol et. Karar değiştiğinde bölümle birlikte bağlantılı tabloları ve örnekleri de güncelle.
 - Yeni sınıf eklerken renk, ırk ağırlıkları, zırh, silah, iksir ve memnuniyet kurallarını birlikte incele. Açık bırakılan değerleri onaylanmış gibi sunma.
