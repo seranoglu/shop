@@ -89,4 +89,21 @@ for(const [i,s] of R.skins.entries()){
   for(const leg of p.legs)assert.ok(leg.ankle.every(Number.isFinite))
  }
 }
+// Eyes respond first. Head follows on later frames. Paused game time freezes both.
+for(const s of R.skins){
+ const actor={}
+ const at=(time,y)=>R.pose(s,{actor,time,look:[s.w,y]})
+ const start=at(0,0),first=at(.033,s.h),later=at(.19,s.h)
+ assert.ok(first.eyes[0][4]>start.eyes[0][4])
+ close(first.neckAngle-start.neckAngle,.025*Math.sin(.033*3.1))
+ assert.ok(later.neckAngle>first.neckAngle)
+ const blink=R.state(actor).face.blink
+ close(at(blink+.07,s.h).open,0)
+ close(at(blink+.07,s.h).open,0)
+ close(at(blink+.21,s.h).open,1)
+ for(let i=0;i<60;i++){
+  const step={walk:true,time:i/60,dist:i*s.stride/60}
+  assert.deepEqual(R.pose(s,step).legs,R.pose(s,{...step,actor,look:[s.w,0]}).legs)
+ }
+}
 console.log('Rig tests passed')

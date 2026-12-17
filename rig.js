@@ -4,7 +4,7 @@ const Rig=(()=>{
  const skins=[
   {id:1,w:480,h:480,center:240,floor:392,scale:.34,stride:61,push:.50,landing:.24,heel:18,toe:30,
    gait:{center:240,stance:21,hipOffset:7.56,lift:0.044,bend:3,bounce:2.3,pace:1},
-   eyes:[[247,166,5],[272,164,4]],palm:15,
+   eyes:[[249,165,7,6],[274,165,5,5]],iris:'#784125',lid:'#d48d52',palm:15,
    neck:[235,199],shoulder:[202,227],elbow:[188,267],wrist:[201,310],
    hip:[219,311],knee:[218,345],ankle:[218,377],shoulderSpan:53.55,
    head:'M155 80H320V214L265 209L245 205L211 194H155Z',
@@ -15,7 +15,7 @@ const Rig=(()=>{
    boot:'M199 369L234 368L236 370L249 375L251 401H190Z'},
   {id:'54d1',w:189,h:260,center:94,floor:259,scale:70/260,stride:34,push:0.24,landing:0.14,heel:18,toe:39,
    gait:{center:82,stance:19,hipOffset:8,lift:0.025,bend:3.2,bounce:1.55,pace:0.76},
-   eyes:[[110,43,4],[135,39,3]],palm:16,
+   eyes:[[108,43,7,5.5],[134,38,4.6,5]],iris:'#47625a',lid:'#e48d51',palm:16,
    neck:[100,86],shoulder:[61,110],elbow:[48,140],wrist:[50,166],
    hip:[103,194],knee:[100,217],ankle:[98,237],shoulderSpan:43.35,
    head:'M0 0H189V100L162 104L155 128L121 138L102 121L90 101L71 84H0Z',
@@ -25,7 +25,7 @@ const Rig=(()=>{
    leg:'M77 202L115 201L111 240L78 238Z',boot:'M78 229L110 227L118 232L144 239V260H79Z'},
   {id:'54d5',w:145,h:260,center:73,floor:259,scale:83/260,stride:51,push:0.28,landing:0.16,heel:13,toe:25,
    gait:{center:80,stance:13,hipOffset:5,lift:0.031,bend:3.6,bounce:1.7,pace:0.96},
-   eyes:[[104,48,5],[124,47,4]],palm:11,
+   eyes:[[102,48,7,7],[124,46,4.9,6]],iris:'#52782b',lid:'#efad6b',palm:11,
    neck:[90,84],shoulder:[82,114],elbow:[84,143],wrist:[108,158],
    hip:[85,193],knee:[85,219],ankle:[86,243],shoulderSpan:30.6,
    head:'M0 0H145V105L124 98L111 83L83 76L52 104L0 131Z',
@@ -35,7 +35,7 @@ const Rig=(()=>{
    leg:'M71 207H102L99 244H72Z',boot:'M73 237L99 237L103 240L115 245V260H72Z'},
   {id:'54d9',w:177,h:260,center:89,floor:259,scale:88/260,stride:53,push:0.16,landing:0.105,heel:18,toe:35,
    gait:{center:119,stance:17,hipOffset:6.12,lift:0.029,bend:3.6,bounce:1.4,pace:1},
-   eyes:[[122,58,4],[142,58,3]],palm:14,
+   eyes:[[121,58,6.8,5.8],[142,57,4,5]],iris:'#57662d',lid:'#dc9256',palm:14,
    neck:[96,89],shoulder:[78,115],elbow:[69,147],wrist:[92,180],
    hip:[102,189],knee:[104,215],ankle:[103,242],shoulderSpan:43.35,
    head:'M0 0H177V101L143 96L137 113L115 117L93 93L0 79Z',
@@ -122,7 +122,52 @@ const Rig=(()=>{
   }
   g.restore()
  }
- function pose(s,{time,dist=0,walk,work,carry,crate,phase=0,impact=.69,inspect=false,sway=walk?1:0,dual=false,look=null,purchase=null}){
+ // Use simulation time so paused actors keep their gaze. Store no animation data in saves.
+ let seed=Date.now()>>>0
+ function jitter(){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0
+  return seed/4294967296
+ }
+ function track(actor,time,pitch,side){
+  if(!actor)return {pitch,side,nod:pitch,open:1}
+  const m=state(actor)
+  if(!m.face||time<m.face.time){
+   m.face={time,pitch,side,nod:pitch,delay:pitch,blink:time+.6+3*jitter(),open:1}
+  }
+  const f=m.face,dt=Math.min(.2,time-f.time)
+  if(!dt)return f
+  f.time=time
+  const fast=1-Math.exp(-dt*32)
+  f.pitch+=(pitch-f.pitch)*fast
+  f.side+=(side-f.side)*fast
+  f.nod+=(f.delay-f.nod)*(1-Math.exp(-dt*7))
+  f.delay+=(f.pitch-f.delay)*(1-Math.exp(-dt*13))
+  const age=time-f.blink
+  f.open=age<0?1:age<.055?1-age/.055:age<.09?0:Math.min(1,(age-.09)/.105)
+  if(age>=.195)f.blink=time+2.2+3.6*jitter()
+  return f
+ }
+ function drawEyes(g,s,p){
+  for(const [x,y,w,dx,dy,h] of p.eyes){
+   g.save();g.translate(x,y);g.scale(w,h)
+   g.fillStyle=s.lid
+   g.beginPath();g.ellipse(0,0,1.02,.97,0,0,tau);g.fill()
+   const top=.25-1.72*p.open,bottom=.25+1.06*p.open
+   g.beginPath();g.moveTo(-1,.12);g.quadraticCurveTo(0,top,1,-.1)
+   g.quadraticCurveTo(.06,bottom,-1,.12);g.closePath()
+   g.save();g.clip()
+   g.fillStyle='#f4dcbc';g.fillRect(-1,-1,2,2)
+   g.translate(dx,dy)
+   g.fillStyle=s.iris;g.beginPath();g.ellipse(0,0,.68,.90,0,0,tau);g.fill()
+   g.fillStyle='#271810';g.beginPath();g.ellipse(0,-.08,.36,.65,0,0,tau);g.fill()
+   g.fillStyle='#fff8e7';g.beginPath();g.arc(-.18,-.34,.16,0,tau);g.fill()
+   g.restore()
+   g.strokeStyle='#422015';g.lineWidth=.23;g.lineCap='round'
+   g.beginPath();g.moveTo(-1,.12);g.quadraticCurveTo(0,top,1,-.1);g.stroke()
+   g.restore()
+  }
+ }
+ function pose(s,{time,dist=0,walk,work,carry,crate,phase=0,impact=.69,inspect=false,sway=walk?1:0,dual=false,look=null,purchase=null,actor=null}){
   const size=s.h/260, stride=s.stride
   const cycle=walk?dist/stride:0
   const breath=Math.sin(time*3.1+dist*.07)
@@ -172,16 +217,16 @@ const Rig=(()=>{
   }
   const focus=look||(purchase?plus(arms[1].wrist,20,-16-36*lift):null)||(work?[375,272]:crate?plus(arms[0].wrist,48,-48):
    carry?plus(arms[0].wrist,64,0):inspect?plus(neck,s.w*.55,s.h*.15):plus(neck,s.w,-s.h*.08))
-  const aim=Math.max(-.55,Math.min(1.15,angle(neck,focus)))
-  const neckAngle=.32*aim+.025*breath-.03*sway
+  const pitch=Math.max(-.55,Math.min(1.12,angle(neck,focus)))
+  const side=Math.max(-.24,Math.min(.39,(focus[0]-neck[0])/s.w*.82-.17))
+  const face=track(actor,time,pitch,side)
+  const aim=face.nod
+  const neckAngle=.17*aim+.025*breath-.03*sway
   const headBase=turn(neck,plus(neck,0,10*size),neckAngle)
-  const head=.42*lean+.47*aim+.022*breath+.034*Math.sin(cycle*tau)
-  const eyes=s.eyes.map(([x,y,r])=>{
-   const world=turn(plus(headBase,x-s.neck[0],y-s.neck[1]),headBase,head)
-   const gaze=angle(world,focus)-head
-   return [x,y,r,(Math.cos(gaze)-1)*r*.55,Math.sin(gaze)*r*.75]
-  })
-  return {pelvis,neck,headBase,neckAngle,eyes,legs,arms,lean,head,hit}
+  const head=lean+Math.max(-.13,Math.min(.16,.29*aim-.48*lean))+.015*breath+.022*Math.sin(cycle*tau)
+  const eyes=s.eyes.map(([x,y,w,h])=>[x,y,w,face.side,
+   Math.max(-.45,Math.min(.45,(face.pitch-head)*.84)),h])
+  return {pelvis,neck,headBase,neckAngle,eyes,open:face.open,legs,arms,lean,head,hit}
  }
  function prepare(s,art){
   const parts={}
@@ -242,19 +287,25 @@ const Rig=(()=>{
    g.fillStyle='#492414';g.beginPath();g.roundRect(-33,44,49,88,10);g.fill()
    g.fillStyle='#713c20';g.fillRect(-30,60,25,63);g.restore()
   }
+  if(index===2){
+   g.save();g.translate(...p.neck);g.rotate(p.lean)
+   g.beginPath();g.rect(-38,-14,58,26);g.clip()
+   g.drawImage(parts.torso,-s.neck[0],-s.neck[1]-6);g.restore()
+  }
   part('torso',s.neck,p.neck,p.lean)
   if(opt.employee){
    g.save();g.translate(...p.neck);g.rotate(p.lean)
    g.fillStyle='#225674';g.fillRect(-34,60,82,16)
    g.fillStyle='#ffce76';g.fillRect(17,60,10,16);g.restore()
   }
+  if(index===1||index===2){
+   g.save();g.translate(...p.neck);g.rotate(p.lean)
+   g.beginPath();g.rect(-s.neck[0],-15,s.neck[0]-10,70);g.clip()
+   g.drawImage(parts.head,-s.neck[0],-s.neck[1]);g.restore()
+  }
   g.save();g.translate(...p.headBase);g.rotate(p.head);g.translate(-s.neck[0],-s.neck[1])
   g.drawImage(parts.head,0,0)
-  for(const [x,y,r,dx,dy] of p.eyes){
-   g.save();g.beginPath();g.ellipse(x,y,r*1.14,r*1.28,0,0,tau);g.clip()
-   g.fillStyle='#f4e1bd';g.fillRect(x-r*2,y-r*2,4*r,4*r)
-   g.drawImage(parts.head,dx,dy);g.restore()
-  }
+  drawEyes(g,s,p)
   g.restore()
   if(opt.crate){
    const [x,y]=p.arms[0].wrist

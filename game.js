@@ -400,6 +400,7 @@ function customers(dt){
  const pace=Rig.skins[a.type+1].gait.pace
  if(a.leave)return !move(a,92,dt,1.6*pace)
  if(!move(a,String(a.shop),dt,1.7*pace))return true
+ a.inspectAt??=S.t
  a.wait-=dt;if(a.wait>0)return true
  let r=O(a.shop),sum=0,count=0
  const ids=[]
@@ -708,6 +709,23 @@ function workPoint(o,dir){
  if(o.k===4)return {x:X(o.p)-dir*10,y:Y(o.p)-30};const side=o.rot?16:21
  return {x:X(o.p)+27-dir*side,y:Y(o.p)+(o.rot?-31+dir*5:-19)}
 }
+function gazeTarget(a,s,x,y){
+ const next=a.walk&&a.route?.[0]
+ if(next){
+  const slope=Math.atan2(next.y-a.y,Math.abs(next.x-a.x))
+  return [s.neck[0]+s.w,s.neck[1]+s.w*(.28*slope-.06)]
+ }
+ if(a.inspectAt==null||a.leave)return null
+ const rack=O(a.shop)
+ if(!rack?.items)return null
+ const occupied=rack.items.flatMap((it,i)=>it?[i]:[])
+ if(!occupied.length)return null
+ const i=occupied[Math.floor((S.t-a.inspectAt)/.92)%occupied.length]
+ let u=rack.armorRack ? -11.5+i%2*23 : -17+i*11.5
+ let v=rack.armorRack ? -48.5+Math.floor(i/2)*24 : -31
+ if(rack.rot){v=1.08*(v-4+.22*u);u*=-.77}
+ return [s.center+(X(rack.p)+u-x)*a.dir/s.scale,s.floor+(Y(rack.p)+19+v-y)/s.scale]
+}
 function actor(a){
  let x=a.x??X(a.p),y=(a.y??Y(a.p))+18
  if(a===S.hero&&S.jobs[0]?.run){
@@ -732,6 +750,7 @@ function actor(a){
   g.scale(.34,.34)
   g.drawImage(art[1],frame%10*160,Math.floor(frame/10)*160,160,160,-240,-373,480,460)
  }else Rig.draw(g,art,visitor?a.type+1:0,{
+  actor:a,look:a.receipt&&S.t-a.receipt.at<Sale.duration?null:gazeTarget(a,Rig.skins[visitor?a.type+1:0],x,y),
   purchase:a.receipt?Sale.pose(a.receipt,S.t):null,
   employee,time:S.t,dist:a.dist,walk:a.walk&&!work,work,
   sway:Rig.state(a).sway,product:j?.id,progress:work?j.time/dur[j.id]:0,

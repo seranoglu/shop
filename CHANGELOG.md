@@ -1,5 +1,10 @@
 # Değişiklik günlüğü
 
+## 17 Aralık 2026 · ChatGPT · Bakış ve göz kırpma
+
+- Karakterler yolu ve dolu raf yuvalarını gözleriyle takip eder. Baş gözlerden sonra döner. Kırpma her karakterde farklı zamanda gerçekleşir.
+- Bakış, duraklatma, raf seçimi, yürüyüş, satış ve iki yönde örs testleri geçti. iPhone görsel kontrolü bekliyor.
+
 ## 17 Aralık 2026 · ChatGPT · Adım ritmi
 
 - Müşteri adım çevrimleri uzatıldı. Knight topuk kaldırma açısı azaltıldı. Tabanın düz bastığı süre arttı. Eklem, satış, örs ve dikey Canvas denetimleri geçti.
