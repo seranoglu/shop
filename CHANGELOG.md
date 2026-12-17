@@ -1,5 +1,10 @@
 # Değişiklik günlüğü
 
+## 17 Aralık 2026 · ChatGPT
+
+- Örs kıvılcımlarına Kazma-8 kaydından tok ve kısa çınlamalı vuruş eklendi. Perde ±%5 değişiyor.
+- Node.js sözdizimi ve simülasyon testi geçti. Kısa kılıçta altı vuruş, satış ve kayıt doğrulandı. Cihazda dinleme bekliyor.
+
 ## 17 Aralık 2026 · Claude (2)
 
 - Varsayılan dil cihazın diline göre seçiliyor (Türkçe cihazda TR, diğerlerinde EN). Elle seçilen dil önceliğini koruyor.

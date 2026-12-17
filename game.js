@@ -324,12 +324,47 @@ function worker(dt){
  if(transport(a,dt))return
  if(!carrySupply(a,dt))move(a,'2',dt)
 }
+const impactTime=.69
+let audioCtx,anvilSound
+async function enableForgeAudio(){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext
+  if(!AC)return
+  audioCtx??=new AC()
+  const resumed=audioCtx.resume()
+  if(!anvilSound){
+   anvilSound=fetch('assets/anvil.mp3').then(r=>r.arrayBuffer())
+    .then(bytes=>audioCtx.decodeAudioData(bytes))
+    .catch(()=>{anvilSound=null;return null})
+  }
+  await resumed
+ }catch{}
+}
+document.addEventListener('pointerdown',enableForgeAudio,true)
+document.addEventListener('keydown',enableForgeAudio,true)
+async function hitAnvil(){
+ if(audioCtx?.state!=='running'||!anvilSound)return
+ const buffer=await anvilSound
+ if(!buffer||document.hidden||stop||town||audioCtx.state!=='running')return
+ const src=audioCtx.createBufferSource()
+ src.buffer=buffer
+ src.playbackRate.value=.95+Math.random()*.1
+ src.connect(audioCtx.destination)
+ src.start()
+}
 function player(dt){
  let a=S.hero,j=S.jobs[0]
 
  a.walk=false
  if(town)return
- if(j?.run){j.time+=dt;if(j.time>=dur[j.id])complete(j);return}
+ if(j?.run){
+  const impact=Math.floor(j.time-impactTime)+1+impactTime
+  const before=j.time
+  j.time+=dt
+  if(j.id!==4&&before<impact&&j.time>=impact)hitAnvil()
+  if(j.time>=dur[j.id])complete(j)
+  return
+ }
  if(S.haul?.role==='hero'&&!S.haul.load&&ready(j))S.haul=null
  if(S.haul?.role==='hero'&&carrySupply(a,dt))return
  if(S.delivery?.role==='hero'){transport(a,dt);return}
@@ -748,7 +783,7 @@ function draw(){
  if(!S.xp&&!S.armorXP&&!S.jobs.length&&!edit&&panel!='forge'){let x=X(O(0).p)+27,y=Y(O(0).p)-47+4*Math.sin(S.t*4);g.fillStyle='#fff09a';g.strokeStyle='#6e351b';g.lineWidth=3;g.beginPath();g.moveTo(x-13,y);g.lineTo(x+13,y);g.lineTo(x,y+16);g.closePath();g.fill();g.stroke()}
  if(!edit&&S.jobs[0]?.run){
  let j=S.jobs[0],o=O(benchId(j.id)),t=j.time%1,{x,y}=workPoint(o,S.hero.dir)
- if(t>.69&&t<.94){let k=(t-.69)*4;for(let r=0;r<7;r++){g.fillStyle='#fff497';g.fillRect(x+Math.sin(8*r)*k*23,y-k*(24+r*5)+30*k*k,2,3)}}
+ if(t>=impactTime&&t<.94){let k=(t-impactTime)*4;for(let r=0;r<7;r++){g.fillStyle='#fff497';g.fillRect(x+Math.sin(8*r)*k*23,y-k*(24+r*5)+30*k*k,2,3)}}
  }
  if(edit){for(let i=0;i<96;i++){g.fillStyle=edit.valid[i]?'#23794366':'#ae242278';g.fillRect(X(i)-26,Y(i)-28,52,56)}
  if(edit.p>=0){drawObject({...edit.o,p:edit.p});g.strokeStyle=edit.valid[edit.p]?'#8eff89':'#ff5444';g.lineWidth=3;for(let p of cells({...edit.o,p:edit.p}))g.strokeRect(X(p)-26,Y(p)-28,52,56)}}
