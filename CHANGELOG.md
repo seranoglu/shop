@@ -1,5 +1,9 @@
 # Değişiklik günlüğü
 
+## 17 Aralık 2026 · ChatGPT · Ses takibi
+
+- [Ses yenileme listesi](soundupg.md) oluşturuldu. Satış ve örs seslerinin kaynakları kodla karşılaştırıldı. Ortak geliştirme kurallarına listeyi güncelleme adımı eklendi.
+
 ## 17 Aralık 2026 · ChatGPT · Satış ve özgün örs hareketi
 
 - Müşteriler satın aldıkları ürünleri gösterip taşır. Tutar ve metal para sesi satış başına bir kez tetiklenir.

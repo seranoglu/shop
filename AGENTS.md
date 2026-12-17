@@ -5,3 +5,4 @@
 3. Kayıt anahtarlarını ve iki dil desteğini koru. node --check game.js ve node --check hand.js çalıştır. Dikey mobil ekranda açılışı, üretimi, satışları ve yeniden yükleme sonrası kayıtları dene.
 4. CHANGELOG.md içine tarih, katkıyı yapan araç, değişiklik ve test sonucunu yaz. Karar değiştiyse DESIGN.md dosyasını güncelle.
 5. Dalı gönderip main hedefine PR aç. Birleştirmeden önce main değişikliklerini al ve tekrar test et. Kullanıcının yayın izni kapsamında ilerle.
+6. Her yeni basit veya geçici sesi ve yenilenmesi planlanan sesleri aynı değişiklikte [soundupg.md](soundupg.md) listesine kaydet. Ses yenilendiğinde kaydı silmeden güncelle.
