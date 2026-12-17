@@ -25,7 +25,6 @@ const strike=R.pose(R.skins[0],{time:0,phase:.69,work:true})
 close(strike.hit,1)
 close(strike.arms[0].wrist[0],285)
 close(strike.arms[0].wrist[1],251)
-console.log('Rig tests passed')
 for(const s of R.skins){
  for(let i=0;i<200;i++){
   const p=i/200
@@ -44,3 +43,34 @@ for(const s of R.skins){
   if(i===100)assert.ok(foot>.35)
  }
 }
+for(const s of R.skins){
+ const up=R.pose(s,{time:0,look:[s.w,0]})
+ const down=R.pose(s,{time:0,look:[s.w,s.h]})
+ assert.ok(up.neckAngle<down.neckAngle)
+ assert.ok(up.eyes.every((eye,i)=>eye[4]<down.eyes[i][4]))
+ assert.ok(up.head<down.head)
+}
+const smith=opt=>R.pose(R.skins[0],{time:0,...opt})
+const box=smith({crate:true}),single=smith({carry:true}),dual=smith({carry:true,dual:true})
+assert.ok(box.lean<dual.lean&&dual.lean<single.lean)
+assert.ok(box.arms[0].wrist[1]>single.arms[0].wrist[1]+15)
+assert.ok(single.arms[1].wrist[1]>dual.arms[1].wrist[1]+30)
+assert.notEqual(box.arms[0].hand,single.arms[0].hand)
+assert.deepEqual([0,.25,.5,.75,1].map(R.stage),[0,1,2,3,3])
+for(const dt of [1/120,1/60,1/30,.1]){
+ const a={walk:true}
+ let left=300,peak=0
+ for(let i=0;i<6/dt&&left>0;i++){
+  const step=R.travel(a,dt,120,left)
+  assert.ok(step>=0&&step<=left)
+  if(i===0)assert.ok(step<120*dt)
+  left-=step
+  peak=Math.max(peak,R.advance(a,dt))
+ }
+ close(left,0)
+ assert.ok(peak>=.99)
+ a.walk=false
+ for(let i=0;i<2/dt;i++)R.advance(a,dt)
+ close(R.state(a).sway,0)
+}
+console.log('Rig tests passed')

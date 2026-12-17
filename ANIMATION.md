@@ -1,0 +1,30 @@
+# Shop karakter animasyonları
+
+V8 hareketlerini referans alan bu uygulama, mevcut görsellerden kesilen parçaları oyun çalışırken hareket ettirir. V8 videosunun kaynak kodu elimizde yok. Yeni hareketlerin kabul ölçütleri aşağıda.
+
+## Ortak model
+
+Usta ve işçi aynı gövdeyi kullanır. Esnaf, Gezgin ve Kahraman kendi ölçüleriyle aynı çözücüye bağlanır. Yön, tüm poz hesaplandıktan sonra yatay yansıtmayla uygulanır.
+
+- Gövdenin merkezi pelvis. Boyun kökü gövdeyi izler. Boyun açısı başın konumunu, baş açısı yüzün dönüşünü belirler. Gözler başın yerel koordinatlarında hedefe kayar.
+- İki kolun her birinde omuz, dirsek, bilek ve ayrı dönen el bulunur. İki kemikli ters kinematik (IK) kemik uzunluklarını korur. Tek ürün taşırken boş kol salınır. İki ürün ayrı ellere bağlanır. Kasa iki kolu aşağıda tutar. Parmaklar ayrı hareket etmez.
+- Her bacak kalça, diz ve ayak bileğiyle çözülür. Bot üstü baldırı izler. Taban önce topuğun, sonra ayak ucunun etrafında döner. Ayak hedefi hesaplandıktan sonra diz çözülür.
+- Koordinatlar kaynak görsel pikseli, açılar radyan, süreler oyun saniyesidir. Yürüyüş fazı gidilen mesafe bölü adım çevrim uzunluğudur. Çalışma ve nefes zamana bağlıdır.
+
+## Korunacak hareketler
+
+| Referans | Davranış | Kontrol |
+| --- | --- | --- |
+| V3 | Karşılıklı kol salınımı ve örs darbesi | Çekiç, kıvılcım ve ses aynı çevrimde 0,69 saniyeyi kullanır. |
+| V4 | Başlangıçta hızlanma, hedefte yavaşlama ve gövde ataleti | Rig.travel kalan yolu aşmaz. Rig.advance sönümlü yayla gövdeyi duruşa döndürür. Hareket durumu WeakMap içinde kalır. |
+| V5 | Topuk teması, tam basış, itiş ve havada ilerleme | Basan temas noktası sabit kalır. Botu baldırla tek parça döndürme. |
+| V6 | Boyun ve gözler | Usta örse veya taşıdığı yüke, müşteri rafı incelerken öne ve aşağı bakar. |
+| V7 | İkinci el ve kılıç üretimi | Kısa, uzun ve çift elli kılıçta ikinci el parçayı tutar. Her çeyrekte kütük, uzatılmış metal, sivriltilmiş namlu ve kabzalı kılıç sırasıyla görünür. Son bölümde yüzey ve ilerleme simgesi parlar. |
+| V8 | Taşıma | Tek ürün, iki ürün ve kasa pozlarında el hedefleri ve gövde eğimi ayrıdır. Ürün açısı elden alınır. |
+
+## Yeni karakter ve test
+
+1. rig.js içindeki skins listesine kaynak ölçüsünü, merkez ve zemini, adım uzunluğunu, topuk ve uç mesafelerini, eklem koordinatlarını, göz merkezlerini, göz ve avuç yarıçaplarını ve kesim maskelerini ekle. Gizli bacak ve bilek renklerini karaktere göre ayarla.
+2. game.js görsel yüklemesini ve karakter eşlemesini güncelle. Her iki yönde yakın ve uzak kolun sırasını incele. Ürün kavraması hand.js içindedir.
+3. node --check game.js, node --check hand.js, node --check rig.js ve node rig.test.cjs çalıştır. Testler kemik boylarını, temas ve kaymayı, bakış yönünü, yükleri, darbe pozunu, üretim aşamalarını ve farklı zaman adımlarını denetler.
+4. Dikey ekranda üretim, teslimat, satış ve kayıt yüklemeyi dene. Yakın planda iki yönde bot birleşimini, gözleri, tutuşu ve çekiç temasını izle. Sayısal testler görsel kusurları yakalamayabilir.

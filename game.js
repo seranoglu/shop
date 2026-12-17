@@ -153,7 +153,12 @@ function move(a,target,dt,v=2.2){
    a.route.push({p:dest.p,x:pt.x-dir*46,y:pt.y+16})
   }
  }
- let remaining=dt*v*54
+ let distance=0,prev=a
+ for(const node of a.route){
+  distance+=Math.hypot(node.x-prev.x,node.y-prev.y)
+  prev=node
+ }
+ let remaining=Rig.travel(a,dt,v*54,distance)
  while(a.route.length){
   let n=a.route[0],dx=n.x-a.x,dy=n.y-a.y,L=Math.hypot(dx,dy),ds=Math.min(L,remaining)
   a.walk=true;a.dist=(a.dist||0)+ds
@@ -413,7 +418,7 @@ function visit(){
  say('Tüccar geldi · '+res[id]);save()
  }
 }
-function tick(dt){S.t+=dt;visit();worker(dt);player(dt);customers(dt);if(panel==='trade'&&!trade())closeP();if(S.t-lastSave>2){save();lastSave=S.t}}
+function tick(dt){S.t+=dt;visit();worker(dt);player(dt);customers(dt);for(const a of people())Rig.advance(a,dt);if(panel==='trade'&&!trade())closeP();if(S.t-lastSave>2){save();lastSave=S.t}}
 function closeP(){$('chest').hidden=true;$('craft').hidden=true;panel='';$('shade').hidden=true;save()}
 $('shade').onclick=e=>{if(e.target===$('shade'))closeP()}
 function openP(p,i=obj){if(p=='bag')bagPage=0;panel=p;obj=i;slot=0;refresh()}
@@ -712,6 +717,7 @@ function actor(a){
  g.scale(a.dir,1)
  Rig.draw(g,art,visitor?a.type+1:0,{
   employee,time:S.t,dist:a.dist,walk:a.walk&&!work,work,
+  sway:Rig.state(a).sway,product:j?.id,progress:work?j.time/dur[j.id]:0,
   phase:work?j.time%1:0,impact:impactTime,inspect:visitor&&!a.walk&&!a.leave,
   crate,carry:!!load?.length,items:crate?[]:load?.map(part=>({...part,image:art[icon(part.it.id)]}))
  })
@@ -719,6 +725,7 @@ function actor(a){
  if(work){
  let p=j.time/dur[j.id];g.save();g.translate(x,Math.max(134,y-131))
  g.beginPath();g.arc(0,0,22,0,7);g.fillStyle='#241116e8';g.fill();g.strokeStyle='#ffca64';g.lineWidth=2;g.stroke()
+ if(p>.9)glow(0,0,30,'#ffe39599')
  for(let i=0;i<2;i++){g.save();if(i){g.beginPath();g.rect(-22,17-34*p,44,34*p);g.clip()}g.globalAlpha=i?1:.22;if(j.id===4)g.drawImage(art.armor,-16,-16,32,32);else{g.rotate(-.8);g.drawImage(art[icon(j.id)],-20,-8,40,16)};g.restore()}g.restore()
  }
 }

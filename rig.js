@@ -3,6 +3,7 @@
 const Rig=(()=>{
  const skins=[
   {id:1,w:480,h:480,center:240,floor:392,scale:.34,stride:61,heel:18,toe:30,
+   eyes:[[247,166,5],[272,164,4]],palm:15,
    neck:[235,199],shoulder:[202,227],elbow:[188,267],wrist:[201,310],
    hip:[219,311],knee:[218,345],ankle:[218,377],span:21,
    head:'M155 80H320V214L265 209L245 205L211 194H155Z',
@@ -12,6 +13,7 @@ const Rig=(()=>{
    leg:'M198 328L231 323L238 337L235 363Q219 384 200 365Z',
    boot:'M199 369L234 368L236 370L249 375L251 401H190Z'},
   {id:'54d1',w:189,h:260,center:94,floor:257,scale:70/260,stride:36,heel:18,toe:39,
+   eyes:[[110,43,4],[135,39,3]],palm:16,
    neck:[100,86],shoulder:[61,110],elbow:[48,140],wrist:[50,166],
    hip:[103,194],knee:[100,217],ankle:[98,237],span:17,
    head:'M0 0H189V100L162 104L155 128L121 138L102 121L90 101L71 84H0Z',
@@ -20,6 +22,7 @@ const Rig=(()=>{
    sleeve:'M26 123L50 122L73 132L66 177L35 183L27 162Z',
    leg:'M77 202L115 201L111 240L78 238Z',boot:'M78 229L110 227L118 232L144 239V260H79Z'},
   {id:'54d5',w:145,h:260,center:73,floor:258,scale:83/260,stride:43,heel:13,toe:25,
+   eyes:[[104,48,5],[124,47,4]],palm:11,
    neck:[90,84],shoulder:[82,114],elbow:[84,143],wrist:[108,158],
    hip:[85,193],knee:[85,219],ankle:[86,243],span:12,
    head:'M0 0H145V105L124 98L111 83L83 76L52 104L0 131Z',
@@ -28,6 +31,7 @@ const Rig=(()=>{
    sleeve:'M68 130L82 117L94 136L119 153L117 165L103 168L74 156Z',
    leg:'M71 207H102L99 244H72Z',boot:'M73 237L99 237L103 240L115 245V260H72Z'},
   {id:'54d9',w:177,h:260,center:89,floor:258,scale:88/260,stride:49,heel:18,toe:35,
+   eyes:[[122,58,4],[142,58,3]],palm:14,
    neck:[96,89],shoulder:[78,115],elbow:[69,147],wrist:[92,180],
    hip:[102,189],knee:[104,215],ankle:[103,242],span:17,
    head:'M0 0H177V101L143 96L137 113L115 117L93 93L0 79Z',
@@ -67,14 +71,61 @@ const Rig=(()=>{
   const x=center+step
   return {target:turn([x,s.ankle[1]-lift],[x+pivot,s.floor-lift],foot),foot}
  }
- function pose(s,{time,dist=0,walk,work,carry,crate,phase=0,impact=.69,inspect=false}){
+ // Runtime state is per actor, never serialized with the save.
+ const motion=new WeakMap()
+ function state(actor){
+  if(!motion.has(actor))motion.set(actor,{speed:0,sway:0,velocity:0})
+  return motion.get(actor)
+ }
+ function travel(actor,dt,limit,distance){
+  const m=state(actor),accel=limit*5
+  const goal=Math.min(limit,Math.sqrt(2*accel*distance+(accel*dt)**2)-accel*dt)
+  const next=m.speed+Math.max(-accel*dt,Math.min(accel*dt,goal-m.speed))
+  const step=distance<.01&&dt>0 ? distance : Math.min(distance,(m.speed+next)*dt/2)
+  m.speed=step>=distance?0:next
+  return step
+ }
+ function advance(actor,dt){
+  const m=state(actor)
+  if(!actor.walk)m.speed=0
+  const target=m.speed/120
+  // Substeps keep the damped spring stable under fast-forward.
+  while(dt>0){
+   const h=Math.min(1/120,dt)
+   m.velocity+=h*(120*(target-m.sway)-16*m.velocity)
+   m.sway+=h*m.velocity
+   dt-=h
+  }
+  return m.sway
+ }
+ function stage(progress){return Math.max(0,Math.min(3,Math.floor(progress*4)))}
+ function blank(g,x,y,progress){
+  const n=stage(progress),length=[47,62,77,85][n],width=[10,8,6,5][n]
+  g.save();g.translate(x,y)
+  g.fillStyle='#522d21';g.fillRect(8,-4,23,8)
+  g.beginPath();g.moveTo(22,-width);g.lineTo(length,-width)
+  g.lineTo(length+(n>=2?12:2),0);g.lineTo(length,width);g.lineTo(22,width);g.closePath()
+  g.fillStyle=['#ed7833','#ffad52','#f3c783','#b5cfdd'][n];g.fill()
+  g.lineWidth=2;g.strokeStyle='#512c23';g.stroke()
+  g.fillStyle=n===3?'#fff':'#ffe6a0';g.fillRect(24,-width+1,length-25,3)
+  if(n===3){
+   g.fillStyle='#623c1b';g.fillRect(17,-16,8,32)
+   g.fillStyle='#efbf61';g.fillRect(18,-14,5,28)
+   g.globalAlpha=.5+.5*Math.cos(progress*80)
+   g.fillStyle='#fff';g.fillRect(65,-11,2,22);g.fillRect(58,-1,16,2)
+  }
+  g.restore()
+ }
+ function pose(s,{time,dist=0,walk,work,carry,crate,phase=0,impact=.69,inspect=false,sway=walk?1:0,dual=false,look=null}){
   const size=s.h/260, stride=s.stride
   const cycle=walk?dist/stride:0
   const breath=Math.sin(time*3.1+dist*.07)
 
   const hit=work?Math.pow((1+Math.cos((phase-impact)*tau))/2,3):0
   const bob=walk?size*(3+2.3*Math.cos(2*tau*cycle)):0
-  const lean=work ? .04+.23*hit : inspect ? .09+.035*breath : walk ? .04 : .012*breath
+  const loadLean=crate ? -.085 : carry ? (dual ? -.055 : -.028) : 0
+  const lean=work ? .04+.23*hit : inspect ? .09+.035*breath :
+   .045*sway+loadLean+.012*breath
   const pelvis=plus(s.hip,s.span,bob+size*2)
   const torso=p=>turn(plus(p,0,bob+size*2+(walk?0:breath*size)),pelvis,lean)
   const neck=torso(s.neck)
@@ -93,15 +144,31 @@ const Rig=(()=>{
    let targetHand=turn(plus(s.wrist,shoulder[0]-s.shoulder[0],shoulder[1]-s.shoulder[1]),shoulder,
     walk?side*.41*Math.cos(tau*cycle):.035*breath)
    if(work)targetHand=side>0?[270+15*hit,194+57*hit]:[319,272]
-   else if(crate||carry)targetHand=plus(shoulder,side>0?61:58,side>0?55:30)
+   else if(crate)targetHand=plus(shoulder,side>0?60:68,side>0?56:48)
+   else if(carry&&(side>0||dual))targetHand=plus(shoulder,side>0?69:64,side>0?31:9)
    const [elbow,wrist]=solve(shoulder,targetHand,a,b,1)
-   arms.push({shoulder,elbow,wrist})
+   const held=carry&&(side>0||dual)
+   const hand=work ? (side>0 ? -1.08*(1-hit) : 0) :
+    crate ? -.15 : held ? (side>0 ? .47 : .26) :
+    angle(elbow,wrist)-angle(s.elbow,s.wrist)+.09*Math.sin(cycle*tau)*side
+   arms.push({shoulder,elbow,wrist,hand})
   }
-  return {pelvis,neck,legs,arms,lean,head:lean+.025*breath,hit}
+  const focus=look||(work?[375,272]:crate?plus(arms[0].wrist,48,-48):
+   carry?plus(arms[0].wrist,64,0):inspect?plus(neck,s.w*.55,s.h*.15):plus(neck,s.w,-s.h*.08))
+  const aim=Math.max(-.55,Math.min(1.15,angle(neck,focus)))
+  const neckAngle=.32*aim+.025*breath-.03*sway
+  const headBase=turn(neck,plus(neck,0,10*size),neckAngle)
+  const head=.42*lean+.47*aim+.022*breath+.034*Math.sin(cycle*tau)
+  const eyes=s.eyes.map(([x,y,r])=>{
+   const world=turn(plus(headBase,x-s.neck[0],y-s.neck[1]),headBase,head)
+   const gaze=angle(world,focus)-head
+   return [x,y,r,(Math.cos(gaze)-1)*r*.55,Math.sin(gaze)*r*.75]
+  })
+  return {pelvis,neck,headBase,neckAngle,eyes,legs,arms,lean,head,hit}
  }
  function prepare(s,art){
   const parts={}
-  for(const key of ['head','torso','thigh','shin','boot','arm','sleeve']){
+  for(const key of ['head','torso','thigh','shin','boot','arm','sleeve','palm']){
    const c=document.createElement('canvas');c.width=s.w;c.height=s.h
    const ctx=c.getContext('2d')
    if(key==='thigh'||key==='shin'){
@@ -111,16 +178,20 @@ const Rig=(()=>{
     else ctx.rect(0,cut-6,s.w,s.h)
     ctx.clip()
     ctx.clip(new Path2D(s.leg))
-   }else ctx.clip(new Path2D(s[key]))
+   }else ctx.clip(new Path2D(s[key==='palm'?'sleeve':key]))
    if(s.id===1)ctx.drawImage(art[1],960,1440,160,160,0,0,480,480)
    else ctx.drawImage(art[s.id],0,0)
+   if(key==='palm'||key==='sleeve'){
+    ctx.globalCompositeOperation=key==='palm'?'destination-in':'destination-out'
+    ctx.beginPath();ctx.arc(...s.wrist,key==='palm'?s.palm+2:s.palm-3,0,tau);ctx.fill()
+   }
    parts[key]=c
   }
   layers.set(s,parts)
   return parts
  }
  function draw(g,art,index,opt){
-  const s=skins[index],parts=layers.get(s)||prepare(s,art),p=pose(s,opt)
+  const s=skins[index],parts=layers.get(s)||prepare(s,art),p=pose(s,{...opt,dual:opt.items?.length>1})
   const scale=opt.employee ? .30 : s.scale
   g.scale(scale,scale);g.translate(-s.center,-s.floor)
   function part(key,origin,to,rotation){
@@ -142,9 +213,10 @@ const Rig=(()=>{
    bone('shin',s.knee,s.ankle,knee,ankle)
    part('boot',s.ankle,ankle,foot)
   }
-  function arm({shoulder,elbow,wrist}){
+  function arm({shoulder,elbow,wrist,hand}){
    bone('arm',s.shoulder,s.elbow,shoulder,elbow)
    bone('sleeve',s.elbow,s.wrist,elbow,wrist)
+   part('palm',s.wrist,wrist,hand)
   }
   leg(p.legs[1]);leg(p.legs[0])
   arm(p.arms[1])
@@ -159,28 +231,36 @@ const Rig=(()=>{
    g.fillStyle='#225674';g.fillRect(-34,60,82,16)
    g.fillStyle='#ffce76';g.fillRect(17,60,10,16);g.restore()
   }
-  part('head',s.neck,p.neck,p.head)
+  g.save();g.translate(...p.headBase);g.rotate(p.head);g.translate(-s.neck[0],-s.neck[1])
+  g.drawImage(parts.head,0,0)
+  for(const [x,y,r,dx,dy] of p.eyes){
+   g.save();g.beginPath();g.ellipse(x,y,r*1.14,r*1.28,0,0,tau);g.clip()
+   g.fillStyle='#f4e1bd';g.fillRect(x-r*2,y-r*2,4*r,4*r)
+   g.drawImage(parts.head,dx,dy);g.restore()
+  }
+  g.restore()
   if(opt.crate){
    const [x,y]=p.arms[0].wrist
    g.drawImage(art[1],81,2636,30,21,x-12,y-64,90,63)
   }
   if(opt.work){
    const [x,y]=p.arms[0].wrist,[u,v]=p.arms[1].wrist
-   g.save();g.translate(x,y);g.rotate(-1.08*(1-p.hit))
+   g.save();g.translate(x,y);g.rotate(p.arms[0].hand)
    g.fillStyle='#482311';g.fillRect(-8,-7,108,14)
    g.fillStyle='#b77038';g.fillRect(-6,-4,96,6)
    g.fillStyle='#452419';g.fillRect(78,-25,32,47)
    g.fillStyle='#af6233';g.fillRect(82,-21,24,39)
    g.fillStyle='#df9758';g.fillRect(83,-20,22,6);g.restore()
-   g.fillStyle='#562f21';g.fillRect(u+12,v-5,76,11)
-   g.fillStyle='#ffbf79';g.fillRect(u+25,v-3,62,6)
+   if(opt.product<3)blank(g,u,v,opt.progress)
+   else {g.fillStyle='#562f21';g.fillRect(u+12,v-5,76,11)
+   g.fillStyle='#ffbf79';g.fillRect(u+25,v-3,62,6)}
   }
   arm(p.arms[0])
   for(const item of opt.items||[]){
    const far=opt.items.length>1&&item.hand===1
-   g.save();grip(g,p.arms[far?1:0].wrist,item.image,far,item.it.id);g.restore()
+   g.save();grip(g,p.arms[far?1:0],item.image,item.it.id);g.restore()
   }
   return p
  }
- return {draw,pose,skins,solve}
+ return {draw,pose,skins,solve,travel,advance,state,stage}
 })()

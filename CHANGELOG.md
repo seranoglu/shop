@@ -1,5 +1,10 @@
 # Değişiklik günlüğü
 
+## 17 Aralık 2026 · ChatGPT · V8 hareketleri
+
+- Boyun, göz ve el kontrolü, hareket hızına bağlı sönümlü yay, yük pozları ve dört aşamalı kılıç üretimi eklendi. Kurallar ANIMATION.md dosyasında.
+- Sözdizimi, eklem, bot, bakış, taşıma ve zaman adımı testleri geçti. Dikey Node Canvas simülasyonunda üretim, satış ve kayıt yükleme geçti. Çevre görselleri yer tutucuydu. iPhone testi bekliyor.
+
 ## 17 Aralık 2026 · ChatGPT · Bot hareketi
 
 - Topuk teması, düz basış ve parmak ucundan itiş geri eklendi. Bot ve baldır maskeleri ayrıldı. Dört gövdede 800 ek yürüyüş örneği, zemin teması ve kayma kontrolleri ile Canvas simülasyonu geçti.

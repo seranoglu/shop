@@ -141,6 +141,8 @@ Prototipte yürüme emri aktif iş ve öncelikli stok yenilemesi bitince uygulan
 
 ### Karakter ekleme
 
+[Ortak iskelet ve V8 hareket kuralları](ANIMATION.md) göz ve avuç maskelerini, yük pozlarını ve kabul testlerini içerir.
+
 - Usta ve işçi aynı gövdeyi kullanır. Müşteri tipleri sırasıyla Esnaf, Gezgin, Kahraman olarak tanımlıdır.
 - Yeni tip için rig.js içindeki skins listesine kaynak görsel, ölçüler, zemin, adım uzunluğu, boyun, omuz, dirsek, bilek, kalça, diz ve ayak bileği koordinatları ile parça maskelerini ekle. Görseli game.js yükleme listesine al. Gizli üst bacak rengini de ayarla.
 - Rig.pose yürüyüş mesafesinden adım fazını, zamandan nefes ve eğilmeyi üretir. İki kemikli ters kinematik kol ve bacak uzunluklarını korur. Ürünler bileğe bağlanır. Darbe anı kıvılcım ve sesle ortaktır.
