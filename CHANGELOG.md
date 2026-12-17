@@ -1,5 +1,15 @@
 # Değişiklik günlüğü
 
+## 17 Aralık 2026 · Claude (2)
+
+- Varsayılan dil cihazın diline göre seçiliyor (Türkçe cihazda TR, diğerlerinde EN). Elle seçilen dil önceliğini koruyor.
+- Ürün satış fiyatı artık sabit hammadde fiyatlarından hesaplanıyor. Tüccardan ucuza alınan hammadde fiyatı düşürmüyor. Eski kayıtlardaki ortalama maliyet verisi (avg, value, units) kullanılmıyor.
+- İşçiye dokununca işçi paneli açılıyor; "İşten çıkar" onay ister. Bekleyen maaş altının yettiği kadar ödenir, işçinin taşıdığı yükü usta devralır.
+- Çeviri: Saloon → Han, "Deri taşıyor" (EN: Carrying leather), yardımdaki "herb" → "şifalı ot", Silah/Zırh rafı adları sözlüğe taşındı. Çeviri eşleme ifadesi artık sözlükten otomatik üretiliyor.
+- Kayıt anahtarı ocak.v2 değişmedi.
+
+Test: node --check game.js ve hand.js geçti. 390×844 dikey ekranda tr-TR ve en-US cihaz dilleriyle açılış, ~7,5 oyun günü üretim ve satış simülasyonu, tüccar alımı sonrası fiyat (değişmedi), işçiye dokunma, işten çıkarma ve yeniden yükleme sonrası kayıt denendi. Konsol hatası yok.
+
 ## 17 Aralık 2026 · Claude
 
 Türkçe arayüzde "Herb" adı "Şifalı Ot", "Herb sepeti" adı "Ot sepeti" oldu. İngilizce karşılıklar (Herb, Herb Basket) ve kayıt anahtarı ocak.v2 değişmedi. Test: node --check game.js ve hand.js geçti. 390×844 dikey ekranda açılış, Ot sepeti paneli, TR/EN dil geçişi ve yeniden yükleme sonrası kayıt denendi; konsol hatası yok. Üretim ve satış koduna dokunulmadı.

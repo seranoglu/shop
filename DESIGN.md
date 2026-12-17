@@ -139,3 +139,8 @@ Prototipte yürüme emri aktif iş ve öncelikli stok yenilemesi bitince uygulan
 - İlk deneme için başlangıç değerleri 24 altın, 6 demir külçesi ve 3 odun. İlk raf yuvası Kısa Kılıç için ayrılmıştır.
 - Animasyon referansı V8. Elde taşıma ve kasada taşıma ayrı hareketlerdir. Tarayıcı prototipinde iskelet animasyonlarından önceden üretilmiş kareler kullanılır.
 - Aktardan alınan bitkisel hammaddenin Türkçe adı Şifalı Ot, deposunun adı Ot sepeti. İngilizcede Herb ve Herb Basket kullanılır.
+- Ürün satış fiyatı sabit hammadde fiyatlarından türetilir. Tüccar indirimi veya alış fiyatı ürün değerini etkilemez.
+- Oyun ilk açılışta cihazın dilini kullanır. Oyuncunun seçtiği dil kaydedilir ve önceliklidir.
+- Kasabadaki işçi kiralama yerinin Türkçe adı Han, İngilizcesi Saloon.
+- İşçiye dokununca işten çıkarma seçeneği açılır ve onay ister. Bekleyen maaş altının yettiği kadar ödenir, kalan borç silinir.
+- Şifalı Ot iksir üretiminde kullanılacak. İksir tezgâhı tasarım aşamasında.
