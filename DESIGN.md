@@ -138,3 +138,4 @@ Prototipte yürüme emri aktif iş ve öncelikli stok yenilemesi bitince uygulan
 - Her kılıç türü için oyun içi demir maliyetine ek olarak bir odun ayrılır. İptal edilen bekleyen işin iki kaynağı da geri gelir. Demir simgesi gri külçelerdir.
 - İlk deneme için başlangıç değerleri 24 altın, 6 demir külçesi ve 3 odun. İlk raf yuvası Kısa Kılıç için ayrılmıştır.
 - Animasyon referansı V8. Elde taşıma ve kasada taşıma ayrı hareketlerdir. Tarayıcı prototipinde iskelet animasyonlarından önceden üretilmiş kareler kullanılır.
+- Aktardan alınan bitkisel hammaddenin Türkçe adı Şifalı Ot, deposunun adı Ot sepeti. İngilizcede Herb ve Herb Basket kullanılır.
