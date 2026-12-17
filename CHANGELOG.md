@@ -1,5 +1,58 @@
 # Değişiklik günlüğü
 
+## 17 Aralık 2026 · ChatGPT · Ses kaydı kuralı
+
+- RULEBOOK.md ve CLAUDE.md içinde basit ve geçici efektlerin aynı değişiklikte soundupg.md listesine eklenmesi ve PR öncesinde kontrol edilmesi belirtildi. AGENTS.md ile tutarlılık doğrulandı.
+
+## 17 Aralık 2026 · ChatGPT · Ortak kural kitabı
+
+- [RULEBOOK.md](RULEBOOK.md) içinde 12 tasarım bölümü toplandı. AGENTS.md ve CLAUDE.md kural kitabına bağlandı. Prototip ve hedef tasarım ayrımları belirtildi. Bölüm, tablo ve belge bağlantıları kontrol edildi. Oyun kodu değişmedi.
+
+## 17 Aralık 2026 · ChatGPT · Yapılacaklar
+
+- [Yapılacaklar listesi](todo.md) açıldı. İlk iş olarak müşteri kıyafetleri ve ekipman çeşitliliği kaydedildi. Oyun kodu değişmedi.
+
+## 17 Aralık 2026 · ChatGPT · Göz dokuları
+
+- Bakış hareketi özgün göz dokusunu kullanıyor. Göz kapağı her yüzün kendi ten örneğinden oluşturuluyor. Yakın plan, oyun ölçeği, eklem, satış, raf takibi ve örs denetimleri geçti. iPhone kontrolü bekliyor.
+
+## 17 Aralık 2026 · ChatGPT · Bakış ve göz kırpma
+
+- Karakterler yolu ve dolu raf yuvalarını gözleriyle takip eder. Baş gözlerden sonra döner. Kırpma her karakterde farklı zamanda gerçekleşir.
+- Bakış, duraklatma, raf seçimi, yürüyüş, satış ve iki yönde örs testleri geçti. iPhone görsel kontrolü bekliyor.
+
+## 17 Aralık 2026 · ChatGPT · Adım ritmi
+
+- Müşteri adım çevrimleri uzatıldı. Knight topuk kaldırma açısı azaltıldı. Tabanın düz bastığı süre arttı. Eklem, satış, örs ve dikey Canvas denetimleri geçti.
+
+## 17 Aralık 2026 · ChatGPT · Müşteri yürüyüşü
+
+- Dwarf ve Elf kalça merkezleri geriye alındı. Adım uzunluğu, açıklığı, ayak yüksekliği, gövde salınımı ve yürüyüş hızı karaktere göre ayarlandı. Knight değerleri korundu.
+- Eklem ve satış testleri, iki yönde örs karşılaştırması ve dikey Canvas simülasyonu geçti. iPhone görsel kontrolü bekliyor.
+
+## 17 Aralık 2026 · ChatGPT · Ses takibi
+
+- [Ses yenileme listesi](soundupg.md) oluşturuldu. Satış ve örs seslerinin kaynakları kodla karşılaştırıldı. Ortak geliştirme kurallarına listeyi güncelleme adımı eklendi.
+
+## 17 Aralık 2026 · ChatGPT · Satış ve özgün örs hareketi
+
+- Müşteriler satın aldıkları ürünleri gösterip taşır. Tutar ve metal para sesi satış başına bir kez tetiklenir.
+- Örs hareketi main sürümüne döndü. İki yönde 32 kare için kaynak, hedef ve dönüşümler eşleşti. Satış, kayıt ve Canvas testleri geçti. iPhone doğrulaması bekliyor.
+
+## 17 Aralık 2026 · ChatGPT · V8 hareketleri
+
+- Boyun, göz ve el kontrolü, hareket hızına bağlı sönümlü yay, yük pozları ve dört aşamalı kılıç üretimi eklendi. Kurallar ANIMATION.md dosyasında.
+- Sözdizimi, eklem, bot, bakış, taşıma ve zaman adımı testleri geçti. Dikey Node Canvas simülasyonunda üretim, satış ve kayıt yükleme geçti. Çevre görselleri yer tutucuydu. iPhone testi bekliyor.
+
+## 17 Aralık 2026 · ChatGPT · Bot hareketi
+
+- Topuk teması, düz basış ve parmak ucundan itiş geri eklendi. Bot ve baldır maskeleri ayrıldı. Dört gövdede 800 ek yürüyüş örneği, zemin teması ve kayma kontrolleri ile Canvas simülasyonu geçti.
+
+## 17 Aralık 2026 · ChatGPT · Ortak iskelet
+
+- Usta, işçi ve üç müşteri aynı iki kemikli IK çözücüsünü kullanıyor. Ürünler el bileğine, örs hareketi vuruş anına bağlandı.
+- Sözdizimi, 2880 poz ve dikey Node Canvas simülasyonu geçti. Karakter görselleri gerçek, çevre ve ürün görselleri testte yer tutucuydu. Üretim, satış, ikili taşıma, kasa ve kayıt yükleme denendi. iOS ve tarayıcı doğrulaması bekliyor.
+
 ## 17 Aralık 2026 · ChatGPT
 
 - Örs kıvılcımlarına Kazma-8 kaydından tok ve kısa çınlamalı vuruş eklendi. Perde ±%5 değişiyor.

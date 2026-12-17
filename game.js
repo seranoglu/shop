@@ -153,7 +153,12 @@ function move(a,target,dt,v=2.2){
    a.route.push({p:dest.p,x:pt.x-dir*46,y:pt.y+16})
   }
  }
- let remaining=dt*v*54
+ let distance=0,prev=a
+ for(const node of a.route){
+  distance+=Math.hypot(node.x-prev.x,node.y-prev.y)
+  prev=node
+ }
+ let remaining=Rig.travel(a,dt,v*54,distance)
  while(a.route.length){
   let n=a.route[0],dx=n.x-a.x,dy=n.y-a.y,L=Math.hypot(dx,dy),ds=Math.min(L,remaining)
   a.walk=true;a.dist=(a.dist||0)+ds
@@ -391,18 +396,30 @@ function customers(dt){
  S.next=S.t+(night()?38+14*Math.random():22+10*Math.random())-popularity*(night()?6:4)
  }
  S.vis=S.vis.filter(a=>{
- if(a.leave)return !move(a,92,dt,1.6)
- if(!move(a,String(a.shop),dt,1.7))return true
+ if(a.receipt&&S.t-a.receipt.at<Sale.duration)return true
+ const pace=Rig.skins[a.type+1].gait.pace
+ if(a.leave)return !move(a,92,dt,1.6*pace)
+ if(!move(a,String(a.shop),dt,1.7*pace))return true
+ a.inspectAt??=S.t
  a.wait-=dt;if(a.wait>0)return true
  let r=O(a.shop),sum=0,count=0
+ const ids=[]
  // One purchase decision per visit, independent of duplicate slots.
  let interest=S.sales===0?1:[.58,.70,.83][a.type]
  if(Math.random()>interest){a.leave=true;return true}
  for(let k=0;k<4;k++){let it=r.items[k];if(!it||!accepts(r,it.id)||it.id!==r.slots[k])continue
  let v=price(it);if(v>a.budget)continue
- a.budget-=v;sum+=v;S.sales++;S.sold[it.id]++;S.rep[a.type]++;r.items[k]=null
+ ids.push(it.id);a.budget-=v;sum+=v;S.sales++;S.sold[it.id]++;S.rep[a.type]++;r.items[k]=null
  count++;if(count>=2||!a.type||S.sales<10||Math.random()>(a.type===2?.20:.08))break}
- a.leave=true;if(sum){S.gold=money(S.gold+sum);log(groups[a.type]+' · Satış tamamlandı');refresh()}return true})
+ a.leave=true
+ if(sum){
+  S.gold=money(S.gold+sum)
+  a.receipt={ids,sum,at:S.t}
+  log(groups[a.type]+' · Satış tamamlandı')
+  refresh()
+  if(!town&&!document.hidden&&!stop)Sale.sound(audioCtx)
+ }
+ return true})
 }
 function visit(){
  S.due??=S.t+75+Math.random()*45
@@ -413,7 +430,7 @@ function visit(){
  say('Tüccar geldi · '+res[id]);save()
  }
 }
-function tick(dt){S.t+=dt;visit();worker(dt);player(dt);customers(dt);if(panel==='trade'&&!trade())closeP();if(S.t-lastSave>2){save();lastSave=S.t}}
+function tick(dt){S.t+=dt;visit();worker(dt);player(dt);customers(dt);for(const a of people())Rig.advance(a,dt);if(panel==='trade'&&!trade())closeP();if(S.t-lastSave>2){save();lastSave=S.t}}
 function closeP(){$('chest').hidden=true;$('craft').hidden=true;panel='';$('shade').hidden=true;save()}
 $('shade').onclick=e=>{if(e.target===$('shade'))closeP()}
 function openP(p,i=obj){if(p=='bag')bagPage=0;panel=p;obj=i;slot=0;refresh()}
@@ -692,42 +709,66 @@ function workPoint(o,dir){
  if(o.k===4)return {x:X(o.p)-dir*10,y:Y(o.p)-30};const side=o.rot?16:21
  return {x:X(o.p)+27-dir*side,y:Y(o.p)+(o.rot?-31+dir*5:-19)}
 }
+function gazeTarget(a,s,x,y){
+ const next=a.walk&&a.route?.[0]
+ if(next){
+  const slope=Math.atan2(next.y-a.y,Math.abs(next.x-a.x))
+  return [s.neck[0]+s.w,s.neck[1]+s.w*(.28*slope-.06)]
+ }
+ if(a.inspectAt==null||a.leave)return null
+ const rack=O(a.shop)
+ if(!rack?.items)return null
+ const occupied=rack.items.flatMap((it,i)=>it?[i]:[])
+ if(!occupied.length)return null
+ const i=occupied[Math.floor((S.t-a.inspectAt)/.92)%occupied.length]
+ let u=rack.armorRack ? -11.5+i%2*23 : -17+i*11.5
+ let v=rack.armorRack ? -48.5+Math.floor(i/2)*24 : -31
+ if(rack.rot){v=1.08*(v-4+.22*u);u*=-.77}
+ return [s.center+(X(rack.p)+u-x)*a.dir/s.scale,s.floor+(Y(rack.p)+19+v-y)/s.scale]
+}
 function actor(a){
  let x=a.x??X(a.p),y=(a.y??Y(a.p))+18
  if(a===S.hero&&S.jobs[0]?.run){
  let o=O(benchId(S.jobs[0].id)),dir=a.dir
- const point=workPoint(o,dir);x=point.x-dir*46;y=point.y+34
+ const point=workPoint(o,dir);x=point.x-dir*46;y=point.y+(o.k===0?34:40)
  }
  shadow(x,y,32,9);g.save();g.translate(x,y)
- if(a!==S.hero&&a!==S.worker){
- g.scale(a.dir,1);let k=a.type*4+(a.walk?Math.floor(a.dist/16)%4:1),im=art['54d'+k],h=[70,83,88][a.type],w=h*im.width/im.height
- g.drawImage(im,-w/2,-h,w,h);g.restore();return}
- let employee=a===S.worker,j=S.jobs[0],work=!employee&&j?.run,load=S.delivery?.role===courier(a)?S.delivery.goods:null,car=!work&&load?.length,idx=Math.floor((a.dist||0)/61*32)%32
- let hauling=(!employee&&j?.picked&&!j.run&&!car)||S.haul?.load&&a===(S.haul.role==='hero'?S.hero:S.worker)
- let n=hauling?160+(a.walk?idx:8):work?64+Math.floor(j.time%1*32):a.walk?(car?32:0)+idx:(car?128:96)+Math.floor(S.t*20)%32
+ const employee=a===S.worker,hero=a===S.hero,visitor=!hero&&!employee
+ const j=S.jobs[0],work=hero&&j?.run
+ const load=!visitor&&!work&&S.delivery?.role===courier(a)?S.delivery.goods:null
+ const crate=!visitor&&!work&&((hero&&j?.picked&&!load?.length)||
+  (S.haul?.load&&a===(S.haul.role==='hero'?S.hero:S.worker)))
  if(employee){
-  g.fillStyle='#251910';g.beginPath();g.arc(0,-106,12,0,7);g.fill();g.fillStyle='#ffc561';g.font='bold 16px system-ui';g.textAlign='center';g.fillText(due()?'!':'◆',0,-100)
-  
+  g.fillStyle='#251910';g.beginPath();g.arc(0,-106,12,0,7);g.fill()
+  g.fillStyle='#ffc561';g.font='bold 16px system-ui';g.textAlign='center'
+  g.fillText(due()?'!':'◆',0,-100)
  }
- g.scale(a.dir*(employee?.30:.34),employee?.30:.34)
- if(car&&!hauling) carryPose(g,art[1],n,load.length>1)
- else g.drawImage(art[1],n%10*160,Math.floor(n/10)*160,160,160,-240,-373,480,460)
- if(employee){
-  let b=a.walk?Math.sin(idx*Math.PI/8)*4:0
-  g.fillStyle='#225674';g.beginPath();g.moveTo(-37,-180+b);g.lineTo(53,-180+b);g.lineTo(44,-158+b);g.lineTo(-26,-160+b);g.fill()
-  g.fillStyle='#ffce76';g.fillRect(12,-178+b,10,16)
- }
- if(car&&!hauling){
-   for(const part of [...load].reverse()){
-    g.save()
-    grip(g,n,art[icon(part.it.id)],load.length>1&&part.hand===1,part.it.id)
-    g.restore()
-   }
- }
+ g.scale(a.dir,1)
+ if(work&&O(benchId(j.id)).k===0){
+  // Preserve the original main atlas, anchor, scale and 32 fps hammer cycle.
+  const frame=64+Math.floor(j.time%1*32)
+  g.scale(.34,.34)
+  g.drawImage(art[1],frame%10*160,Math.floor(frame/10)*160,160,160,-240,-373,480,460)
+ }else Rig.draw(g,art,visitor?a.type+1:0,{
+  actor:a,look:a.receipt&&S.t-a.receipt.at<Sale.duration?null:gazeTarget(a,Rig.skins[visitor?a.type+1:0],x,y),
+  purchase:a.receipt?Sale.pose(a.receipt,S.t):null,
+  employee,time:S.t,dist:a.dist,walk:a.walk&&!work,work,
+  sway:Rig.state(a).sway,product:j?.id,progress:work?j.time/dur[j.id]:0,
+  phase:work?j.time%1:0,impact:impactTime,inspect:visitor&&!a.walk&&!a.leave,
+  crate,carry:!!load?.length,items:crate?[]:load?.map(part=>({...part,image:art[icon(part.it.id)]}))
+ })
  g.restore()
  if(work){
  let p=j.time/dur[j.id];g.save();g.translate(x,Math.max(134,y-131))
  g.beginPath();g.arc(0,0,22,0,7);g.fillStyle='#241116e8';g.fill();g.strokeStyle='#ffca64';g.lineWidth=2;g.stroke()
+ if(j.id<3){
+  const stage=Rig.stage(p)
+  for(let i=0;i<4;i++){
+   g.fillStyle=i<=stage?'#ffcc62':'#65432a'
+   g.fillRect(-17+i*9,25,7,3)
+  }
+ }
+ if(p>.9)glow(0,0,30,'#ffe39599')
  for(let i=0;i<2;i++){g.save();if(i){g.beginPath();g.rect(-22,17-34*p,44,34*p);g.clip()}g.globalAlpha=i?1:.22;if(j.id===4)g.drawImage(art.armor,-16,-16,32,32);else{g.rotate(-.8);g.drawImage(art[icon(j.id)],-20,-8,40,16)};g.restore()}g.restore()
  }
 }
@@ -785,6 +826,10 @@ function draw(){
  let j=S.jobs[0],o=O(benchId(j.id)),t=j.time%1,{x,y}=workPoint(o,S.hero.dir)
  if(t>=impactTime&&t<.94){let k=(t-impactTime)*4;for(let r=0;r<7;r++){g.fillStyle='#fff497';g.fillRect(x+Math.sin(8*r)*k*23,y-k*(24+r*5)+30*k*k,2,3)}}
  }
+ for(const a of S.vis)if(a.receipt){
+  const x=a.x??X(a.p),y=(a.y??Y(a.p))+18
+  Sale.reward(g,x,Math.max(155,y-115),a.receipt,S.t)
+ }
  if(edit){for(let i=0;i<96;i++){g.fillStyle=edit.valid[i]?'#23794366':'#ae242278';g.fillRect(X(i)-26,Y(i)-28,52,56)}
  if(edit.p>=0){drawObject({...edit.o,p:edit.p});g.strokeStyle=edit.valid[edit.p]?'#8eff89':'#ff5444';g.lineWidth=3;for(let p of cells({...edit.o,p:edit.p}))g.strokeRect(X(p)-26,Y(p)-28,52,56)}}
 }
@@ -802,7 +847,7 @@ function fail(reason,file,line){
  el.querySelector('p').textContent=tr('Sürüm 18.0 · '+(line?'Satır '+line+' · ':'')+String(reason?.message||reason).slice(0,120))
 }
 window.onerror=fail
-Promise.all(['bg','bin','store0','store1','store2','store3','armbench','spear','armor','leather',1,2,...Array.from({length:14},(_,i)=>'54d'+i),...Array.from({length:8},(_,i)=>'341'+i),...Array.from({length:4},(_,i)=>'8bd'+i)].map(id=>new Promise((yes,no)=>{
+Promise.all(['bg','bin','store0','store1','store2','store3','armbench','spear','armor','leather',1,2,'54d1','54d5','54d9','54d12','54d13',...Array.from({length:8},(_,i)=>'341'+i),...Array.from({length:4},(_,i)=>'8bd'+i)].map(id=>new Promise((yes,no)=>{
  const url='assets/'+id+(id=='bg'?'.webp':['store3','armbench','spear','armor','leather'].includes(id)?'.svg':'.webp')
  let tries=0
  function start(){
