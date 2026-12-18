@@ -1219,13 +1219,37 @@ function drawScene(n){
  }
  scene.sort((a,b)=>a.depth-b.depth).forEach(litSprite)
 }
+// Use one night tint everywhere. Over the floor, lower its opacity near each
+// flame so the original wood grain comes through without an additive halo.
+function nightTint(n){
+ if(n<=0)return
+ const tint=alpha=>'rgba(15,23,68,'+alpha+')'
+ const dark=.53*n,left=44,right=496,top=470,bottom=864
+ g.save()
+ g.fillStyle=tint(dark)
+ g.fillRect(0,0,540,top)
+ g.fillRect(0,bottom,540,960-bottom)
+ g.fillRect(0,top,left,bottom-top)
+ g.fillRect(right,top,540-right,bottom-top)
+ for(const [x,y,side,offset] of mounts){
+  const cx=x*540/940+side*18,cy=y*960/1672+32
+  const strength=.68+.38*(torchPower(S.t+offset)-1)
+  const shade=g.createRadialGradient(cx,cy,0,cx,cy,173)
+  for(const [distance,weight] of [[0,1],[.22,.91],[.55,.42],[.83,.07],[1,0]]){
+   shade.addColorStop(distance,tint(dark*(1-strength*weight)))
+  }
+  g.fillStyle=shade
+  g.fillRect(side===1?left:270,top,(right-left)/2,bottom-top)
+ }
+ g.restore()
+}
 function draw(){
  if(town)return
  g.setTransform(2,0,0,2,0,0);g.drawImage(art.bg,0,0,540,960)
  const phase=S.t%360;windowSky(Math.max(0,Math.min(1,(phase-225)/15,(360-phase)/19)))
  let d=S.t%360,n=Math.min(1,Math.max(0,(d-225)/23),Math.max(0,(360-d)/19))
  drawScene(n)
- g.fillStyle='rgba(15,23,68,'+n*.53+')';g.fillRect(0,0,540,960)
+ nightTint(n)
  g.save();g.scale(540/940,960/1672)
  for(const [x,y,side,offset] of mounts)wallTorch(x,y,side,S.t+offset)
  g.restore()

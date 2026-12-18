@@ -23,3 +23,23 @@ launch()(`
  assert.notEqual(left.power,right.power)
  assert.equal(torchPower(0),torchPower(12))
 `)
+launch()(`
+ const areas=[],gradients=[]
+ g={save:noopForTest,restore:noopForTest,fillRect(...a){areas.push(a)},
+  createRadialGradient(...coords){
+   const stops=[]
+   gradients.push({coords,stops})
+   return {addColorStop(d,color){stops.push([d,parseFloat(color.split(',')[3])])}}
+  }}
+ function noopForTest(){}
+ nightTint(0)
+ assert.equal(areas.length,0)
+ nightTint(1)
+ assert.equal(gradients.length,2)
+ assert.equal(areas.reduce((total,[x,y,w,h])=>total+w*h,0),540*960)
+ for(const {stops} of gradients){
+  assert(stops[0][1]<.24)
+  assert.equal(stops.at(-1)[1],.53)
+  assert(stops.every((s,i)=>!i||s[1]>=stops[i-1][1]))
+ }
+`)
