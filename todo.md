@@ -19,14 +19,13 @@ Oyun tasarımı için [RULEBOOK.md](RULEBOOK.md) geçerlidir. Aşağıdaki işle
 
 - [ ] Her müşteri tipi için sade bir temel kıyafet hazırla. Ekipmanları ayrı parçalar olarak ortak iskelete bağla. Renk ve biçim seçenekleriyle aynı tipten farklı müşteriler oluştur.
 
-**İlk deneme için Elf önerisi**
+**Sıradaki model · Elf**
 
 - [ ] Ceketin altında kalacak gövdeyi ve kolları, oyunun dönemine uygun sade, kısa kollu bir tunikle çiz. Yüzü, saçları, kulakları ve vücut oranlarını koru.
 - [ ] Aynı Elf'i yalnızca tunikle, ceketle ve deri zırhla dene. Kumaş rengini değiştirirken teni, saçları ve metal parçaları koru.
 
 **Diğer müşteriler**
 
-- [ ] Human için miğferi ve gövde zırhını birbirinden bağımsız seçilebilir yap. Miğfersiz başı ve zırhın örttüğü bölgeleri tamamla. Hafif ve tam zırhlı görünümleri dene.
 - [ ] Dwarf için sade gömlek, yelek ve çanta seçeneklerini değerlendir.
 
 **Kontrol**
@@ -49,5 +48,7 @@ Oyun tasarımı için [RULEBOOK.md](RULEBOOK.md) geçerlidir. Aşağıdaki işle
 - [ ] İleride kasaba kahramanlarının envanterini kalıcı tut (11).
 
 ## Tamamlananlar
+
+- [x] Human erkek kumaş modeli ve dört parçalı plaka zırh denemesi · [PR #5](https://github.com/seranoglu/shop/pull/5)
 
 - [x] [Müşteri ve ekipman kural kitabı](RULEBOOK.md) · [PR #3](https://github.com/seranoglu/shop/pull/3)
