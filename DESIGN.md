@@ -188,3 +188,5 @@ Standda yalnızca stoktaki parçalar mankenin ölçülerine göre çizilir. Boş
 Meşaleler kapı köşesi hariç yan duvardaki ikinci dikmeye takılır. Yönlü renk geçişi nesne silüetine uygulanır. Alev çevresinde pus veya dinamik gölge çizilmez. Yakın yüzeyler hafifçe ısınır. Gündüz etki zayıflar.
 
 Gece meşale yakınında zemin ve üzerindeki nesneler daha az karartılır. Tahta dokusu kendi rengini korur. Karartma alevle birlikte hafifçe değişir.
+
+Yönlü renk katmanı yalnızca sabit eşyalara uygulanır. Karakterler ve taşıdıkları ürünler daima ana tuvale çizilir. Gece ışığını zemindeki kesintisiz karartma geçişinden alırlar.

@@ -1168,10 +1168,10 @@ function lightAmount(target,light){
  if(distance>=215)return 0
  return light.power*(1-distance/215)**1.4
 }
-// Isolate one nearby sprite at native resolution. source-atop confines the
-// warm edge light to its actual silhouette, including carried equipment.
+// Only fixtures use a separate tint buffer. Characters and their carried
+// items stay on the main canvas and receive the continuous night tint.
 let lightBuffer
-function litSprite(o){
+function litFixture(o){
  if(!o.strength)return o.paint()
  if(!lightBuffer){
   const c=document.createElement('canvas')
@@ -1211,13 +1211,14 @@ function drawScene(n){
  for(const a of people()){
   const {x,y}=actorPosition(a)
   scene.push({x,y,depth:a===S.hero&&S.jobs[0]?.run?Y(O(benchId(S.jobs[0].id)).p)+59:y,
-   height:82,radius:19,paint:()=>actor(a)})
+   person:true,paint:()=>actor(a)})
  }
  for(const o of scene){
+  if(o.person)continue
   o.light=lights[o.x<270?0:1]
   o.strength=lightAmount(o,o.light)
  }
- scene.sort((a,b)=>a.depth-b.depth).forEach(litSprite)
+ scene.sort((a,b)=>a.depth-b.depth).forEach(o=>o.person?o.paint():litFixture(o))
 }
 // Use one night tint everywhere. Over the floor, lower its opacity near each
 // flame so the original wood grain comes through without an additive halo.

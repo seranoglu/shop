@@ -1,5 +1,9 @@
 # Değişiklik günlüğü
 
+## 19 Aralık 2026 · ChatGPT · Yürüyüşte ışık geçişi
+
+- Karakterler ve eldeki eşyalar meşale sınırında çizim katmanı değiştirmiyor. Zemin ve sabit eşyaların ışığı korundu. Yedi test geçti. Gündüz ve gece 322 karede katman geçişi kalmadı. Bildirilen beyazlama yerelde tekrarlanamadı, iPhone kontrolü bekliyor.
+
 ## 18 Aralık 2026 · ChatGPT · Zemin ışığı
 
 - Canvas 2D gece karartması meşalelere yakın bölgelerde kademeli olarak azalır. Pus ve dinamik gölge eklenmedi. Gündüz ve gece sahneleri, yedi otomatik test ve test bakiyesi kontrol edildi.
