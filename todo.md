@@ -47,6 +47,10 @@ Oyun tasarımı için [RULEBOOK.md](RULEBOOK.md) geçerlidir. Aşağıdaki işle
 - [ ] İlk dört iksirin üretimi ve satışı (08).
 - [ ] İleride kasaba kahramanlarının envanterini kalıcı tut (11).
 
+### 04 · Grafik altyapısı
+
+- [ ] İleride PixiJS’i ayrı bir dalda dene. Aynı dükkân sahnesini Canvas 2D ve PixiJS ile iPhone’da karşılaştır. Aydınlatma kalitesini, kalabalık sahnelerde kare hızını ve mevcut iskelet sistemini taşıma maliyetini değerlendir. Geçiş kararını sonuçlara göre ver.
+
 ## Tamamlananlar
 
 - [x] Satış raflarında sabit dört ürün, dokunmayla menü açılmaması, zırh tezgâhında yalnızca hammadde çubuğu · [PR #6](https://github.com/seranoglu/shop/pull/6)
