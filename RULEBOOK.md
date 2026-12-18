@@ -88,6 +88,8 @@ Mage ve Priest için silah tablosundaki boşluk gelecekteki silahları kapsamaz.
 
 ## 07 · Talep ve satın alma
 
+**Satış birimleri.** Her satış birimi dört sabit ürün satar. Oyuncu ürün atamaz. Silah rafı Kısa Kılıç, Uzun Kılıç, Çift Elli Kılıç ve Mızrak satar. Demir zırh standı yalnızca dört demir parçayı, deri zırh standı yalnızca dört deri parçayı satar. Satış birimine dokunmak bir menü açmaz. Basılı tutup taşıma sürer.
+
 **Talebin açılması.** İlgili üretim tezgâhının dükkâna ilk yerleştirilmesi o gruba talep açar. Ürünün daha önce üretilmesi gerekmez. Tezgâh kaldırılırsa talep açık kalır. Satış rafında stok bulunması ayrı bir konudur.
 
 **İhtiyaç.** Ayrı bir sabit alışveriş listesi tutma. Sınıf, mevcut ekipman, boş yuvalar, kalite ve bütçeden ihtiyacı değerlendir. Eksik parçayı tamamlamak yükseltmeden önce gelir. Az ekipmanla gelen müşterinin satın alma olasılığı ayrıca biraz artar.

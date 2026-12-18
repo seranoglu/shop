@@ -1,5 +1,10 @@
 # Değişiklik günlüğü
 
+## 18 Aralık 2026 · Claude · Sabit raf ürünleri
+
+- Satış raflarında ürün ataması kaldırıldı. Silah rafı dört silahı, demir ve deri standları kendi dört parçasını satar. Satış birimine dokunmak menü açmıyor, basılı tutup taşıma sürüyor. Eski kayıtlardaki ürünler kendi yerlerine, fazlası kasaya taşınıyor.
+- Yeni rack.test.cjs ile yeni raf yuvaları, dokunma, silah teslimi ve eski kayıt dönüşümü denetlendi. Mevcut tüm testler ve dikey Chrome açılışı, üretim, teslim, satış kontrolü geçti. iPhone kontrolü bekliyor.
+
 ## 18 Aralık 2026 · ChatGPT · Dokunmatik ses başlatma
 
 - Dokunma sonunda ve uygulamaya dönüşte ses yeniden başlatılabilir. Ayarlarda mevcut çekiç ve altın sesleri denenebilir. Simüle edilmiş kesinti, üretim, satış ve kayıt testleri geçti. Fiziksel iPhone doğrulaması bekliyor.

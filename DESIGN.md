@@ -33,9 +33,11 @@ Dükkânda başlangıçta bir demirci örsü (silah tezgâhı), bir sergileme ü
 ## Sergileme ve satış
 Satış tezgâhı, silah rafı gibi sergileme ünitelerinin genel adıdır. Müşteri ürünü doğrudan üniteden satın alır. Ödeme için ayrı bir kasa bulunmaz. Oyuncu yeni üniteler üretebilir. Her zemin karesi dört ürün yeri sağlar. Örneğin 2×1 ünite sekiz ürün alır.
 
-Satış ünitesine dokununca envanter ve ünitenin yuvaları birlikte açılır. Başlangıç ünitesinin dört yuvasına ayrı ayrı ürün atanır. Aynı ürün birden fazla yuvaya atanabilir. Her yuva seçilen ürünün tüm kalite seviyelerini kabul eder. Kalite farkı küçük görsel ayrıntılarla gösterilebilir.
+**18 Aralık 2026 kararı.** Satış ünitelerinin dört yuvası sabittir ve oyuncu ürün atamaz. Silah rafı dört silahı, demir standı dört demir parçayı, deri standı dört deri parçayı satar. Satış ünitesine dokunmak menü açmaz. Basılı tutup taşıma sürer. Her yuva kendi ürününün tüm kalite seviyelerini kabul eder.
 
-Oyuncu stokta bulunmayan bir ürünü de bir yere atayabilir. Boş yerde ürünün yarı saydam simgesi kalır. Ürün gelince simge tam görünür ve satışa açılır. Satılınca atama korunur. Üretimi tamamlanan ürün eşleşen boş yere doğrudan gider. Uygun yer yoksa ürün envanterine aktarılır.
+Boş yerde silah rafı ürünün yarı saydam simgesini gösterir. Zırh standında boş yerde ahşap görünür. Üretimi tamamlanan ürün eşleşen boş yere doğrudan gider. Uygun yer yoksa ürün envanterine aktarılır. Eski kayıtlardaki ürünler kendi yerlerine taşınır. Fazla ürünler kasaya döner.
+
+*Önceki karar:* Ünitenin yuvalarına oyuncu ürün atıyordu. Aynı ürün birden fazla yuvaya atanabiliyordu.
 
 ## Üretim tezgâhının dolması
 Uygun sergileme yeri ve kasada boş alan yoksa üretim tamamlanır ve ürün tezgâhta kalır. Yalnız o tezgâhta bekleyen tüm işler iptal edilir ve ayrılan hammaddeler serbest kalır. Diğer tezgâhlardaki işler sıralarını korur. Ürün uygun bir yuvaya veya kasaya aktarılana kadar bu tezgâh yeni iş kabul etmez.
@@ -141,7 +143,7 @@ Prototipte yürüme emri aktif iş ve öncelikli stok yenilemesi bitince uygulan
 ## Prototip kararları
 - Oyun genelinde ürünler sade, tür ve ölçü belirten adlar taşır. İlk örnekler Kısa Kılıç, Uzun Kılıç ve Çift Elli Kılıç.
 - Her kılıç türü için oyun içi demir maliyetine ek olarak bir odun ayrılır. İptal edilen bekleyen işin iki kaynağı da geri gelir. Demir simgesi gri külçelerdir.
-- İlk deneme için başlangıç değerleri 24 altın, 6 demir külçesi ve 3 odun. İlk raf yuvası Kısa Kılıç için ayrılmıştır.
+- İlk deneme için başlangıç değerleri 24 altın, 6 demir külçesi ve 3 odun. Başlangıç rafı dört silahı satar.
 - Animasyon referansı V8. Elde taşıma ve kasada taşıma ayrı hareketlerdir. Hareketler çalışma anında rig.js ile hesaplanır. V8 atlası ve müşteri görselleri eklem parçalarının kaynağıdır.
 
 ### Karakter ekleme
@@ -169,7 +171,7 @@ Human erkeğin demir miğferinde ve ürün simgesinde tüy kullanılmaz.
 
 ## İnşa menüsü
 
-Dükkânın sol altındaki çekiç simgesi üretim ve satış mobilyalarını açar. Zırh tezgâhı ve demir zırh standı ayrı ayrı dört odun gerektirir. Odun yerleşim onayında düşer. Tek zırh tezgâhı kurulabilir. Standın miğfer, gövde, bot ve eldiven yuvaları sabittir. Bir çift bot veya eldiven bir ürün sayılır. Eski özel raf dizilimleri korunur.
+Dükkânın sol altındaki çekiç simgesi üretim ve satış mobilyalarını açar. Zırh tezgâhı ve demir zırh standı ayrı ayrı dört odun gerektirir. Odun yerleşim onayında düşer. Tek zırh tezgâhı kurulabilir. Standın miğfer, gövde, bot ve eldiven yuvaları sabittir. Bir çift bot veya eldiven bir ürün sayılır. Eski özel raf dizilimleri 18 Aralık 2026 kararıyla sabit sıraya çevrilir.
 
 ## 2×2 zırh tezgâhı
 
@@ -179,6 +181,6 @@ Demir ve Deri sekmeleri dört tarif gösterir. Deri için deneme maliyetleri ba�
 
 Üretim menüleri hammadde çubuğunun hemen altında sabit açılır. Zırh malzemesi soldaki küçük resimli düğmelerle seçilir. 2×2 alana en fazla dört seçim sığar. Yalnızca etkin seçenekleri göster. Dört tarif aynı sırada kalır.
 
-Deri zırh standı demir standıyla aynı askılı mankeni kullanır. Başlık, gövde, bot ve eldiven kendi yerlerinde görünür. Eski özel raf dizilimlerinde görünüm ürün türüne göre belirlenir.
+Deri zırh standı demir standıyla aynı askılı mankeni kullanır. Başlık, gövde, bot ve eldiven kendi yerlerinde görünür.
 
 Standda yalnızca stoktaki parçalar mankenin ölçülerine göre çizilir. Boş yerlerde ahşap görünür. Ürün silüeti gösterilmez.
