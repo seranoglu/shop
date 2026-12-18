@@ -1082,6 +1082,66 @@ function windowSky(fade){
  }
 }
 
+// The reference scene is 940 x 1672. Mirror the mount, offset the two clocks.
+const torchLayers=[]
+function wallTorch(x,y,side,time,nightLevel){
+ const frame=Math.floor(time*24)%288,t=frame/24,tau=Math.PI*2
+ const w=t*tau/12,osc=(k,b=0)=>Math.sin(k*w+b)
+ const lean=3.8*osc(11)+1.6*osc(21,.5),p=.5*osc(17)+.3*osc(26)+.2*osc(37)
+ g.save();g.translate(x,y);g.scale(side,1)
+ function glow(a,b,r,u){const gr=g.createRadialGradient(a,b,0,a,b,r);gr.addColorStop(0,'rgba(255,157,50,'+u+')');gr.addColorStop(1,'rgba(255,152,44,0)');g.fillStyle=gr;g.fillRect(a-r,b-r,2*r,2*r)}
+ g.globalAlpha=(.26+.74*nightLevel)*(1+.16*p)
+ glow(3,-10,156,.34);glow(1,-8,75,.36)
+ g.globalAlpha=1
+ g.drawImage(art.torch,-21,-5)
+ // Reuse a small transparent buffer. Never sample the game canvas.
+ const key=side===1?0:1
+ if(!torchLayers[key]){
+  const canvas=document.createElement('canvas')
+  canvas.width=44;canvas.height=62
+  const ctx=canvas.getContext('2d')
+  torchLayers[key]={canvas,ctx,rect:ctx.createImageData(44,62)}
+ }
+ const layer=torchLayers[key]
+ if(layer.frame!==frame){
+  const pix=layer.rect.data
+  const clamp=v=>Math.min(1,Math.max(0,v))
+  for(let j=0;j<62;j++){
+   const h=56-j, z=Math.max(0,h), row=176*j
+   const curve=z*.31, sway=lean*z/30+Math.sin(19*w-curve)*z*.102+Math.sin(29*w-curve*.7)*z*.044
+   let H=29+7*p+3*osc(9),u=z/H
+   for(let i=-19;i<=19;i++){
+    const X=i,idx=row+4*(i+22),d=X-sway
+    let bottom=h+1.2-X*.23
+    const flick=Math.sin(2*X+.32*h-26*w)*.35
+    const width=(6+.7*osc(26,-curve))*Math.pow(clamp(1-u),.72)*(.83+.25*Math.sin(6*u+.35*osc(17)))
+    let heat=(width-Math.abs(d)+flick)*.39
+    for(let l of [-1,1]){
+     let v=z/(20+6*osc(23,l*2)+3*l)
+     if(v<1)heat=Math.max(heat,(-1.2*clamp((v-.8)*5))+(3.4*Math.pow(clamp(1-v),.63)-Math.abs(X-l*(3.2+v*2.1)-sway*.44-1.3*osc(18,l-curve))+flick)*.5- .15)
+    }
+    heat=Math.min(heat,(H-z)*.35)*(1+.07*osc(27,-curve))
+    if(h>H)heat=-2
+    let alpha=clamp((heat+.84)*.78)*clamp(bottom+.8)*(.9+.04*osc(19,-curve))
+    let core=clamp(heat*.62+.08*Math.sin(X*2+curve-24*w))
+    pix[idx]=235+20*core
+    pix[idx+1]=123+84*core
+    pix[idx+2]=32+73*core
+    pix[idx+3]=255*alpha
+   }
+  }
+  layer.ctx.putImageData(layer.rect,0,0)
+  layer.frame=frame
+ }
+ g.drawImage(layer.canvas,-22,-56)
+ g.globalAlpha=1;glow(0,-8,24,.16+p*.09)
+ for(let j=0;j<3;j++){
+ const a=(t*(4+j)/12+.37*j)%1
+ g.globalAlpha=.78*Math.sin(Math.PI*a)*(1-a)
+ g.fillStyle='#ffcb75';g.beginPath();g.ellipse(lean+Math.sin(a*6+j*4)*5+a*5,-17-a*39,.75,1.4,.3,0,tau);g.fill()
+ }
+ g.restore()
+}
 function draw(){
  if(town)return
  g.setTransform(2,0,0,2,0,0);g.drawImage(art.bg,0,0,540,960)
@@ -1091,11 +1151,10 @@ function draw(){
  all.sort((a,b)=>a[0]-b[0]).forEach(pair=>pair[1]())
  let d=S.t%360,n=Math.min(1,Math.max(0,(d-225)/23),Math.max(0,(360-d)/19))
  g.fillStyle='rgba(15,23,68,'+n*.53+')';g.fillRect(0,0,540,960)
- for(let x of [32,508]){
- let y=612,t=S.t;glow(x,y,132+6*Math.sin(11*t),n>.4?'#ff9323a5':'#ffad4677')
- g.fillStyle='#432216';g.fillRect(x-4,y,8,38);g.fillStyle='#a6652a';g.fillRect(x-10,y-2,20,7)
- for(let i=0;i<3;i++){g.fillStyle=['#ff6418','#ffad1d','#fff1a3'][i];g.beginPath();g.ellipse(x+Math.sin(t*9+i)*2,y-12+i*3,8-i*2,14-i*3+Math.cos(11*t+i)*2,.1,0,7);g.fill()}
- }
+ g.save();g.scale(540/940,960/1672)
+ wallTorch(87,983,1,S.t,n)
+ wallTorch(853,983,-1,S.t+3.39,n)
+ g.restore()
  if(!n)for(let i=0;i<26;i++){g.fillStyle='#fff7ba99';g.fillRect(110+i*43%340+10*Math.sin(S.t+i),370-(S.t*6+39*i)%220,2,2)}
  if(!S.xp&&!S.armorXP&&!S.jobs.length&&!edit&&panel!='forge'){let x=X(O(0).p)+27,y=Y(O(0).p)-47+4*Math.sin(S.t*4);g.fillStyle='#fff09a';g.strokeStyle='#6e351b';g.lineWidth=3;g.beginPath();g.moveTo(x-13,y);g.lineTo(x+13,y);g.lineTo(x,y+16);g.closePath();g.fill();g.stroke()}
  if(!edit&&S.jobs[0]?.run){
@@ -1148,7 +1207,7 @@ function fail(reason,file,line){
  el.querySelector('p').textContent=tr('Sürüm 18.0 · '+(line?'Satır '+line+' · ':'')+String(reason?.message||reason).slice(0,120))
 }
 window.onerror=fail
-Promise.all(['stand','human',...leatherIcons,...metalIcons,'bg','bin','store0','store1','store2','store3','armbench','spear','armor','leather',1,2,'54d1','54d5','54d9','54d12','54d13',...Array.from({length:8},(_,i)=>'341'+i),...Array.from({length:4},(_,i)=>'8bd'+i)].map(id=>new Promise((yes,no)=>{
+Promise.all(['stand','human',...leatherIcons,...metalIcons,'bg','torch','bin','store0','store1','store2','store3','armbench','spear','armor','leather',1,2,'54d1','54d5','54d9','54d12','54d13',...Array.from({length:8},(_,i)=>'341'+i),...Array.from({length:4},(_,i)=>'8bd'+i)].map(id=>new Promise((yes,no)=>{
  const url='assets/'+id+(id=='bg'?'.webp':['stand','store3','armbench','spear','armor','leather',...leatherIcons,...metalIcons].includes(id)?'.svg':'.webp')
  let tries=0
  function start(){

@@ -1,5 +1,10 @@
 # Değişiklik günlüğü
 
+## 18 Aralık 2026 · ChatGPT · Duvar meşaleleri
+
+- İç duvara takılı, bez sargılı çubuk meşaleler eklendi. Alevin tamamı 24 kare/sn hızında oyun saatine göre hareket eder. Közler ve ışık iki tarafta farklı zamanlarda dalgalanır.
+- Dikey gece görünümü, üretim, satış, kayıt, raf, iskelet ve ses testleri geçti. Fiziksel iPhone kontrolü bekliyor.
+
 ## 18 Aralık 2026 · Claude · Boş hammadde kasası
 
 - Boş hammadde kasasının orta-alt kısmına çizilen yarı saydam karartma kaldırıldı. Boşluğu yalnızca kasanın altındaki çubuk gösteriyor. Mevcut tüm testler ve dikey Chrome görünüm kontrolü geçti. iPhone kontrolü bekliyor.
