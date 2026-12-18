@@ -1,5 +1,9 @@
 # Değişiklik günlüğü
 
+## 18 Aralık 2026 · ChatGPT · Sade miğfer
+
+- Human erkek miğferinin tüyü karakterden ve ürün simgesinden kaldırıldı. Ekipman, satış ve yürüyüş testleri geçti.
+
 ## 18 Aralık 2026 · ChatGPT · Human erkek ve dört parça plaka zırh
 
 - Kumaş temel, metal miğfer, gövde, bot ve eldiven eklendi. Arka dizin birleşimi düzeltildi. Ayarlardan 16 kombinasyon denenebilir.
