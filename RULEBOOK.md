@@ -54,6 +54,8 @@ Renkler ağırlıklı tercihleri gösterir. Mage’i özellikle zırhsızken tan
 
 **Plaka zırhın görünümü.** Miğfer, gövde, bot ve eldiven ayrı üretilir, satılır ve kuşanılır. Gövde ile eldiven birlikteyken kollar dirsekler dahil kapanır. Gövde ile bot birlikteyken dizler ve üst bacaklar da kapanır. Dört parça tam plaka görünümü verir. Geçiş parçaları ek eşya gerektirmez. Eldiven ana el ve ikinci el yuvalarını işgal etmez. Metal kullanım tablosu bu dört parça için de geçerlidir.
 
+**Deri takımı.** Aynı dört yuvada deri başlık, gövde zırhı, bot ve eldiven bulunur. Bu dört ürün zırh tezgâhının Deri sekmesinde üretilir. Demir ürünlerle ayrı raflarda satılır. Alt bölümdeki deri kısıtlaması dört parçayı da kapsar.
+
 ## 05 · Silah ve zırh kullanımı
 
 Tablolar uygunluğu gösterir. Uygun ürünlerin satın alma ağırlıkları farklı olabilir.

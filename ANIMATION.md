@@ -56,3 +56,5 @@ Ustanın boyun hedef katsayısı 0,32, baş hedef katsayısı 0,47, nefes katkı
 ## Human erkek · Plaka denemesi
 
 Kumaş temel görseli assets/human.webp, plaka görseli assets/54d9.webp. Aynı iskelette miğfer (1), gövde (2), bot (4) ve eldiven (8) birlikte 16 görünüm verir. İki el ile ilgili silah pozları ayrı kalır. Diz birleşiminde kesintisiz arka katmanı ve dirsek bağlantılarını yürüyüşte denetle. Demir parçalar 1,25 saniyelik satış gösteriminden sonra Human üzerinde görünür. Ayarlar içindeki deneme ekranı stoku ve kaydı değiştirmez.
+
+Örs ve 2×2 zırh tezgâhı aynı 64–95 karelerini, ölçeği ve darbe fazını kullanır. Her iki tezgâhta da çekiç sesi ve kıvılcım vuruşla eşleşir.

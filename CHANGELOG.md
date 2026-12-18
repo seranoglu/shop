@@ -1,5 +1,10 @@
 # Değişiklik günlüğü
 
+## 18 Aralık 2026 · ChatGPT · 2×2 zırh tezgâhı
+
+- İki hammadde kasası, iki hazır ürün yuvası, Demir ve Deri sekmeleri, dört deri tarifi ve raf teslimi eklendi. Özgün örs animasyonu iki istasyonda da kullanılıyor.
+- Eski kayıt, üretim, ortak demir kaynağı, işçi, dolu yuva, taşıma sırasında yükleme, satış ve Canvas testleri geçti. iPhone testi bekliyor.
+
 ## 18 Aralık 2026 · ChatGPT · İnşa ve satış standı
 
 - Sol alttaki çekiçle zırh tezgâhı ve satış mobilyaları kurulabilir. Demir zırh standında dört ürün kendi yerinde gösterilir.

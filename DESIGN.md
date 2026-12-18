@@ -163,10 +163,16 @@ Görsel bütünlüğü her değişiklikte koru. Yeni hareketli parçaların renk
 
 ## Human erkek · İlk modüler model
 
-Önce Human erkek deneniyor. Elf sonraki çalışmadır. Zırh tezgâhı demiri örs kasasından fiziksel olarak alır. Yeni demir zırh rafı dört parçaya birer yer ayırır. Deneme tarifleri miğfer için 2 demir ve 8 sn, gövde için 5 demir ve 14 sn, bot için 3 demir ve 9 sn, eldiven için 2 demir ve 7 sn. Bunlar geçici denge değerleridir. Sınıf sistemi tamamlanana kadar dolu demir rafını hedefleyen müşteri deneme için metal giyebilen Human olarak oluşturulur. Diğer ırklar için metal görseller henüz yok.
+Önce Human erkek deneniyor. Elf sonraki çalışmadır. Zırh tezgâhının kendi demir ve deri kasaları vardır. Yeni demir zırh rafı dört parçaya birer yer ayırır. Deneme tarifleri miğfer için 2 demir ve 8 sn, gövde için 5 demir ve 14 sn, bot için 3 demir ve 9 sn, eldiven için 2 demir ve 7 sn. Bunlar geçici denge değerleridir. Sınıf sistemi tamamlanana kadar dolu demir rafını hedefleyen müşteri deneme için metal giyebilen Human olarak oluşturulur. Diğer ırklar için metal görseller henüz yok.
 
 Human erkeğin demir miğferinde ve ürün simgesinde tüy kullanılmaz.
 
 ## İnşa menüsü
 
 Dükkânın sol altındaki çekiç simgesi üretim ve satış mobilyalarını açar. Zırh tezgâhı ve demir zırh standı ayrı ayrı dört odun gerektirir. Odun yerleşim onayında düşer. Tek zırh tezgâhı kurulabilir. Standın miğfer, gövde, bot ve eldiven yuvaları sabittir. Bir çift bot veya eldiven bir ürün sayılır. Eski özel raf dizilimleri korunur.
+
+## 2×2 zırh tezgâhı
+
+Örs ve zırh tezgâhı ikişer kare genişlik ve derinliktedir. Demir ve deri ayrı bölmelerde tutulur. Deneme kapasiteleri 18 demir, 12 deri. Usta veya işçi malzemeleri taşır. Gerekirse iki tezgâh arasında demir aktarır. İki hazır ürün yuvası dolunca tezgâh bekler. Önceki kayıtlar en yakın uygun yere genişler. Alan yoksa geçici küçük görünüm korunur.
+
+Demir ve Deri sekmeleri dört tarif gösterir. Deri için deneme maliyetleri başlık 2, gövde 3, bot 2 ve eldiven 1 deridir. Silah tarifleri de dörtlü sayfalar kullanır. Tek sayfada sekme gizlidir.

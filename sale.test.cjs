@@ -10,7 +10,7 @@ function launch(){
  vm.runInContext(scripts,ctx)
  return code=>vm.runInContext(code,ctx)
 }
-for(const ids of [[],[0],[1],[2],[3],[4],[0,3],[4,4]]){
+for(const ids of [[],[0],[1],[2],[3],[4],[0,3],[4,9],[9,10],[10,11]]){
  const run=launch()
  const before=run(`
  S=fresh()
@@ -18,7 +18,7 @@ for(const ids of [[],[0],[1],[2],[3],[4],[0,3],[4,4]]){
  S.sales=10
  Math.random=()=>0
  const r=O(1)
- r.armorRack=ids[0]===4
+ r.armorRack=ids[0]>=4
  ids.forEach((id,i)=>{r.items[i]={id,q:2};r.slots[i]=id})
  const sum=r.items.reduce((n,it)=>n+(it?price(it):0),0)
  const a={p:16,type:2,shop:1,route:[],target:'1',wait:0,budget:1000,dir:1}
@@ -60,3 +60,12 @@ for(const ids of [[],[0],[1],[2],[3],[4],[0,3],[4,4]]){
  assert.ok(peak>0&&peak<1)`)
 }
 console.log('Sale, lift, sound, reload and departure passed')
+launch()(`
+ S=fresh();S.sales=10;Math.random=()=>0
+ const r=O(1)
+ r.armorRack=true;r.items=[{id:4,q:1},{id:4,q:1},null,null];r.slots=[4,4,-1,-1]
+ S.vis=[{p:16,type:1,shop:1,route:[],target:'1',wait:0,budget:200,dir:1}]
+ customers(.01)
+ assert.deepEqual(S.vis[0].receipt.ids,[4])
+ assert.equal(r.items[1].id,4)
+`)

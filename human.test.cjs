@@ -49,8 +49,8 @@ for(const id of [5,6,7,8]){
 console.log('Four recipes, rack deliveries, sales, equipping and reload passed')
 launch()(`
  S=fresh()
- assert.equal(products.length,9)
- assert.equal(S.sold.length,9)
+ assert.equal(products.length,12)
+ assert.equal(S.sold.length,12)
  S.m[1]=10
  newRack(false,true,true)
  assert.deepEqual(edit.o.slots,[5,6,7,8])

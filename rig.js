@@ -422,7 +422,7 @@ const Rig=(()=>{
    if(armor){
     const [x,y]=p.arms[0].wrist,[u,v]=p.arms[1].wrist
     const width=Math.max(70,u-x+31)
-    ids.forEach((id,i)=>g.drawImage(id===4?art.armor:art[metalIcons[id-5]],x-10+10*i,(y+v)/2-width+9-7*i,width,width))
+    ids.forEach((id,i)=>g.drawImage(art[icon(id)],x-10+10*i,(y+v)/2-width+9-7*i,width,width))
     part('palm',s.wrist,[u,v],p.arms[1].hand)
    }else{
     ids.forEach((id,i)=>{
