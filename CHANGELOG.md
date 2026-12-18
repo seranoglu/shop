@@ -1,5 +1,9 @@
 # Değişiklik günlüğü
 
+## 18 Aralık 2026 · ChatGPT · Mankene oturan zırhlar
+
+- Deri ve demir zırhlar mankenin ölçülerine göre büyütüldü. Boş yuvalardan silüetler kaldırıldı. Üretim, teslimat, satış ve kayıt testleri geçti.
+
 ## 18 Aralık 2026 · ChatGPT · Deri zırh standı
 
 - Deri satış rafı askılı mankene dönüştürüldü. Boş ve dolu görünüm, özel yuva sırası, teslimat, satış ve Türkçe/İngilizce menü testleri geçti.

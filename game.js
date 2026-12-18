@@ -810,26 +810,116 @@ function station(o){
   }
  }
 }
-// Positions on the mannequin, indexed by the stable iron equipment IDs.
-const standParts=[[0,-68,26],[0,-44,35],[0,-17,25],[19,-31,18]]
+// Dedicated front-facing layers in one 60 × 100 coordinate system.
+// The shop icons remain independent of the mannequin's anatomy.
+const standParts=[[0,-84],[0,-54],[0,-23],[22,-41]]
+const standLayers=new Map()
+function standLayer(material,part){
+ const key=material+':'+part
+ if(standLayers.has(key))return standLayers.get(key)
+ const canvas=document.createElement('canvas')
+ canvas.width=240;canvas.height=400
+ const c=canvas.getContext('2d')
+ c.scale(4,4);c.lineJoin='round';c.lineCap='round'
+ const steel=material==='iron'
+ const edge=steel?'#261f32':'#381a0e'
+ function gradient(x,w,colors){
+  const fill=c.createLinearGradient(x,0,x+w,3)
+  colors.forEach((v,i)=>fill.addColorStop(i/(colors.length-1),v))
+  return fill
+ }
+ const oak=gradient(12,36,['#61311b','#c77c38','#f6b458','#92461c','#53260e'])
+ const brass=gradient(17,26,['#995522','#ffdc76','#ba712a'])
+ const trim=steel?'#f3c45e':'#f5b659'
+ const dark=steel?'#4b465e':'#69321b'
+ const light=steel?'#fff4d9':'#f7bd72'
+ const finish=(x,w)=>gradient(x,w,steel?
+  ['#474056','#9ea2b2','#fff4d9','#a4abc2','#676780','#383445']:
+  ['#592616','#a84e24','#df8940','#b45b26','#7f351a','#4b2013'])
+ function shape(d,fill,stroke=edge,width=1.65){
+  const path=new Path2D(d)
+  if(fill){c.fillStyle=fill;c.fill(path)}
+  if(stroke){c.lineWidth=width;c.strokeStyle=stroke;c.stroke(path)}
+ }
+ function line(d,color,width=1){shape(d,null,color,width)}
+ function mirror(fn){c.save();fn();c.translate(60,0);c.scale(-1,1);fn();c.restore()}
+ if(part===-1){
+  shape('M7 89L12 85H48L53 89V97H7Z',oak)
+  shape('M7 89L12 85H48L53 89L49 92H11Z','#b86e30')
+  line('M10 92H50','#efb65d')
+  mirror(()=>{
+   shape('M17 53H26L25 87H16Z',gradient(16,10,['#562b15','#d68a41','#6d3115']))
+   shape('M17 82H25L26 89H11V86Z','#88431e')
+   shape('M7 34L16 35L11 65Q8 72 4 65Z',gradient(4,10,['#653014','#cc7d38','#623415']))
+   line('M6 49L13 50','#54301c',2)
+  })
+  shape('M26 17H34V31H26Z',oak)
+  shape('M22 15Q22 6 30 6Q38 6 38 15V19Q38 24 30 24Q22 24 22 19Z',gradient(22,16,['#66351c','#ffbc62','#87471d']))
+  shape('M23 26L10 30L6 39L15 41L19 50L17 60Q30 64 43 60L41 50L45 41L54 39L50 30L37 26Z',oak)
+  line('M19 32Q27 40 22 53M24 30Q34 40 33 58M40 33L37 46','#803f20',1.1)
+  shape('M18 53H42V57H18Z','#63341c')
+  line('M21 55H39','#ba7337')
+ }else if(part===0){
+  shape('M15 19Q15 2 30 2Q45 2 45 19L43 28L37 31H23L17 28Z',finish(15,30))
+  shape('M16 17Q30 12 44 17L40 27L30 30L20 27Z','#291823')
+  shape('M14 14Q30 9 46 14V18Q30 14 14 18Z',brass)
+  if(steel){
+   shape('M18 21L30 19L42 21L39 29L30 33L21 29Z',finish(18,24))
+   line('M24 23L25 27M29 22V29M34 23L33 28',edge,1.6)
+  }else{
+   shape('M27 14H33L32 24L30 26L28 24Z',brass)
+   mirror(()=>shape('M15 18H21L23 28L18 31L15 27Z',dark))
+  }
+  line('M19 11Q21 6 27 5',light,1.6)
+ }else if(part===1){
+  shape('M19 26Q30 32 41 26L52 32L45 49L47 62L30 66L13 62L15 49L8 32Z',finish(11,38))
+  shape('M17 26L30 31L43 26L40 33L30 38L20 33Z',dark)
+  mirror(()=>{
+   shape('M3 41Q1 29 15 26L20 32L15 43Z',finish(2,17))
+   line('M6 35Q7 30 14 29',light,1.5)
+   line('M4 39L15 41',trim,1.5)
+   line('M17 45L29 51',dark,1.5)
+  })
+  if(steel){
+   shape('M30 36L33 41L39 38L30 49L21 38L27 41Z',brass,'#814e23',1)
+   line('M15 59L30 63L45 59',trim,1.6)
+  }else{
+   c.setLineDash([1.6,2]);line('M17 37L30 43L43 37M16 60L30 63L44 60',trim,1.4);c.setLineDash([])
+   line('M20 30L39 52','#62301b',4)
+   line('M20 30L39 52','#cb8649',1)
+  }
+  shape('M15 51Q30 54 45 51V57H15Z','#492415')
+  shape('M25 51H35V58H25Z',brass)
+  line('M28 54H32',edge,2)
+ }else if(part===2){
+  mirror(()=>{
+   shape('M11 64H28L26 80L28 89H4V84L13 79Z',finish(6,22))
+   shape('M10 63L20 65L29 63L27 71L19 74L12 71Z',finish(10,19))
+   line('M12 65L20 67L27 65',trim,1.5)
+   shape('M4 85Q8 78 16 82L20 88H4Z',finish(4,16))
+   line('M5 89H27',edge,2.5)
+   line(steel?'M13 76L25 78M13 79L25 81':'M15 74L23 78L15 81',steel?dark:trim,1.3)
+  })
+ }else if(part===3){
+  mirror(()=>{
+   shape('M2 43L16 45L13 57L16 62L12 69L4 68L1 61L4 55Z',finish(1,15))
+   shape('M2 42L17 44L15 49L2 47Z',brass)
+   line('M4 55L13 57M3 60L13 62M7 62L7 67M11 63L10 68',edge,1.3)
+   line('M6 50L5 54',light,1.5)
+  })
+ }
+ standLayers.set(key,canvas)
+ return canvas
+}
 function drawStand(o){
- g.drawImage(art.stand,-30,-84,60,84)
- for(let i=0;i<4;i++){
-  // Use the body part, not the storage index, even in older custom layouts.
-  const id=standSlots(o)[i],it=o.items.find(item=>item?.id===id)
-  if(!it&&!o.slots.includes(id))continue
-  const [x,y,size]=standParts[i]
+ const layer=(material,part)=>g.drawImage(standLayer(material,part),-30,-98,60,100)
+ layer('wood',-1)
+ for(const part of [2,1,3,0]){
+  const id=standSlots(o)[part],it=o.items.find(item=>item?.id===id)
+  if(!it)continue
   g.save()
-  if(!it)g.globalAlpha=.18
-  else if(it.q>=4){g.shadowColor=colors[it.q];g.shadowBlur=it.q===5?12:6}
-  if(i===2||i===3){
-   const offset=i===2?7:x,extent=i===2?19:size
-   g.translate(0,y)
-   for(let side=0;side<2;side++){
-    g.drawImage(art[icon(id)],offset-extent/2,-extent/2,extent,extent)
-    g.scale(-1,1)
-   }
-  }else g.drawImage(art[icon(id)],x-size/2,y-size/2,size,size)
+  if(it.q>=4){g.shadowColor=colors[it.q];g.shadowBlur=it.q===5?12:6}
+  layer(o.ironRack?'iron':'leather',part)
   g.restore()
  }
 }
