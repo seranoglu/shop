@@ -1,5 +1,9 @@
 # Değişiklik günlüğü
 
+## 18 Aralık 2026 · ChatGPT · Meşale bağlantısı
+
+- Bilezikler ikinci ahşabın iç yüzüne perçinli plakayla bağlandı. İki tarafın yakın görünümü ve altı otomatik test kontrol edildi.
+
 ## 18 Aralık 2026 · ChatGPT · Meşale konumu
 
 - İki meşale kapıdan ikinci ahşap dikmeye hizalandı. Dikey gece görünümü ve altı otomatik test kontrol edildi.
