@@ -52,3 +52,9 @@ Her göz için merkez, yatay ve düşey yarıçaplar ve yanaktan örnek alınaca
 Yürüyüşte sıradaki yol noktası, rafta dolu yuvalar, satış gösteriminde satın alınan ürün izlenir. Örsün özgün 32 karesindeki bakış korunur.
 
 Ustanın boyun hedef katsayısı 0,32, baş hedef katsayısı 0,47, nefes katkısı 0,022 ve yürüyüş salınımı 0,034’tür. Özgün yüz dokusu ve gecikmeli baş takibi korunur. Yalnızca ustada göz hareketi 1,22 çarpanıyla belirginleştirilir. Aynı görseli kullanan işçi bu ayarı almaz.
+
+## Human erkek · Plaka denemesi
+
+Kumaş temel görseli assets/human.webp, plaka görseli assets/54d9.webp. Aynı iskelette miğfer (1), gövde (2), bot (4) ve eldiven (8) birlikte 16 görünüm verir. İki el ile ilgili silah pozları ayrı kalır. Diz birleşiminde kesintisiz arka katmanı ve dirsek bağlantılarını yürüyüşte denetle. Demir parçalar 1,25 saniyelik satış gösteriminden sonra Human üzerinde görünür. Ayarlar içindeki deneme ekranı stoku ve kaydı değiştirmez.
+
+Örs ve 2×2 zırh tezgâhı aynı 64–95 karelerini, ölçeği ve darbe fazını kullanır. Her iki tezgâhta da çekiç sesi ve kıvılcım vuruşla eşleşir.

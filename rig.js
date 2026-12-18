@@ -38,12 +38,32 @@ const Rig=(()=>{
    eyes:[[121,58,6.8,5.8,118,68],[142,57,4,5,135,66]],palm:14,
    neck:[96,89],shoulder:[78,115],elbow:[69,147],wrist:[92,180],
    hip:[102,189],knee:[104,215],ankle:[103,242],shoulderSpan:43.35,
-   head:'M0 0H177V101L143 96L137 113L115 117L93 93L0 79Z',
+   head:'M62 57Q66 19 95 12L103 0H177V101L143 96L137 113L115 117L93 93L53 79Z',
    torso:'M16 157L51 132L64 86L103 90L141 97L151 113L148 182L149 196L100 204L68 213L19 193Z',
    arm:'M45 133L53 95L75 85L102 95L117 122L101 138L85 160L46 154Z',
    sleeve:'M47 147L64 135L86 141L103 173L111 187L91 196L68 176Z',
    leg:'M84 200L122 199L117 245L85 244Z',boot:'M84 235L116 235L121 238L141 247V260H84Z'}
  ]
+ // The cloth skin uses the same joint coordinates as the original armored Human.
+ const linen={...skins[3],id:'human',palm:13,
+  eyes:[[121,58,7,6,116,67],[141,57,4,5,135,65]],
+  head:'M32 0H177V91L141 94L116 90L93 83L68 89L37 80Z',
+  torso:'M12 159L76 143L79 98L95 86L150 97L151 135L140 162L147 190L116 197L102 194L103 163L75 164L74 190L87 190L72 212L18 205Z',
+  arm:'M39 128L56 106L77 94L103 113L91 151L76 158L41 151Z',
+  sleeve:'M51 146L64 131L84 136L90 158L105 172L104 188L85 194L54 166Z',
+  leg:'M80 181H119L118 245H81Z',boot:'M82 233L110 232L132 242L141 260H78Z'}
+ function humanParts(art,gear){
+  const base=layers.get(linen)||prepare(linen,art)
+  const steel=layers.get(skins[3])||prepare(skins[3],art)
+  const parts={...base}
+  if(gear&1){parts.head=steel.head;parts.eyes=steel.eyes}
+  if(gear&2)for(const k of ['torso','arm'])parts[k]=steel[k]
+  if(gear&8)for(const k of ['sleeve','palm'])parts[k]=steel[k]
+  if(gear&4)parts.boot=steel.boot
+  if((gear&6)===6){parts.thigh=steel.thigh;parts.shin=steel.shin}
+  if((gear&10)===10)parts.couters=steel.sleeve
+  return parts
+ }
  const layers=new Map(),tau=2*Math.PI
  const plus=([x,y],dx,dy)=>[x+dx,y+dy]
  const angle=([x,y],[u,v])=>Math.atan2(v-y,u-x)
@@ -271,7 +291,11 @@ const Rig=(()=>{
     ctx.clip(new Path2D(s.leg))
    }else ctx.clip(new Path2D(s[key==='palm'?'sleeve':key]))
    if(s.id===1)ctx.drawImage(art[1],960,1440,160,160,0,0,480,480)
-   else ctx.drawImage(art[s.id],0,0)
+   else if(s===linen){
+    if(key==='head')ctx.drawImage(art.human,9,3,177,260)
+    else if(key==='thigh'||key==='shin'||key==='boot')ctx.drawImage(art.human,13,-13,177,277)
+    else ctx.drawImage(art.human,9,0,177,283)
+   }else ctx.drawImage(art[s.id],0,0)
    if(key==='palm'||key==='sleeve'){
     ctx.globalCompositeOperation=key==='palm'?'destination-in':'destination-out'
     ctx.beginPath();ctx.arc(...s.wrist,key==='palm'?s.palm+2:s.palm-3,0,tau);ctx.fill()
@@ -283,7 +307,9 @@ const Rig=(()=>{
   return parts
  }
  function draw(g,art,index,opt){
-  const s=skins[index],parts=layers.get(s)||prepare(s,art),p=pose(s,{...opt,dual:opt.items?.length>1})
+  const s=skins[index]
+  const parts=index===3&&art.human?humanParts(art,opt.gear??0):layers.get(s)||prepare(s,art)
+  const p=pose(s,{...opt,dual:opt.items?.length>1})
   const scale=opt.employee ? .30 : s.scale
   g.scale(scale,scale);g.translate(-s.center,-s.floor)
   function part(key,origin,to,rotation){
@@ -291,9 +317,21 @@ const Rig=(()=>{
   }
   function bone(key,a,b,start,end){part(key,a,start,angle(start,end)-angle(a,b))}
   function leg({hip,knee,ankle,foot}){
+   const human=index===3,metal=(opt.gear&6)===6
+   g.save()
+
+   if(human){
+    // Join all three pivots under the painted sections, including at full flexion.
+    g.save();g.lineJoin=g.lineCap='round'
+    for(const [width,color] of [[32,'#321e1b'],[28,metal?'#56505a':'#48302a']]){
+     g.strokeStyle=color;g.lineWidth=width;g.beginPath()
+     g.moveTo(hip[0],hip[1]-11);g.lineTo(...knee);g.lineTo(...ankle);g.stroke()
+    }
+    g.restore()
+   }
    // Overlap the hidden upper leg under the apron during wide steps.
    g.save();g.lineCap='round';g.strokeStyle=['#59301b','#462418','#48291c','#514855'][index]
-   g.lineWidth=[32,30,24,29][index];g.beginPath()
+   g.lineWidth=[32,30,24,26][index];if(human&&!metal)g.strokeStyle='#4e342e';g.beginPath()
    g.moveTo(hip[0],Math.min(hip[1],p.pelvis[1])-s.h*.035)
    g.lineTo(...knee);g.stroke();g.restore()
    bone('thigh',s.hip,s.knee,hip,knee)
@@ -303,11 +341,27 @@ const Rig=(()=>{
    g.beginPath();g.ellipse(0,-3,[17,16,12,15][index],s.h*.027,0,0,tau);g.fill()
    g.restore()
    bone('shin',s.knee,s.ankle,knee,ankle)
+   if(human){
+    g.save();g.translate(...knee);g.beginPath();g.arc(0,0,15,0,tau);g.clip()
+    g.drawImage(metal?art['54d9']:art.human,...(metal?[88,199,32,32]:[148,400,60,58]),-16,-16,32,32)
+    g.restore()
+   }
+   if(human&&(opt.gear&4)){
+    // Low greave on its own, articulated thigh and knee when paired with the chest.
+    g.save();g.translate(...ankle);g.rotate(angle(knee,ankle)-angle(s.knee,s.ankle))
+    g.beginPath();g.roundRect(-16,-17,32,20,6);g.clip()
+    g.drawImage(art['54d9'],87,225,32,20,-16,-17,32,20);g.restore()
+   }
    part('boot',s.ankle,ankle,foot)
+   g.restore()
   }
   function arm({shoulder,elbow,wrist,hand}){
    bone('arm',s.shoulder,s.elbow,shoulder,elbow)
    bone('sleeve',s.elbow,s.wrist,elbow,wrist)
+   if(parts.couters){
+    g.save();g.translate(...elbow);g.beginPath();g.ellipse(0,0,18,14,-.2,0,tau);g.clip()
+    g.drawImage(art['54d9'],49,134,38,26,-19,-13,38,26);g.restore()
+   }
    part('palm',s.wrist,wrist,hand)
   }
   leg(p.legs[1]);leg(p.legs[0])
@@ -321,6 +375,16 @@ const Rig=(()=>{
    g.save();g.translate(...p.neck);g.rotate(p.lean)
    g.beginPath();g.rect(-38,-14,58,26);g.clip()
    g.drawImage(parts.torso,-s.neck[0],-s.neck[1]-6);g.restore()
+  }
+  if(index===3&&art.human){
+   g.save();g.translate(...p.neck);g.rotate(p.lean)
+   g.fillStyle='#753f26';g.beginPath();g.ellipse(15,0,19,13,0,0,tau);g.fill()
+   g.fillStyle='#da905a';g.beginPath();g.ellipse(16,0,16,10,0,0,tau);g.fill()
+   if(!(opt.gear&2)){
+    g.fillStyle='#5a301c';g.beginPath();g.roundRect(-33,65,39,39,10);g.fill()
+    g.drawImage(art.human,70,320,38,56,-23,72,26,29)
+   }
+   g.restore()
   }
   part('torso',s.neck,p.neck,p.lean)
   if(opt.employee){
@@ -358,7 +422,7 @@ const Rig=(()=>{
    if(armor){
     const [x,y]=p.arms[0].wrist,[u,v]=p.arms[1].wrist
     const width=Math.max(70,u-x+31)
-    ids.forEach((id,i)=>g.drawImage(art.armor,x-10+10*i,(y+v)/2-width+9-7*i,width,width))
+    ids.forEach((id,i)=>g.drawImage(art[icon(id)],x-10+10*i,(y+v)/2-width+9-7*i,width,width))
     part('palm',s.wrist,[u,v],p.arms[1].hand)
    }else{
     ids.forEach((id,i)=>{

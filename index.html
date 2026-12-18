@@ -47,18 +47,41 @@ header #clock{order:3;position:relative;display:grid;place-items:center;isolatio
 header{font-size:clamp(10px,2.95cqw,15px);gap:.4cqw}
 header .bar img,header #stocks img{width:5cqw;height:5cqw}
 header #stocks{gap:1cqw}header .bar{gap:0}
-#craft{width:min(89cqw,440px)}#craft.armor{width:36cqw}#craft.armor .tools{flex-basis:32%}
+#craft{width:min(89cqw,440px)}#craft.armor{width:89cqw}#craft.armor .tools{flex-basis:11%}
 #craft .p3{width:92%}#craft .p4,.ticket .p4,#cells .p4{transform:none;width:80%;height:30px}
 #craft .need img,#craft .need svg:not(.heap){min-width:0;max-width:22%;flex-shrink:1}
 #aq{position:absolute;display:flex;transform:translate(-50%,-100%);gap:3px;z-index:2}
 #aq .ticket{width:40px;height:40px}
 .tabs button{overflow-wrap:anywhere;min-width:0;padding:6px 2px}
 #town button{white-space:nowrap;font-size:3.6cqw}
+#craft.armor .prod,#cells .p5,#cells .p6,#cells .p7,#cells .p8{transform:none;object-fit:contain}#craft.armor .prod{width:84%;height:30px}#fitView{height:min(38dvh,77cqw);width:100%;object-fit:contain;background:radial-gradient(ellipse,#ffefc6,#bf8e57);border-radius:12px;margin-bottom:10px}.fitGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0}.fitGrid button{font-size:12px;min-width:0;padding:6px 1px}.fitGrid img.prod{width:38px;height:38px}
+#build{width:46px;height:46px;padding:4px;display:grid;place-items:center}
+footer button{padding:7px 9px}
+#door{margin:0 auto}
+.buildList{display:grid;gap:8px;margin:12px 0}
+.buildList button{display:grid;grid-template-columns:48px 1fr auto;gap:9px;align-items:center;text-align:left;padding:8px;color:#ffeac8}
+.buildList img{width:46px;height:54px;object-fit:contain}
+.buildList b,.buildList small{display:block}
+.buildList small{color:#d8b684;font-weight:500;margin-top:4px}
+.buildList em{font-size:.9em;color:#ffdf84;font-style:normal}
+.buildList button:disabled{opacity:.75}
+.buildList button:disabled em{color:#f4ad8c}
+#topDock{position:absolute;top:max(.5%,env(safe-area-inset-top));left:0;width:100%;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;z-index:4}
+#topDock>header,#topDock>#craft{position:static;transform:none;pointer-events:auto;width:97%}
+#topDock>#craft{padding:4px;gap:3px}
+#topDock:has(#craft:not([hidden]))~#msg{top:auto;bottom:18%}
+#craft.armor{flex-wrap:nowrap}
+#craft .materialTabs{--side:clamp(28px,7.7cqw,38px);flex:none;display:grid;grid-template-columns:repeat(2,var(--side));grid-auto-rows:var(--side);gap:3px;align-content:center;padding-right:3px;border-right:1px solid #986630}
+#craft .materialTabs button{height:100%;min-height:0;padding:2px;border-radius:7px;background:#27170f}
+#craft .materialTabs img{height:calc(var(--side) - 8px);width:calc(var(--side) - 8px);object-fit:contain}
+#craft .materialTabs [aria-pressed=true]{background:linear-gradient(#ffde8c,#c0792e);border-color:#fff0b5;box-shadow:inset 0 0 0 1px #965326}
+#craft.armor .tools{flex:0 0 12%}
+#cells .p9,#cells .p10,#cells .p11{transform:none;object-fit:contain}
 </style>
 <main><canvas width=1080 height=1920></canvas><div id=town hidden></div>
-<header><div class=bar><img src="assets/54d15.webp"><span id=gold></span></div><button id=clock onclick="openP('book')"></button><button id=pause onclick="stop=!stop;hud()"></button><button id=rate onclick="speed=speed==1?2:speed==2?4:1;hud()"></button><div id=stocks><span><img src="assets/54d12.webp" alt="Demir külçesi"><strong id=m0>0</strong></span><span><img src="assets/54d13.webp" alt="Odun"><strong id=m1>0</strong></span><span><img src="assets/54d14.webp" alt="Şifalı Ot"><strong id=m2>0</strong></span><span><img src="assets/leather.svg" alt="Leather"><strong id=m3>0</strong></span></div></header>
+<div id="topDock"><header><div class=bar><img src="assets/54d15.webp"><span id=gold></span></div><button id=clock onclick="openP('book')"></button><button id=pause onclick="stop=!stop;hud()"></button><button id=rate onclick="speed=speed==1?2:speed==2?4:1;hud()"></button><div id=stocks><span><img src="assets/54d12.webp" alt="Demir külçesi"><strong id=m0>0</strong></span><span><img src="assets/54d13.webp" alt="Odun"><strong id=m1>0</strong></span><span><img src="assets/54d14.webp" alt="Şifalı Ot"><strong id=m2>0</strong></span><span><img src="assets/leather.svg" alt="Leather"><strong id=m3>0</strong></span></div></header><div id=craft hidden></div></div>
 <div id=note></div><div id=msg></div><div id=aq></div><div id=q></div><button id=merchant hidden onclick="openP('trade')">Gezgin tüccar</button>
 <div id=edit hidden><button onclick="rotate()">↻</button><button onclick="endEdit(false)">×</button><button id=ok class=hot onclick="endEdit(true)">✓</button></div>
-<footer><button id=ledger onclick="openP('book')">Defter</button><button id=door class=hot onclick="exitTown()"></button><button id=settings onclick="openP('settings')">⚙︎</button></footer>
-<div id=chest hidden></div><div id=craft hidden></div><div id=shade hidden><section><div class=line><h2 id=title></h2><button onclick="closeP()">✕</button></div><div id=stat></div><div id=body></div></section></div><div id=start>shop<br>Opening workshop…</div></main>
-<script src="hand.js?v=185"></script><script src="rig.js?v=191"></script><script src="sale.js?v=186"></script><script src="game.js?v=189"></script></html>
+<footer><button id="build" class="hot" aria-label="Build" onclick="openP('build')"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 36 36" stroke="#3c200f" stroke-width="2.2" stroke-linejoin="round"><path fill="#a85a28" d="M4 29L21 12L25 16L8 33Q4 34 4 29Z"/><path fill="#eee2c8" d="M9 5Q19 1 25 8L29 12L32 11L35 14L27 22L24 19L25 16L16 8Z"/><path d="M9 28L19 18" stroke="#ffca72" stroke-width="1.7"/><path fill="#693a21" d="M6 17V9M2 13H10"/></svg></button><button id=ledger onclick="openP('book')">Defter</button><button id=door class=hot onclick="exitTown()"></button><button id=settings onclick="openP('settings')">⚙︎</button></footer>
+<div id=chest hidden></div><div id=shade hidden><section><div class=line><h2 id=title></h2><button onclick="closeP()">✕</button></div><div id=stat></div><div id=body></div></section></div><div id=start>shop<br>Opening workshop…</div></main>
+<script src="hand.js?v=192"></script><script src="rig.js?v=195"></script><script src="sale.js?v=192"></script><script src="game.js?v=201"></script></html>

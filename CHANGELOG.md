@@ -1,5 +1,44 @@
 # Değişiklik günlüğü
 
+## 18 Aralık 2026 · ChatGPT · Dokunmatik ses başlatma
+
+- Dokunma sonunda ve uygulamaya dönüşte ses yeniden başlatılabilir. Ayarlarda mevcut çekiç ve altın sesleri denenebilir. Simüle edilmiş kesinti, üretim, satış ve kayıt testleri geçti. Fiziksel iPhone doğrulaması bekliyor.
+
+## 18 Aralık 2026 · ChatGPT · Mankene oturan zırhlar
+
+- Deri ve demir zırhlar mankenin ölçülerine göre büyütüldü. Boş yuvalardan silüetler kaldırıldı. Üretim, teslimat, satış ve kayıt testleri geçti.
+
+## 18 Aralık 2026 · ChatGPT · Deri zırh standı
+
+- Deri satış rafı askılı mankene dönüştürüldü. Boş ve dolu görünüm, özel yuva sırası, teslimat, satış ve Türkçe/İngilizce menü testleri geçti.
+
+## 18 Aralık 2026 · ChatGPT · Üst üretim menüsü
+
+- Örs ve zırh tarifleri üst çubuğun altına alındı. Demir ve deri seçimi resimli düğmelerle yapılıyor. İki dilde simge, sekme, dört tarif, satış ve test bakiyesi kontrolleri geçti. iPhone görsel doğrulaması bekliyor.
+
+## 18 Aralık 2026 · ChatGPT · Test bakiyesi
+
+- Özel test sitesinde yeni oyunlar 100 altınla başlar. İlk açılış, kayıt yükleme ve yeni oyun denetlendi. Ana sürümde 24 altın korundu.
+
+## 18 Aralık 2026 · ChatGPT · 2×2 zırh tezgâhı
+
+- İki hammadde kasası, iki hazır ürün yuvası, Demir ve Deri sekmeleri, dört deri tarifi ve raf teslimi eklendi. Özgün örs animasyonu iki istasyonda da kullanılıyor.
+- Eski kayıt, üretim, ortak demir kaynağı, işçi, dolu yuva, taşıma sırasında yükleme, satış ve Canvas testleri geçti. iPhone testi bekliyor.
+
+## 18 Aralık 2026 · ChatGPT · İnşa ve satış standı
+
+- Sol alttaki çekiçle zırh tezgâhı ve satış mobilyaları kurulabilir. Demir zırh standında dört ürün kendi yerinde gösterilir.
+- İptal, yerleşim, odun bedeli, üretim, stand teslimi, satış, kayıt yükleme ve dikey Canvas kontrolleri geçti. iPhone kontrolü bekliyor.
+
+## 18 Aralık 2026 · ChatGPT · Sade miğfer
+
+- Human erkek miğferinin tüyü karakterden ve ürün simgesinden kaldırıldı. Ekipman, satış ve yürüyüş testleri geçti.
+
+## 18 Aralık 2026 · ChatGPT · Human erkek ve dört parça plaka zırh
+
+- Kumaş temel, metal miğfer, gövde, bot ve eldiven eklendi. Arka dizin birleşimi düzeltildi. Ayarlardan 16 kombinasyon denenebilir.
+- Üretim, demir rafına teslim, satış, kuşanma, kayıt yükleme, hareket ve dikey Canvas testleri geçti. Cihaz testi bekliyor.
+
 ## 18 Aralık 2026 · ChatGPT · Ustanın bakışı
 
 - Ustanın eski baş ve boyun hareket katsayıları geri geldi. Göz dokusu korundu, bakışı belirginleştirildi. 800 işçi ve müşteri pozu, iki yönde 32 örs karesi ve kayıtlı testler doğrulandı.
