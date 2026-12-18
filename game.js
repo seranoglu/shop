@@ -1152,8 +1152,8 @@ function draw(){
  let d=S.t%360,n=Math.min(1,Math.max(0,(d-225)/23),Math.max(0,(360-d)/19))
  g.fillStyle='rgba(15,23,68,'+n*.53+')';g.fillRect(0,0,540,960)
  g.save();g.scale(540/940,960/1672)
- wallTorch(87,983,1,S.t,n)
- wallTorch(853,983,-1,S.t+3.39,n)
+ wallTorch(87,1176,1,S.t,n)
+ wallTorch(853,1176,-1,S.t+3.39,n)
  g.restore()
  if(!n)for(let i=0;i<26;i++){g.fillStyle='#fff7ba99';g.fillRect(110+i*43%340+10*Math.sin(S.t+i),370-(S.t*6+39*i)%220,2,2)}
  if(!S.xp&&!S.armorXP&&!S.jobs.length&&!edit&&panel!='forge'){let x=X(O(0).p)+27,y=Y(O(0).p)-47+4*Math.sin(S.t*4);g.fillStyle='#fff09a';g.strokeStyle='#6e351b';g.lineWidth=3;g.beginPath();g.moveTo(x-13,y);g.lineTo(x+13,y);g.lineTo(x,y+16);g.closePath();g.fill();g.stroke()}

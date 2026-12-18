@@ -1,5 +1,9 @@
 # Değişiklik günlüğü
 
+## 18 Aralık 2026 · ChatGPT · Meşale konumu
+
+- İki meşale kapıdan ikinci ahşap dikmeye hizalandı. Dikey gece görünümü ve altı otomatik test kontrol edildi.
+
 ## 18 Aralık 2026 · ChatGPT · Duvar meşaleleri
 
 - İç duvara takılı, bez sargılı çubuk meşaleler eklendi. Alevin tamamı 24 kare/sn hızında oyun saatine göre hareket eder. Közler ve ışık iki tarafta farklı zamanlarda dalgalanır.
