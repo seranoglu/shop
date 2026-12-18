@@ -49,6 +49,8 @@ Oyun tasarımı için [RULEBOOK.md](RULEBOOK.md) geçerlidir. Aşağıdaki işle
 
 ## Tamamlananlar
 
+- [x] Satış raflarında sabit dört ürün, dokunmayla menü açılmaması · [PR #6](https://github.com/seranoglu/shop/pull/6)
+
 - [x] Human erkek kumaş modeli ve dört parçalı plaka zırh denemesi · [PR #5](https://github.com/seranoglu/shop/pull/5)
 
 - [x] [Müşteri ve ekipman kural kitabı](RULEBOOK.md) · [PR #3](https://github.com/seranoglu/shop/pull/3)
