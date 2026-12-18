@@ -1,5 +1,9 @@
 # Değişiklik günlüğü
 
+## 18 Aralık 2026 · ChatGPT · Test bakiyesi
+
+- Özel test sitesinde yeni oyunlar 100 altınla başlar. İlk açılış, kayıt yükleme ve yeni oyun denetlendi. Ana sürümde 24 altın korundu.
+
 ## 18 Aralık 2026 · ChatGPT · 2×2 zırh tezgâhı
 
 - İki hammadde kasası, iki hazır ürün yuvası, Demir ve Deri sekmeleri, dört deri tarifi ve raf teslimi eklendi. Özgün örs animasyonu iki istasyonda da kullanılıyor.

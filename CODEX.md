@@ -8,6 +8,10 @@ Bu iş akışını yalnızca ChatGPT / Codex uygular. Claude’un test sitesini 
 - ChatGPT Sites proje kimliği `appgprj_6b2432f4ccfc81919c356f20876a14ad`
 - Erişim yalnızca Gökay’a ait. Mevcut projeyi ve adresi koru. Gökay iPhone ana ekranındaki kısayolu kullanıyor.
 
+## Test bakiyesi
+
+Her test yüklemesinde, GitHub dosyalarını aktardıktan sonra yalnızca özel sitedeki yeni oyun başlangıç bakiyesini 100 altın yap. İlk açılış ve Yeni oyun için 100 altını doğrula. Mevcut kayıtların bakiyesini ve ana sürümün başlangıç değerini değiştirme. Test sitesinde güncel betiğin yüklenmesi için sürüm parametresini yenile.
+
 ## Oyun değişikliğini test ettirme
 
 1. [Ortak kuralları](AGENTS.md) uygula. GitHub’da test edilecek dalın veya PR’ın son commit’ini doğrula. Gökay bir Claude PR’ını test etmek isterse siteye yüklemeyi ChatGPT / Codex üstlenir.
