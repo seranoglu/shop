@@ -1,5 +1,6 @@
 'use strict'
-const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),g=canvas.getContext('2d'),art={},key='ocak.v2'
+const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),art={},key='ocak.v2'
+let g=canvas.getContext('2d')
 // Stable item IDs 5–8 also determine equipment bits: helmet, torso, boots, gloves.
 const metalIcons=['helm','breastplate','boots','gauntlets']
 const leatherIcons=['hidecap','hideboots','hidegloves']
@@ -1002,12 +1003,16 @@ function gazeTarget(a,s,x,y){
  if(rack.rot){v=1.08*(v-4+.22*u);u*=-.77}
  return [s.center+(X(rack.p)+u-x)*a.dir/s.scale,s.floor+(Y(rack.p)+19+v-y)/s.scale]
 }
-function actor(a){
+function actorPosition(a){
  let x=a.x??X(a.p),y=(a.y??Y(a.p))+18
  if(a===S.hero&&S.jobs[0]?.run){
  let o=O(benchId(S.jobs[0].id)),dir=a.dir
  const point=workPoint(o,dir);x=point.x-dir*46;y=point.y+34
  }
+ return {x,y}
+}
+function actor(a){
+ const {x,y}=actorPosition(a)
  shadow(x,y,32,9);g.save();g.translate(x,y)
  const employee=a===S.worker,hero=a===S.hero,visitor=!hero&&!employee
  const j=S.jobs[0],work=hero&&j?.run
@@ -1087,11 +1092,11 @@ const torchLayers=[]
 function wallTorch(x,y,side,time,nightLevel){
  const frame=Math.floor(time*24)%288,t=frame/24,tau=Math.PI*2
  const w=t*tau/12,osc=(k,b=0)=>Math.sin(k*w+b)
- const lean=3.8*osc(11)+1.6*osc(21,.5),p=.5*osc(17)+.3*osc(26)+.2*osc(37)
+ const lean=3.8*osc(11)+1.6*osc(21,.5),p=(torchPower(time)-1)/.16
  g.save();g.translate(x,y);g.scale(side,1)
  function glow(a,b,r,u){const gr=g.createRadialGradient(a,b,0,a,b,r);gr.addColorStop(0,'rgba(255,157,50,'+u+')');gr.addColorStop(1,'rgba(255,152,44,0)');g.fillStyle=gr;g.fillRect(a-r,b-r,2*r,2*r)}
- g.globalAlpha=(.26+.74*nightLevel)*(1+.16*p)
- glow(3,-10,156,.34);glow(1,-8,75,.36)
+ g.globalAlpha=(.22+.78*nightLevel)*torchPower(time)*.82
+ glow(3,-10,46,.19)
  g.globalAlpha=1
  // Fasten the collar to the inward face of the timber, below the top edge.
  g.fillStyle='#26191abf';g.fillRect(-24,34,10,14)
@@ -1151,18 +1156,118 @@ function wallTorch(x,y,side,time,nightLevel){
  }
  g.restore()
 }
+// Coordinates in the torch artwork. The plate sits on the post rising from
+// the floor, one bay away from the corner bay on each inner wall.
+const mounts=[[84,1142,1,0],[856,1142,-1,3.39]]
+function torchPower(time){
+ const angle=Math.floor(time*24)%288*Math.PI/144
+ return 1+.16*(.5*Math.sin(17*angle)+.3*Math.sin(26*angle)+.2*Math.sin(37*angle))
+}
+function lightSource([x,y,side,offset],night){
+ const power=(.14+.86*night)*torchPower(S.t+offset)
+ return {x:x*540/940,y:y*960/1672-7,power}
+}
+function lightAmount(target,light,scene){
+ const dx=target.x-light.x,dy=target.y-target.height*.43-light.y
+ const distance=Math.hypot(dx,dy)
+ if(distance>=215)return 0
+ let strength=light.power*(1-distance/215)**1.4
+ // Trace toward the target in floor space. Partial overlap softens the edge.
+ const vx=target.x-light.x,vy=target.y-(light.y+36)
+ for(const b of scene){
+  if(b===target)continue
+  const bx=b.x-light.x,by=b.y-light.y-36
+  const t=(bx*vx+by*vy)/(vx*vx+vy*vy||1)
+  if(t<=0||t>=1)continue
+  const gap=Math.hypot(bx-vx*t,by-vy*t)
+  const cover=Math.min(1,Math.max(0,1.5-gap/b.radius))
+  const rayHeight=54*(1-t)+target.height*.45*t
+  strength*=1-.85*cover*Math.min(1,b.height/rayHeight)
+ }
+ return strength
+}
+function castShadow(o,light){
+ const dx=o.x-light.x,dy=o.y-light.y-36
+ const length=Math.min(94,o.height*.79)*(.72+.28*light.power)
+ g.save()
+ g.translate(o.x,o.y)
+ g.rotate(Math.atan2(dy,dx))
+ g.scale(length,o.radius*1.24)
+ const fade=g.createRadialGradient(.32,0,.04,.39,0,.85)
+ fade.addColorStop(0,'#201427');fade.addColorStop(.55,'#271624ab');fade.addColorStop(1,'#28142300')
+ g.globalAlpha=Math.min(.6,o.strength*.69)
+ g.fillStyle=fade;g.fillRect(-.5,-1,1.8,2)
+ g.restore()
+}
+// Isolate one nearby sprite at native resolution. source-atop confines the
+// warm edge light to its actual silhouette, including carried equipment.
+let lightBuffer
+function litSprite(o){
+ if(!o.strength)return o.paint()
+ if(!lightBuffer){
+  const c=document.createElement('canvas')
+  c.width=448;c.height=440
+  lightBuffer=c.getContext('2d')
+ }
+ const screen=g,left=Math.floor(o.x)-112,top=Math.floor(o.y)-168
+ g=lightBuffer
+ g.save()
+ try{
+  g.clearRect(0,0,448,440)
+  g.setTransform(2,0,0,2,-2*left,-2*top)
+  o.paint()
+  g.globalCompositeOperation='source-atop'
+  const cx=o.x,cy=o.y-.48*o.height
+  const angle=Math.atan2(o.light.y-cy,o.light.x-cx)
+  const dx=Math.cos(angle)*o.radius,dy=Math.sin(angle)*o.height*.52
+  const shade=g.createLinearGradient(cx+dx,cy+dy,cx-dx,cy-dy)
+  shade.addColorStop(0,'#ffce80')
+  shade.addColorStop(.34,'#ff963b87')
+  shade.addColorStop(.67,'#e576380c')
+  shade.addColorStop(1,'#24173170')
+  g.globalAlpha=Math.min(.75,1.03*o.strength)
+  g.fillStyle=shade;g.fillRect(left,top,224,220)
+ }finally{g.restore();g=screen}
+ g.drawImage(lightBuffer.canvas,left,top,224,220)
+}
+function drawScene(n){
+ const lights=mounts.map(m=>lightSource(m,n)),scene=[]
+ for(const [i,o] of S.objects.entries()){
+  if(edit&&i===edit.i)continue
+  const big=large(o)
+  scene.push({x:X(o.p)+(big?27:0),y:Y(o.p)+(big?69:19),
+   depth:Y(o.p)+(big?58:18),height:big?108:o.armorRack?98:o.k===1?68:50,
+   radius:big?48:26,paint:()=>drawObject(o)})
+ }
+ for(const a of people()){
+  const {x,y}=actorPosition(a)
+  scene.push({x,y,depth:a===S.hero&&S.jobs[0]?.run?Y(O(benchId(S.jobs[0].id)).p)+59:y,
+   height:82,radius:19,paint:()=>actor(a)})
+ }
+ g.save()
+ for(const l of lights){
+  g.globalAlpha=Math.min(1,l.power*.91)
+  glow(l.x,l.y,205,'#ffad5170')
+  glow(l.x,l.y,92,'#ffb45293')
+ }
+ g.beginPath();g.rect(44,165,452,712);g.clip()
+ for(const o of scene){
+  o.light=lights[o.x<270?0:1]
+  o.strength=lightAmount(o,o.light,scene)
+  if(o.strength)castShadow(o,o.light)
+ }
+ g.restore()
+ scene.sort((a,b)=>a.depth-b.depth).forEach(litSprite)
+}
 function draw(){
  if(town)return
  g.setTransform(2,0,0,2,0,0);g.drawImage(art.bg,0,0,540,960)
  const phase=S.t%360;windowSky(Math.max(0,Math.min(1,(phase-225)/15,(360-phase)/19)))
- let all=S.objects.filter((o,i)=>!edit||i!==edit.i).map(o=>[Y(o.p)+(large(o)?58:18),()=>drawObject(o)])
- for(let a of people())all.push([a===S.hero&&S.jobs[0]?.run?Y(O(benchId(S.jobs[0].id)).p)+59:(a.y??Y(a.p))+18,()=>actor(a)])
- all.sort((a,b)=>a[0]-b[0]).forEach(pair=>pair[1]())
  let d=S.t%360,n=Math.min(1,Math.max(0,(d-225)/23),Math.max(0,(360-d)/19))
+ drawScene(n)
  g.fillStyle='rgba(15,23,68,'+n*.53+')';g.fillRect(0,0,540,960)
  g.save();g.scale(540/940,960/1672)
- wallTorch(70,1194,1,S.t,n)
- wallTorch(870,1194,-1,S.t+3.39,n)
+ for(const [x,y,side,offset] of mounts)wallTorch(x,y,side,S.t+offset,n)
  g.restore()
  if(!n)for(let i=0;i<26;i++){g.fillStyle='#fff7ba99';g.fillRect(110+i*43%340+10*Math.sin(S.t+i),370-(S.t*6+39*i)%220,2,2)}
  if(!S.xp&&!S.armorXP&&!S.jobs.length&&!edit&&panel!='forge'){let x=X(O(0).p)+27,y=Y(O(0).p)-47+4*Math.sin(S.t*4);g.fillStyle='#fff09a';g.strokeStyle='#6e351b';g.lineWidth=3;g.beginPath();g.moveTo(x-13,y);g.lineTo(x+13,y);g.lineTo(x,y+16);g.closePath();g.fill();g.stroke()}
