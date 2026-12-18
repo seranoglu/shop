@@ -413,7 +413,11 @@ async function enableForgeAudio(){
  try{
   const AC=window.AudioContext||window.webkitAudioContext
   if(!AC)return
-  audioCtx??=new AC()
+  if(!audioCtx||audioCtx.state==='closed'){
+   audioCtx=new AC()
+   anvilSound=null
+  }
+  if(audioCtx.state==='running'&&anvilSound)return true
   const resumed=audioCtx.resume()
   if(!anvilSound){
    anvilSound=fetch('assets/anvil.mp3').then(r=>r.arrayBuffer())
@@ -421,19 +425,33 @@ async function enableForgeAudio(){
     .catch(()=>{anvilSound=null;return null})
   }
   await resumed
- }catch{}
+  return audioCtx.state==='running'
+ }catch{return false}
 }
-document.addEventListener('pointerdown',enableForgeAudio,true)
-document.addEventListener('keydown',enableForgeAudio,true)
-async function hitAnvil(){
+for(const event of ['pointerdown','pointerup','touchend','click','keydown'])
+ document.addEventListener(event,enableForgeAudio,{capture:true,passive:true})
+function restoreAudio(){
+ if(audioCtx&&!document.hidden&&audioCtx.state!=='running')enableForgeAudio()
+}
+document.addEventListener('visibilitychange',restoreAudio)
+window.addEventListener('pageshow',restoreAudio)
+async function previewAudio(){
+ const warn=()=>say(lang==='tr'?'Ses başlatılamadı':'Audio unavailable')
+ const ready=await Promise.race([enableForgeAudio(),new Promise(resolve=>setTimeout(()=>resolve(false),1500))])
+ if(!ready)return warn()
+ if(!await hitAnvil(true))warn()
+ setTimeout(()=>{if(!document.hidden)Sale.sound(audioCtx)},600)
+}
+async function hitAnvil(preview=false){
  if(audioCtx?.state!=='running'||!anvilSound)return
  const buffer=await anvilSound
- if(!buffer||document.hidden||stop||town||audioCtx.state!=='running')return
+ if(!buffer||document.hidden||(!preview&&(stop||town))||audioCtx.state!=='running')return
  const src=audioCtx.createBufferSource()
  src.buffer=buffer
  src.playbackRate.value=.95+Math.random()*.1
  src.connect(audioCtx.destination)
  src.start()
+ return true
 }
 function player(dt){
  let a=S.hero,j=S.jobs[0]
@@ -617,7 +635,7 @@ function refresh(){
   title='Human · Erkek'
   html='<canvas id="fitView" width="600" height="530"></canvas><div class="fitGrid">'+metalIcons.map((_,i)=>btn(productIcon(i+5)+'<br>'+products[i+5],'togglePiece('+i+')',fitGear&(1<<i)?'hot':'')).join('')+'</div><div class="tabs">'+btn('Kumaş','fitGear=0;refresh()')+btn(fitWalk?'Bekle':'Yürü','fitWalk=!fitWalk;refresh()')+btn('Tam takım','fitGear=15;refresh()')+'</div>'
  }else if(panel=='settings'){
- title='Ayarlar';html=wide('Human · Ekipman denemesi',"openP('fitting')")+paragraph('Dil')+['en','tr'].map((l,i)=>btn(i?'Türkçe':'English',"setLang('"+l+"')",'wide '+(lang===l?'hot':''))).join('')+wide('Yardım',"openP('help')")
+ title='Ayarlar';html=wide(lang==='tr'?'Ses dene · Çekiç ve altın':'Test sound · Hammer and coins','previewAudio()')+wide('Human · Ekipman denemesi',"openP('fitting')")+paragraph('Dil')+['en','tr'].map((l,i)=>btn(i?'Türkçe':'English',"setLang('"+l+"')",'wide '+(lang===l?'hot':''))).join('')+wide('Yardım',"openP('help')")
  }else if(panel=='upgrade'&&o.k===4){
  const bin=materials(true)
  html=paragraph('Zırh kasası · '+bin[0]+'/18 demir · '+bin[3]+'/12 deri')+

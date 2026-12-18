@@ -1,5 +1,9 @@
 # Değişiklik günlüğü
 
+## 18 Aralık 2026 · ChatGPT · Dokunmatik ses başlatma
+
+- Dokunma sonunda ve uygulamaya dönüşte ses yeniden başlatılabilir. Ayarlarda mevcut çekiç ve altın sesleri denenebilir. Simüle edilmiş kesinti, üretim, satış ve kayıt testleri geçti. Fiziksel iPhone doğrulaması bekliyor.
+
 ## 18 Aralık 2026 · ChatGPT · Mankene oturan zırhlar
 
 - Deri ve demir zırhlar mankenin ölçülerine göre büyütüldü. Boş yuvalardan silüetler kaldırıldı. Üretim, teslimat, satış ve kayıt testleri geçti.
