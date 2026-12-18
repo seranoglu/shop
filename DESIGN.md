@@ -166,3 +166,7 @@ Görsel bütünlüğü her değişiklikte koru. Yeni hareketli parçaların renk
 Önce Human erkek deneniyor. Elf sonraki çalışmadır. Zırh tezgâhı demiri örs kasasından fiziksel olarak alır. Yeni demir zırh rafı dört parçaya birer yer ayırır. Deneme tarifleri miğfer için 2 demir ve 8 sn, gövde için 5 demir ve 14 sn, bot için 3 demir ve 9 sn, eldiven için 2 demir ve 7 sn. Bunlar geçici denge değerleridir. Sınıf sistemi tamamlanana kadar dolu demir rafını hedefleyen müşteri deneme için metal giyebilen Human olarak oluşturulur. Diğer ırklar için metal görseller henüz yok.
 
 Human erkeğin demir miğferinde ve ürün simgesinde tüy kullanılmaz.
+
+## İnşa menüsü
+
+Dükkânın sol altındaki çekiç simgesi üretim ve satış mobilyalarını açar. Zırh tezgâhı ve demir zırh standı ayrı ayrı dört odun gerektirir. Odun yerleşim onayında düşer. Tek zırh tezgâhı kurulabilir. Standın miğfer, gövde, bot ve eldiven yuvaları sabittir. Bir çift bot veya eldiven bir ürün sayılır. Eski özel raf dizilimleri korunur.

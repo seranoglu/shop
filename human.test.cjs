@@ -69,3 +69,34 @@ launch()(`
  lang='en'
  for(let id=5;id<=8;id++)assert.ok(tr(products[id]).startsWith('Iron '))
 `)
+const build=launch()
+build(`
+ S=fresh()
+ lang='tr'
+ openP('build')
+ assert.ok(locked())
+ assert.ok(buildMenu().includes('Demir zırh standı'))
+ assert.ok(buildMenu().includes('disabled'))
+ S.m[1]=8
+ newRack(true);endEdit(false)
+ assert.equal(available(1),8)
+ newRack(true);selectSpot(43);assert.ok(edit.valid[43]);endEdit(true)
+ assert.equal(available(1),4)
+ assert.equal(armIndex(),7)
+ newRack(true);assert.equal(edit,null)
+ lang='en';assert.ok(buildMenu().includes('Iron armor stand'))
+ newRack(false,true,true);selectSpot(21);assert.ok(edit.valid[21]);endEdit(true)
+ assert.equal(available(1),0)
+ assert.ok(standardStand(O(8)))
+ assert.deepEqual(O(8).slots,[5,6,7,8])
+ S.next=1e4;S.m[0]=12
+ for(const id of [5,6,7,8]){
+  add(id)
+  for(let i=0;i<1400&&!O(8).items[id-5];i++)tick(.05)
+  assert.equal(O(8).items[id-5].id,id)
+ }
+ assert.equal(physical(0),0)
+ save()
+`)
+launch()('assert.ok(standardStand(O(8)));assert.equal(armIndex(),7);assert.equal(S.armorXP,4)')
+console.log('Build, cancel, placement, stock, and reload passed')

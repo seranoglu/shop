@@ -1,5 +1,10 @@
 # Değişiklik günlüğü
 
+## 18 Aralık 2026 · ChatGPT · İnşa ve satış standı
+
+- Sol alttaki çekiçle zırh tezgâhı ve satış mobilyaları kurulabilir. Demir zırh standında dört ürün kendi yerinde gösterilir.
+- İptal, yerleşim, odun bedeli, üretim, stand teslimi, satış, kayıt yükleme ve dikey Canvas kontrolleri geçti. iPhone kontrolü bekliyor.
+
 ## 18 Aralık 2026 · ChatGPT · Sade miğfer
 
 - Human erkek miğferinin tüyü karakterden ve ürün simgesinden kaldırıldı. Ekipman, satış ve yürüyüş testleri geçti.
