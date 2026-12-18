@@ -1,5 +1,18 @@
 # Değişiklik günlüğü
 
+## 18 Aralık 2026 · ChatGPT · Zemin ışığı
+
+- Canvas 2D gece karartması meşalelere yakın bölgelerde kademeli olarak azalır. Pus ve dinamik gölge eklenmedi. Gündüz ve gece sahneleri, yedi otomatik test ve test bakiyesi kontrol edildi.
+
+## 18 Aralık 2026 · ChatGPT · Sade meşale ışığı
+
+- Alev çevresindeki pus, dinamik gölgeler ve ışık engelleme kaldırıldı. Yüzeylerdeki sıcak renk hafifletildi. Dikey gece görünümü, yedi test ve test bakiyesi kontrol edildi.
+
+## 18 Aralık 2026 · ChatGPT · Dinamik meşale ışığı
+
+- Meşaleler yan duvarda zeminden yükselen ahşaba bağlandı. Yakındaki nesne ve karakterler ışık yönüne göre renk alır, arkalarına yumuşak gölge düşer. Araya girenler ışığı kısmen keser.
+- Yedi otomatik test, mobil boyutta gece sahnesi ve iki yönlü konum kontrolü geçti. Gerçek iPhone performansı henüz ölçülmedi.
+
 ## 18 Aralık 2026 · ChatGPT · Meşale bağlantısı
 
 - Bilezikler ikinci ahşabın iç yüzüne perçinli plakayla bağlandı. İki tarafın yakın görünümü ve altı otomatik test kontrol edildi.

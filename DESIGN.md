@@ -184,3 +184,7 @@ Demir ve Deri sekmeleri dört tarif gösterir. Deri için deneme maliyetleri ba�
 Deri zırh standı demir standıyla aynı askılı mankeni kullanır. Başlık, gövde, bot ve eldiven kendi yerlerinde görünür.
 
 Standda yalnızca stoktaki parçalar mankenin ölçülerine göre çizilir. Boş yerlerde ahşap görünür. Ürün silüeti gösterilmez.
+
+Meşaleler kapı köşesi hariç yan duvardaki ikinci dikmeye takılır. Yönlü renk geçişi nesne silüetine uygulanır. Alev çevresinde pus veya dinamik gölge çizilmez. Yakın yüzeyler hafifçe ısınır. Gündüz etki zayıflar.
+
+Gece meşale yakınında zemin ve üzerindeki nesneler daha az karartılır. Tahta dokusu kendi rengini korur. Karartma alevle birlikte hafifçe değişir.
