@@ -966,7 +966,6 @@ function drawObject(o){
  if(!k)station(o);else if(k===1&&o.armorRack)drawStand(o);else g.drawImage(im,-w/2,-h,w,h)
  if(k===3){
   let fraction=S.m[o.mat]/maxM(o.mat)
-  if(!fraction){g.fillStyle='#210f0888';g.beginPath();g.roundRect?.(-22,-40,44,28,6);g.fill()}
   g.fillStyle='#26160e';g.fillRect(-20,0,40,5)
   g.fillStyle=['#d4e5ff','#ffbd67','#a6e663','#ec994f'][o.mat];g.fillRect(-19,1,Math.ceil(38*fraction),3)
  }
