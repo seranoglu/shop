@@ -106,3 +106,15 @@ launch()(`
  assert.equal(S.armorXP,1)
  assert.equal(physical(3),0)
 `)
+launch()(setup+`
+ const stand=O(8)
+ assert.ok(standardStand(stand))
+ assert.deepEqual(standSlots(stand),[9,4,10,11])
+ assert.ok(accepts(stand,9)&&!accepts(stand,5))
+ lang='tr';assert.ok(buildMenu().includes('Deri zırh standı'))
+ lang='en';assert.ok(buildMenu().includes('Leather armor stand'))
+ assert.equal(tr('Deri zırh standı'),'Leather armor stand')
+ stand.slots=[4,9,11,10]
+ assert.ok(!standardStand(stand))
+ assert.equal(standSlots(stand).indexOf(stand.slots[0]),1)
+`)

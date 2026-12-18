@@ -1,5 +1,9 @@
 # Değişiklik günlüğü
 
+## 18 Aralık 2026 · ChatGPT · Deri zırh standı
+
+- Deri satış rafı askılı mankene dönüştürüldü. Boş ve dolu görünüm, özel yuva sırası, teslimat, satış ve Türkçe/İngilizce menü testleri geçti.
+
 ## 18 Aralık 2026 · ChatGPT · Üst üretim menüsü
 
 - Örs ve zırh tarifleri üst çubuğun altına alındı. Demir ve deri seçimi resimli düğmelerle yapılıyor. İki dilde simge, sekme, dört tarif, satış ve test bakiyesi kontrolleri geçti. iPhone görsel doğrulaması bekliyor.
