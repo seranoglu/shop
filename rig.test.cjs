@@ -106,4 +106,16 @@ for(const s of R.skins){
   assert.deepEqual(R.pose(s,step).legs,R.pose(s,{...step,actor,look:[s.w,0]}).legs)
  }
 }
+// Preserve the original smith coefficients even though the worker uses the same sheet.
+for(let i=0;i<120;i++){
+ const s=R.skins[0],time=i/60,dist=s.stride*i/120
+ const opts={time,dist,walk:true,look:[400,260]}
+ const a=R.pose(s,opts),w=R.pose(s,{...opts,employee:true})
+ const aim=Math.atan2(260-a.neck[1],400-a.neck[0])
+ const breath=Math.sin(time*3.1+dist*.07)
+ close(a.neckAngle,.32*aim+.025*breath-.03)
+ close(a.head,.42*a.lean+.47*aim+.022*breath+.034*Math.sin(i*Math.PI/60))
+ close(w.neckAngle,.17*aim+.025*breath-.03)
+ assert.deepEqual(a.legs,w.legs)
+}
 console.log('Rig tests passed')

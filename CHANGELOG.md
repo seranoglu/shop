@@ -1,5 +1,9 @@
 # Değişiklik günlüğü
 
+## 18 Aralık 2026 · ChatGPT · Ustanın bakışı
+
+- Ustanın eski baş ve boyun hareket katsayıları geri geldi. Göz dokusu korundu, bakışı belirginleştirildi. 800 işçi ve müşteri pozu, iki yönde 32 örs karesi ve kayıtlı testler doğrulandı.
+
 ## 17 Aralık 2026 · ChatGPT · Özel test sitesi
 
 - ChatGPT / Codex için [test sitesi akışı](CODEX.md) belgelendi. Claude kapsam dışında tutuldu. Belge bağlantıları ve talimat kapsamı kontrol edildi.

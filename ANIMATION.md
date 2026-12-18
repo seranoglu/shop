@@ -50,3 +50,5 @@ Müşterilerde stride bir çift adımın oyun içi mesafesidir. Dwarf 34, Elf 51
 Her göz için merkez, yatay ve düşey yarıçaplar ve yanaktan örnek alınacak nokta tanımlanır. eyeTexture gözün içindeki özgün pikselleri bakış yönüne göre kaydırır. Kırpma sırasında kapak için karakterin kendi ten dokusu kullanılır. Yeni karakterlerde göz açık, yarı kapalı ve kapalı durumları hem yakın planda hem oyun ölçeğinde kontrol et. rig.js dosyasındaki track içindeki hareket hesabı oyun zamanını izler. Gözler önce hedefe yönelir, ardından boyun ve baş döner. Her karakterin kırpma zamanı ayrıdır. Duraklatma sırasında ilerlemez.
 
 Yürüyüşte sıradaki yol noktası, rafta dolu yuvalar, satış gösteriminde satın alınan ürün izlenir. Örsün özgün 32 karesindeki bakış korunur.
+
+Ustanın boyun hedef katsayısı 0,32, baş hedef katsayısı 0,47, nefes katkısı 0,022 ve yürüyüş salınımı 0,034’tür. Özgün yüz dokusu ve gecikmeli baş takibi korunur. Yalnızca ustada göz hareketi 1,22 çarpanıyla belirginleştirilir. Aynı görseli kullanan işçi bu ayarı almaz.

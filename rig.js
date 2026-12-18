@@ -191,7 +191,7 @@ const Rig=(()=>{
    g.drawImage(tile,left,top)
   }
  }
- function pose(s,{time,dist=0,walk,work,carry,crate,phase=0,impact=.69,inspect=false,sway=walk?1:0,dual=false,look=null,purchase=null,actor=null}){
+ function pose(s,{time,dist=0,walk,work,carry,crate,phase=0,impact=.69,inspect=false,sway=walk?1:0,dual=false,look=null,purchase=null,actor=null,employee=false}){
   const size=s.h/260, stride=s.stride
   const cycle=walk?dist/stride:0
   const breath=Math.sin(time*3.1+dist*.07)
@@ -241,15 +241,20 @@ const Rig=(()=>{
   }
   const focus=look||(purchase?plus(arms[1].wrist,20,-16-36*lift):null)||(work?[375,272]:crate?plus(arms[0].wrist,48,-48):
    carry?plus(arms[0].wrist,64,0):inspect?plus(neck,s.w*.55,s.h*.15):plus(neck,s.w,-s.h*.08))
-  const pitch=Math.max(-.55,Math.min(1.12,angle(neck,focus)))
+  // The worker shares the smith atlas but keeps the gentler head motion.
+  const smith=s.id===1&&!employee
+  const pitch=Math.max(-.55,Math.min(smith?1.15:1.12,angle(neck,focus)))
   const side=Math.max(-.24,Math.min(.39,(focus[0]-neck[0])/s.w*.82-.17))
   const face=track(actor,time,pitch,side)
   const aim=face.nod
-  const neckAngle=.17*aim+.025*breath-.03*sway
+  const neckAngle=(smith ? .32 : .17)*aim+.025*breath-.03*sway
   const headBase=turn(neck,plus(neck,0,10*size),neckAngle)
-  const head=lean+Math.max(-.13,Math.min(.16,.29*aim-.48*lean))+.015*breath+.022*Math.sin(cycle*tau)
-  const eyes=s.eyes.map(([x,y,w,h])=>[x,y,w,face.side,
-   Math.max(-.45,Math.min(.45,(face.pitch-head)*.84)),h])
+  const head=smith
+   ? .42*lean+.47*aim+.022*breath+.034*Math.sin(cycle*tau)
+   : lean+Math.max(-.13,Math.min(.16,.29*aim-.48*lean))+.015*breath+.022*Math.sin(cycle*tau)
+  const gain=smith ? 1.22 : 1
+  const eyes=s.eyes.map(([x,y,w,h])=>[x,y,w,smith ? .26+(face.side-.26)*gain : face.side,
+   Math.max(-.45,Math.min(.45,(face.pitch-head)*.84*gain)),h])
   return {pelvis,neck,headBase,neckAngle,eyes,open:face.open,legs,arms,lean,head,hit}
  }
  function prepare(s,art){
