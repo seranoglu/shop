@@ -1,5 +1,9 @@
 # Değişiklik günlüğü
 
+## 18 Aralık 2026 · Claude · Boş hammadde kasası
+
+- Boş hammadde kasasının orta-alt kısmına çizilen yarı saydam karartma kaldırıldı. Boşluğu yalnızca kasanın altındaki çubuk gösteriyor. Mevcut tüm testler ve dikey Chrome görünüm kontrolü geçti. iPhone kontrolü bekliyor.
+
 ## 18 Aralık 2026 · Claude · Sabit raf ürünleri
 
 - Satış raflarında ürün ataması kaldırıldı. Silah rafı dört silahı, demir ve deri standları kendi dört parçasını satar. Satış birimine dokunmak menü açmıyor, basılı tutup taşıma sürüyor. Eski kayıtlardaki ürünler kendi yerlerine, fazlası kasaya taşınıyor.
