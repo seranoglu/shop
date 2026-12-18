@@ -1,6 +1,6 @@
 // Product grip is anchored to the wrist solved by Rig.pose.
 function grip(g,{wrist:[x,h],hand:a},item,id=0){
-g.translate(x,h);g.rotate(a);if(id===4)g.drawImage(item,-39,-5,79,79);else g.drawImage(item,id===3?-29:-23,-28,134+id*12,56)
+g.translate(x,h);g.rotate(a);if(id>=4)g.drawImage(item,-39,-5,79,79);else g.drawImage(item,id===3?-29:-23,-28,134+id*12,56)
 g.rotate(-a*.80)
 g.lineJoin='round';g.lineCap='round'
 function skin(path,color,edge,width){

@@ -46,11 +46,13 @@ Renkler ağırlıklı tercihleri gösterir. Mage’i özellikle zırhsızken tan
 
 | Yuva | Görünürlük ve kullanım |
 | --- | --- |
-| Baş, gövde, bot | Üç ayrı görünür yuva |
+| Baş, gövde, bot, eldiven (Gauntlets) | Dört ayrı görünür zırh yuvası. Eldiven çifti tek ürün ve tek yuva kullanır. |
 | Ana el, ikinci el | İki ayrı görünür yuva. Çift elli silah ikisini de kaplar. |
 | Kolye, yüzük | İleride eşya olarak eklenebilir. Görsel katman gerekmez. |
 
 İkinci el seçenekleri sınıfa göre değişebilir. Ayrıntıları ilgili ürün eklenirken belirle. İki silah kullanabilmekle bir ziyarette iki silah satın almak ayrı kurallardır.
+
+**Plaka zırhın görünümü.** Miğfer, gövde, bot ve eldiven ayrı üretilir, satılır ve kuşanılır. Gövde ile eldiven birlikteyken kollar dirsekler dahil kapanır. Gövde ile bot birlikteyken dizler ve üst bacaklar da kapanır. Dört parça tam plaka görünümü verir. Geçiş parçaları ek eşya gerektirmez. Eldiven ana el ve ikinci el yuvalarını işgal etmez. Metal kullanım tablosu bu dört parça için de geçerlidir.
 
 ## 05 · Silah ve zırh kullanımı
 

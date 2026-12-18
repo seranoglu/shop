@@ -47,13 +47,14 @@ header #clock{order:3;position:relative;display:grid;place-items:center;isolatio
 header{font-size:clamp(10px,2.95cqw,15px);gap:.4cqw}
 header .bar img,header #stocks img{width:5cqw;height:5cqw}
 header #stocks{gap:1cqw}header .bar{gap:0}
-#craft{width:min(89cqw,440px)}#craft.armor{width:36cqw}#craft.armor .tools{flex-basis:32%}
+#craft{width:min(89cqw,440px)}#craft.armor{width:89cqw}#craft.armor .tools{flex-basis:11%}
 #craft .p3{width:92%}#craft .p4,.ticket .p4,#cells .p4{transform:none;width:80%;height:30px}
 #craft .need img,#craft .need svg:not(.heap){min-width:0;max-width:22%;flex-shrink:1}
 #aq{position:absolute;display:flex;transform:translate(-50%,-100%);gap:3px;z-index:2}
 #aq .ticket{width:40px;height:40px}
 .tabs button{overflow-wrap:anywhere;min-width:0;padding:6px 2px}
 #town button{white-space:nowrap;font-size:3.6cqw}
+#craft.armor .prod,#cells .p5,#cells .p6,#cells .p7,#cells .p8{transform:none;object-fit:contain}#craft.armor .prod{width:84%;height:30px}#fitView{height:min(38dvh,77cqw);width:100%;object-fit:contain;background:radial-gradient(ellipse,#ffefc6,#bf8e57);border-radius:12px;margin-bottom:10px}.fitGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0}.fitGrid button{font-size:12px;min-width:0;padding:6px 1px}.fitGrid img.prod{width:38px;height:38px}
 </style>
 <main><canvas width=1080 height=1920></canvas><div id=town hidden></div>
 <header><div class=bar><img src="assets/54d15.webp"><span id=gold></span></div><button id=clock onclick="openP('book')"></button><button id=pause onclick="stop=!stop;hud()"></button><button id=rate onclick="speed=speed==1?2:speed==2?4:1;hud()"></button><div id=stocks><span><img src="assets/54d12.webp" alt="Demir külçesi"><strong id=m0>0</strong></span><span><img src="assets/54d13.webp" alt="Odun"><strong id=m1>0</strong></span><span><img src="assets/54d14.webp" alt="Şifalı Ot"><strong id=m2>0</strong></span><span><img src="assets/leather.svg" alt="Leather"><strong id=m3>0</strong></span></div></header>
@@ -61,4 +62,4 @@ header #stocks{gap:1cqw}header .bar{gap:0}
 <div id=edit hidden><button onclick="rotate()">↻</button><button onclick="endEdit(false)">×</button><button id=ok class=hot onclick="endEdit(true)">✓</button></div>
 <footer><button id=ledger onclick="openP('book')">Defter</button><button id=door class=hot onclick="exitTown()"></button><button id=settings onclick="openP('settings')">⚙︎</button></footer>
 <div id=chest hidden></div><div id=craft hidden></div><div id=shade hidden><section><div class=line><h2 id=title></h2><button onclick="closeP()">✕</button></div><div id=stat></div><div id=body></div></section></div><div id=start>shop<br>Opening workshop…</div></main>
-<script src="hand.js?v=185"></script><script src="rig.js?v=191"></script><script src="sale.js?v=186"></script><script src="game.js?v=189"></script></html>
+<script src="hand.js?v=192"></script><script src="rig.js?v=192"></script><script src="sale.js?v=192"></script><script src="game.js?v=192"></script></html>

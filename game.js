@@ -1,12 +1,22 @@
 'use strict'
 const $=id=>document.getElementById(id),canvas=document.querySelector('canvas'),g=canvas.getContext('2d'),art={},key='ocak.v2'
-const products=['Kısa Kılıç','Uzun Kılıç','Çift Elli Kılıç','Mızrak','Deri Zırh'],dur=[6,10,14,9,12],cost=[2,3,5,1,0],wood=[1,1,1,4,0],rates=[3,2,2,4],valueOfItem=(i,u=rates)=>i===4?3*u[3]:cost[i]*u[0]+wood[i]*u[1],icon=i=>i===4?'armor':i===3?'spear':2,matIcon=i=>i===3?'leather':'54d'+(12+i),grade=['Kusurlu','Sıradan','Kaliteli','Üstün','Usta işi','Efsanevi'],colors=['#b3ada6','#fff','#7de077','#68c8ff','#de95ff','#ffd669'],places=['Maden','Keresteci','Aktar','Tabakhane','Banka'],res=['Demir külçesi','Odun','Şifalı Ot','Deri'],groups=['Esnaf','Gezgin','Kahraman'],names=['Demirci örsü','Satış rafı','Ürün kasası','Hammadde kasası','Zırh tezgahı']
-const fresh=()=>({t:0,bench:[0,0],gold:24,m:[6,3,0,0],armor:[],armorXP:0,spearXP:0,bag:[],jobs:[],output:[],xp:0,sales:0,rep:[0,0,0],sold:[0,0,0,0,0],log:[],loan:0,tech:false,rare:false,hero:{p:59,dir:1},objects:[{k:0,p:38,l:0},{k:1,p:16,l:0,slots:[0,-1,-1,-1],items:[null,null,null,null]},{k:2,p:64,l:0},{k:3,p:7,l:0,mat:0},{k:3,p:6,l:0,mat:1},{k:3,p:5,l:0,mat:2},{k:3,p:4,l:0,mat:3}],next:20,vis:[],bought:0})
+// Stable item IDs 5–8 also determine equipment bits: helmet, torso, boots, gloves.
+const metalIcons=['helm','breastplate','boots','gauntlets']
+const equipmentBit=id=>id>=5&&id<=8?1<<(id-5):0
+function initialGear(rack){
+ // Keep the advertised piece free, even when the visitor already owns the others.
+ const missing=rack.items.find((it,k)=>it&&equipmentBit(it.id)&&it.id===rack.slots[k])
+ const gear=Math.random()<.55?0:Math.floor(Math.random()*16)
+ return gear&~equipmentBit(missing?.id)
+}
+const products=['Kısa Kılıç','Uzun Kılıç','Çift Elli Kılıç','Mızrak','Deri Zırh','Demir Miğfer','Demir Zırh','Demir Bot','Demir Eldiven'],dur=[6,10,14,9,12,8,14,9,7],cost=[2,3,5,1,0,2,5,3,2],wood=[1,1,1,4,0,0,0,0,0],rates=[3,2,2,4],valueOfItem=(i,u=rates)=>i===4?3*u[3]:cost[i]*u[0]+wood[i]*u[1],icon=i=>i>=5?metalIcons[i-5]:i===4?'armor':i===3?'spear':2,matIcon=i=>i===3?'leather':'54d'+(12+i),grade=['Kusurlu','Sıradan','Kaliteli','Üstün','Usta işi','Efsanevi'],colors=['#b3ada6','#fff','#7de077','#68c8ff','#de95ff','#ffd669'],places=['Maden','Keresteci','Aktar','Tabakhane','Banka'],res=['Demir külçesi','Odun','Şifalı Ot','Deri'],groups=['Esnaf','Gezgin','Kahraman'],names=['Demirci örsü','Satış rafı','Ürün kasası','Hammadde kasası','Zırh tezgahı']
+const fresh=()=>({t:0,bench:[0,0],gold:24,m:[6,3,0,0],armor:[],armorXP:0,spearXP:0,bag:[],jobs:[],output:[],xp:0,sales:0,rep:[0,0,0],sold:products.map(()=>0),log:[],loan:0,tech:false,rare:false,hero:{p:59,dir:1},objects:[{k:0,p:38,l:0},{k:1,p:16,l:0,slots:[0,-1,-1,-1],items:[null,null,null,null]},{k:2,p:64,l:0},{k:3,p:7,l:0,mat:0},{k:3,p:6,l:0,mat:1},{k:3,p:5,l:0,mat:2},{k:3,p:4,l:0,mat:3}],next:20,vis:[],bought:0})
 let S=fresh(),stored=true
 try{S=JSON.parse(localStorage.getItem(key))||S}catch{stored=false}
 S.m[3]??=0;S.armor??=[];S.armorXP??=0;S.spearXP??=0;S.sold[3]??=0;S.sold[4]??=0
+products.forEach((_,i)=>S.sold[i]??=0)
 delete S.avg
-const armIndex=()=>S.objects.findIndex(o=>o.k===4),benchId=i=>i===4?armIndex():0,stock=id=>id===0?S.output:S.armor,waiting=id=>S.jobs.filter(j=>benchId(j.id)===id).length
+const armIndex=()=>S.objects.findIndex(o=>o.k===4),benchId=i=>i>=4?armIndex():0,stock=id=>id===0?S.output:S.armor,waiting=id=>S.jobs.filter(j=>benchId(j.id)===id).length
 // Older saves subtracted reservations immediately. Convert them back to physical inventory once.
 if(!S.bench){
  S.bench=[0,0]
@@ -16,7 +26,7 @@ if(!Number.isInteger(S.gold)){S.gold=Math.ceil(S.gold);save()}
 let lang=null
 try{const l=localStorage.getItem('forge.lang');if(l==='tr'||l==='en')lang=l}catch{}
 lang??=String(navigator.languages?.[0]||navigator.language||'').toLowerCase().startsWith('tr')?'tr':'en'
-const english={"Kısa Kılıç": "Short Sword", "Uzun Kılıç": "Long Sword", "Çift Elli Kılıç": "Two Handed Sword", "Mızrak": "Spear", "Deri Zırh": "Leather Armor", "Kusurlu": "Flawed", "Sıradan": "Common", "Kaliteli": "Fine", "Üstün": "Superior", "Usta işi": "Masterwork", "Efsanevi": "Legendary", "Maden": "Mine", "Keresteci": "Lumberyard", "Aktar": "Herbalist", "Tabakhane": "Tannery", "Banka": "Bank", "Demir külçesi": "Iron Ingot", "Odun": "Wood", "Deri": "Leather", "Esnaf": "Merchant", "Gezgin": "Traveler", "Kahraman": "Hero", "Demirci örsü": "Blacksmith’s Anvil", "Satış rafı": "Display Rack", "Ürün kasası": "Item Chest", "Hammadde kasası": "Material Chest", "Zırh tezgahı": "Armor Bench", "Örs kasası": "Anvil bin", "Örs": "Anvil", "Ana kasalar": "Storage", "Yolda": "In transit", "Sıraya ayrılan": "Reserved", "demir": "iron", "odun": "wood", "deri": "leather", "demir külçesi": "iron ingot", "üretim daha gerekli": "more crafts needed", "Sıra dolu": "Queue full", "Deri eksik · Tabakhaneye uğra": "Need leather · Visit the tannery", "Demir külçesi eksik · Kasabada madene uğra": "Need iron · Visit the mine", "Odun eksik · Keresteciye uğra": "Need wood · Visit the lumberyard", "açıldı": "unlocked", "İşçi ekibe katıldı": "Worker hired", "İşçi maaşını aldı": "Worker paid", "altın": "gold", "Satış tamamlandı": "Sale complete", "Tüccar geldi": "Trader arrived", "Ürün yolda · Teslimi bekle": "Item in transit · Wait for delivery", "Ürün kasası dolu": "Item chest full", "Ürün kasaya taşınacak": "Returning item to chest", "Yalnızca tüm parti alınabilir": "Full batch only", "Altın yetersiz": "Not enough gold", "kasasında yer yok": "storage full", "Tüccarın stoğu tükendi": "Trader sold out", "Üretiliyor": "Crafting", "iptal": "cancel", "ve": "and", "Tezgah ayrıntıları": "Bench details", "Üretimi kapat": "Close crafting", "Kasayı yönet": "Manage chest", "Kapat": "Close", "Kasa boş.": "Chest empty.", "Geliştir": "Upgrade", "Ayarlar": "Settings", "Dil": "Language", "Yardım": "Help", "Sıra": "Queue", "Üretime dön": "Back to crafting", "Örste hazır": "Ready at the anvil", "üretim": "crafted", "sn": "sec", "Açık": "Unlocked", "Bir yuva ve ürün seç. Silik simge, stok bekleyen yuvayı gösterir.": "Choose a slot and an item. A faded icon means the slot is waiting for stock.", "Boş": "Empty", "Kısa": "Short", "Uzun": "Long", "Çift": "Two-Handed", "İade": "Returning", "Sıradan kalite için tahmini fiyatlar": "Estimated prices for common items", "Kasada": "In chest", "adet": "units", "Atandı": "Assigned", "Ata": "Assign", "Yuvayı boşalt": "Clear slot", "ürün · Atanan ürünleri usta rafa taşır.": "items · Assigned items are carried to the rack.", "Yuvalara dön": "Back to slots", "Yeni raf": "New rack", "Demir kasası": "Iron Chest", "Odun istifliği": "Wood Rack", "Ot sepeti": "Herb Basket", "Deri kasası": "Leather Chest", "Kasa": "Chest", ". seviye": " level", "Ayrılan": "Reserved", "Kullanılabilir toplam": "Total available", "Ustanın defteri": "Workshop Ledger", "Gün": "Day", "satış": "sales", "Düz işçi": "Worker", "Günlük ücret": "Daily wage", "Günlük": "Daily", "Bekleyen maaş": "Wages due", "Silah ustalığı": "Weapon mastery", "Kılıç ustalığı": "Sword mastery", "Mızrak ustalığı": "Spear mastery", "Zırh ustalığı": "Armor mastery", "Tüccarlık": "Trading", "Sv.": "Lv.", "İtibar": "Reputation", "Bu tarayıcıya otomatik kaydedilir.": "Autosaved in this browser.", "Tarayıcı kayda izin vermedi.": "Browser storage is unavailable.", "Yeni oyun": "New game", "Kayıt silinsin mi?": "Erase saved game?", "Yeni oyun mevcut dükkânın yerine geçer.": "A new game will replace your current shop.", "Evet, sıfırla": "Yes, reset", "İlk satışın": "Your first sale", "1. Örse dokun ve ilk simgeden Kısa Kılıç üret. Büyük külçe yığını beş demirdir. İlk raf yuvası hazır.": "1. Tap the anvil and choose the first icon to craft a Short Sword. A stack represents five iron ingots. The first rack slot is ready.", "2. Sol üstteki rafa dokunarak boş yuvalara ürün ata. Müşteriler otomatik ödeme yapar.": "2. Tap the upper-left rack to assign items to empty slots. Customers pay automatically.", "4. Eşyayı taşımak için basılı tut. Zemine dokunarak yürü. Bekleyen üretimi örs üstündeki simgeden iptal et.": "4. Hold furniture to move it. Tap the floor to walk. Tap a queued icon above a bench to cancel it.", "Örste iki ürün birikince ya da sıra boşalınca ürünler taşınır. Örste 8 demirden veya 2 odundan az kaldığında ikmal yapılır. Üst çubukta kasalar, taşınan ve örsteki kullanılabilir toplam görünür. Kasabada satış sürer. Defter, yardım ve yerleşim açıkken zaman durur.": "Items are carried away in pairs or when the queue is empty. The anvil is restocked below 8 iron or 2 wood, or when a recipe needs more. The top bar shows available materials across storage, transit and the anvil. Sales continue in town. The ledger, help, settings and layout mode pause time.", "Zırh tezgahını ürün kasasının ayarlarından kur. Deriyi tabakhaneden al.": "Build an Armor Bench from the item chest settings. Buy leather at the tannery.", "Anladım": "Got it", "Örse malzeme, satış raflarına ürün taşır.": "Carries supplies to the anvil and items to the racks.", "İşe alım": "Hiring cost", "Her yeni gün yanına gelip ücretini alır. Kasabadaysan dönüşünü bekler. Ücreti ödenene kadar çalışmaz.": "The worker collects wages at the start of each day and waits for your return if you are in town. Work stops until wages are paid.", "Ekibinde": "Hired", "İşe al": "Hire", "Kasaba bankası": "Town Bank", "50 altın borç · Her yeni gün 5 altın basit faiz.": "Borrow 50 gold. Interest adds 5 gold each day.", "Borcu kapat": "Repay loan", "50 altın al": "Borrow 50 gold", "Gezgin tüccar": "Traveling Trader", "Tek parti": "One batch", "Tümünü al": "Buy all", "Sandıkta yeterli yer yok.": "Not enough storage space.", "Stok": "Stock", "gün": "day", "Gece": "Night", "Gündüz": "Daylight", "Zaman durdu": "Paused", "Dükkâna dön": "Back to shop", "Kasaba": "Town", "Tüccar": "Trader", "Yeşil alana dokun, ardından onayla": "Tap a green tile, then confirm", "Kasabada satışlar sürüyor": "Sales continue while you’re in town", "İşçi maaş bekliyor": "Wages due", "Ürün taşınıyor": "Carrying items", "Zırh tezgahı dolu": "Armor bench full", "Örste iki ürün hazır": "Two items ready at the anvil", "Örs dolu · Rafta veya kasada yer aç": "Anvil full · Free up rack or chest space", "İşçi": "Worker", "Usta": "Smith", "Örs ikmali": "Restocking anvil", "Tezgaha gidiliyor": "Heading to bench", "İlk üretim için örse dokun": "Tap the anvil to start crafting", "Eksik malzemeler için kasabaya git": "Visit town for supplies", "İlk müşteriyi bekle": "Waiting for the first customer", "Üretim bitince tezgahı taşı": "Move the bench after crafting", "Keresteciden 4 odun al": "Get 4 wood at the lumberyard", "Dikey": "Vertical", "Yatay": "Horizontal", "Taşıma bitince tekrar dene": "Try again after delivery", "İş bitince yürüyecek": "Will walk after crafting", "Atölye açılamadı": "Could not open workshop", "Yeniden dene": "Retry", "Sürüm": "Version", "Satır": "Line", "Görsel yüklenemedi": "Could not load image", "Defter": "Ledger", "Şifalı Ot": "Herb", "3. Kırmızı kasa ürünler içindir. Demir, odun, deri ve şifalı ot ayrı kasalarda tutulur. Kapıdan kasabaya çıkıp madenden külçe ve keresteciden odun al.": "3. The red chest stores finished items. Iron, wood, leather and herbs have separate storage. Visit town to buy iron at the mine and wood at the lumberyard.", "Han": "Saloon", "Deri taşıyor": "Carrying leather", "Silah rafı": "Weapon Rack", "Zırh rafı": "Armor Rack", "İşten çıkar": "Dismiss", "İşçi çıkarılsın mı?": "Dismiss the worker?", "Evet, işten çıkar": "Yes, dismiss", "Vazgeç": "Cancel", "İşçi işten çıkarıldı": "Worker dismissed", "Bekleyen maaş altının yettiği kadar ödenir. Taşıdığı yükü usta devralır.": "Wages due are paid as far as your gold allows. The smith takes over anything the worker is carrying."}
+const english={'Demir zırh rafı':'Iron armor rack','Demir Miğfer':'Iron Helmet','Demir Zırh':'Iron Armor','Demir Bot':'Iron Boots','Demir Eldiven':'Iron Gauntlets','Human · Ekipman denemesi':'Human · Try on gear','Kumaş':'Cloth','Tam takım':'Full set','Yürü':'Walk','Bekle':'Stand','Demir zırh rafı · 4 odun':'Iron armor rack · 4 wood','Miğfer':'Helmet','Eldiven':'Gauntlets','Bot':'Boots','Gövde':'Chest','Kuşan':'Equip','Human · Erkek':'Human · Male',"Kısa Kılıç": "Short Sword", "Uzun Kılıç": "Long Sword", "Çift Elli Kılıç": "Two Handed Sword", "Mızrak": "Spear", "Deri Zırh": "Leather Armor", "Kusurlu": "Flawed", "Sıradan": "Common", "Kaliteli": "Fine", "Üstün": "Superior", "Usta işi": "Masterwork", "Efsanevi": "Legendary", "Maden": "Mine", "Keresteci": "Lumberyard", "Aktar": "Herbalist", "Tabakhane": "Tannery", "Banka": "Bank", "Demir külçesi": "Iron Ingot", "Odun": "Wood", "Deri": "Leather", "Esnaf": "Merchant", "Gezgin": "Traveler", "Kahraman": "Hero", "Demirci örsü": "Blacksmith’s Anvil", "Satış rafı": "Display Rack", "Ürün kasası": "Item Chest", "Hammadde kasası": "Material Chest", "Zırh tezgahı": "Armor Bench", "Örs kasası": "Anvil bin", "Örs": "Anvil", "Ana kasalar": "Storage", "Yolda": "In transit", "Sıraya ayrılan": "Reserved", "demir": "iron", "odun": "wood", "deri": "leather", "demir külçesi": "iron ingot", "üretim daha gerekli": "more crafts needed", "Sıra dolu": "Queue full", "Deri eksik · Tabakhaneye uğra": "Need leather · Visit the tannery", "Demir külçesi eksik · Kasabada madene uğra": "Need iron · Visit the mine", "Odun eksik · Keresteciye uğra": "Need wood · Visit the lumberyard", "açıldı": "unlocked", "İşçi ekibe katıldı": "Worker hired", "İşçi maaşını aldı": "Worker paid", "altın": "gold", "Satış tamamlandı": "Sale complete", "Tüccar geldi": "Trader arrived", "Ürün yolda · Teslimi bekle": "Item in transit · Wait for delivery", "Ürün kasası dolu": "Item chest full", "Ürün kasaya taşınacak": "Returning item to chest", "Yalnızca tüm parti alınabilir": "Full batch only", "Altın yetersiz": "Not enough gold", "kasasında yer yok": "storage full", "Tüccarın stoğu tükendi": "Trader sold out", "Üretiliyor": "Crafting", "iptal": "cancel", "ve": "and", "Tezgah ayrıntıları": "Bench details", "Üretimi kapat": "Close crafting", "Kasayı yönet": "Manage chest", "Kapat": "Close", "Kasa boş.": "Chest empty.", "Geliştir": "Upgrade", "Ayarlar": "Settings", "Dil": "Language", "Yardım": "Help", "Sıra": "Queue", "Üretime dön": "Back to crafting", "Örste hazır": "Ready at the anvil", "üretim": "crafted", "sn": "sec", "Açık": "Unlocked", "Bir yuva ve ürün seç. Silik simge, stok bekleyen yuvayı gösterir.": "Choose a slot and an item. A faded icon means the slot is waiting for stock.", "Boş": "Empty", "Kısa": "Short", "Uzun": "Long", "Çift": "Two-Handed", "İade": "Returning", "Sıradan kalite için tahmini fiyatlar": "Estimated prices for common items", "Kasada": "In chest", "adet": "units", "Atandı": "Assigned", "Ata": "Assign", "Yuvayı boşalt": "Clear slot", "ürün · Atanan ürünleri usta rafa taşır.": "items · Assigned items are carried to the rack.", "Yuvalara dön": "Back to slots", "Yeni raf": "New rack", "Demir kasası": "Iron Chest", "Odun istifliği": "Wood Rack", "Ot sepeti": "Herb Basket", "Deri kasası": "Leather Chest", "Kasa": "Chest", ". seviye": " level", "Ayrılan": "Reserved", "Kullanılabilir toplam": "Total available", "Ustanın defteri": "Workshop Ledger", "Gün": "Day", "satış": "sales", "Düz işçi": "Worker", "Günlük ücret": "Daily wage", "Günlük": "Daily", "Bekleyen maaş": "Wages due", "Silah ustalığı": "Weapon mastery", "Kılıç ustalığı": "Sword mastery", "Mızrak ustalığı": "Spear mastery", "Zırh ustalığı": "Armor mastery", "Tüccarlık": "Trading", "Sv.": "Lv.", "İtibar": "Reputation", "Bu tarayıcıya otomatik kaydedilir.": "Autosaved in this browser.", "Tarayıcı kayda izin vermedi.": "Browser storage is unavailable.", "Yeni oyun": "New game", "Kayıt silinsin mi?": "Erase saved game?", "Yeni oyun mevcut dükkânın yerine geçer.": "A new game will replace your current shop.", "Evet, sıfırla": "Yes, reset", "İlk satışın": "Your first sale", "1. Örse dokun ve ilk simgeden Kısa Kılıç üret. Büyük külçe yığını beş demirdir. İlk raf yuvası hazır.": "1. Tap the anvil and choose the first icon to craft a Short Sword. A stack represents five iron ingots. The first rack slot is ready.", "2. Sol üstteki rafa dokunarak boş yuvalara ürün ata. Müşteriler otomatik ödeme yapar.": "2. Tap the upper-left rack to assign items to empty slots. Customers pay automatically.", "4. Eşyayı taşımak için basılı tut. Zemine dokunarak yürü. Bekleyen üretimi örs üstündeki simgeden iptal et.": "4. Hold furniture to move it. Tap the floor to walk. Tap a queued icon above a bench to cancel it.", "Örste iki ürün birikince ya da sıra boşalınca ürünler taşınır. Örste 8 demirden veya 2 odundan az kaldığında ikmal yapılır. Üst çubukta kasalar, taşınan ve örsteki kullanılabilir toplam görünür. Kasabada satış sürer. Defter, yardım ve yerleşim açıkken zaman durur.": "Items are carried away in pairs or when the queue is empty. The anvil is restocked below 8 iron or 2 wood, or when a recipe needs more. The top bar shows available materials across storage, transit and the anvil. Sales continue in town. The ledger, help, settings and layout mode pause time.", "Zırh tezgahını ürün kasasının ayarlarından kur. Deriyi tabakhaneden al.": "Build an Armor Bench from the item chest settings. Buy leather at the tannery.", "Anladım": "Got it", "Örse malzeme, satış raflarına ürün taşır.": "Carries supplies to the anvil and items to the racks.", "İşe alım": "Hiring cost", "Her yeni gün yanına gelip ücretini alır. Kasabadaysan dönüşünü bekler. Ücreti ödenene kadar çalışmaz.": "The worker collects wages at the start of each day and waits for your return if you are in town. Work stops until wages are paid.", "Ekibinde": "Hired", "İşe al": "Hire", "Kasaba bankası": "Town Bank", "50 altın borç · Her yeni gün 5 altın basit faiz.": "Borrow 50 gold. Interest adds 5 gold each day.", "Borcu kapat": "Repay loan", "50 altın al": "Borrow 50 gold", "Gezgin tüccar": "Traveling Trader", "Tek parti": "One batch", "Tümünü al": "Buy all", "Sandıkta yeterli yer yok.": "Not enough storage space.", "Stok": "Stock", "gün": "day", "Gece": "Night", "Gündüz": "Daylight", "Zaman durdu": "Paused", "Dükkâna dön": "Back to shop", "Kasaba": "Town", "Tüccar": "Trader", "Yeşil alana dokun, ardından onayla": "Tap a green tile, then confirm", "Kasabada satışlar sürüyor": "Sales continue while you’re in town", "İşçi maaş bekliyor": "Wages due", "Ürün taşınıyor": "Carrying items", "Zırh tezgahı dolu": "Armor bench full", "Örste iki ürün hazır": "Two items ready at the anvil", "Örs dolu · Rafta veya kasada yer aç": "Anvil full · Free up rack or chest space", "İşçi": "Worker", "Usta": "Smith", "Örs ikmali": "Restocking anvil", "Tezgaha gidiliyor": "Heading to bench", "İlk üretim için örse dokun": "Tap the anvil to start crafting", "Eksik malzemeler için kasabaya git": "Visit town for supplies", "İlk müşteriyi bekle": "Waiting for the first customer", "Üretim bitince tezgahı taşı": "Move the bench after crafting", "Keresteciden 4 odun al": "Get 4 wood at the lumberyard", "Dikey": "Vertical", "Yatay": "Horizontal", "Taşıma bitince tekrar dene": "Try again after delivery", "İş bitince yürüyecek": "Will walk after crafting", "Atölye açılamadı": "Could not open workshop", "Yeniden dene": "Retry", "Sürüm": "Version", "Satır": "Line", "Görsel yüklenemedi": "Could not load image", "Defter": "Ledger", "Şifalı Ot": "Herb", "3. Kırmızı kasa ürünler içindir. Demir, odun, deri ve şifalı ot ayrı kasalarda tutulur. Kapıdan kasabaya çıkıp madenden külçe ve keresteciden odun al.": "3. The red chest stores finished items. Iron, wood, leather and herbs have separate storage. Visit town to buy iron at the mine and wood at the lumberyard.", "Han": "Saloon", "Deri taşıyor": "Carrying leather", "Silah rafı": "Weapon Rack", "Zırh rafı": "Armor Rack", "İşten çıkar": "Dismiss", "İşçi çıkarılsın mı?": "Dismiss the worker?", "Evet, işten çıkar": "Yes, dismiss", "Vazgeç": "Cancel", "İşçi işten çıkarıldı": "Worker dismissed", "Bekleyen maaş altının yettiği kadar ödenir. Taşıdığı yükü usta devralır.": "Wages due are paid as far as your gold allows. The smith takes over anything the worker is carrying."}
 const vocabulary=new RegExp(Object.keys(english).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g')
 function tr(s){return lang==='tr'?s:String(s).replace(vocabulary,(m,i,t)=>m==='ve'&&t[i-1]!==' '?m:english[m])}
 function setLang(l){
@@ -32,15 +42,18 @@ function labels(){
 }
 function save(){try{localStorage.setItem(key,JSON.stringify(S))}catch{stored=false}}
 let panel='',obj=1,slot=0,stop=false,speed=1,town=false,edit=null,manual=null,toastEnd=0,clockTime=0,lastQ='',press=null,lastSave=0
-const O=i=>S.objects[i],cap=()=>[12,24,40][O(2).l],depot=i=>S.objects.find(o=>o.k===3&&o.mat===i),maxM=i=>100+50*depot(i).l,queueMax=()=>2+O(0).l,night=()=>S.t%360>=240,day=()=>1+Math.floor(S.t/360),trade=()=>!!S.vendor&&S.vendor.end>S.t&&S.vendor.left>0,loan=()=>Math.ceil(S.loan*(1+.1*(day()-S.borrowDay||0))),price=it=>money(1.10*valueOfItem(it.id)*[1.05,1.30,1.6,2,2.6,3.5][it.q]),racks=()=>S.objects.filter(o=>o.k==1),locked=()=>edit||['settings','help','book','reset','upgrade','storage','worker','fire'].includes(panel)
+const O=i=>S.objects[i],cap=()=>[12,24,40][O(2).l],depot=i=>S.objects.find(o=>o.k===3&&o.mat===i),maxM=i=>100+50*depot(i).l,queueMax=()=>2+O(0).l,night=()=>S.t%360>=240,day=()=>1+Math.floor(S.t/360),trade=()=>!!S.vendor&&S.vendor.end>S.t&&S.vendor.left>0,loan=()=>Math.ceil(S.loan*(1+.1*(day()-S.borrowDay||0))),price=it=>money(1.10*valueOfItem(it.id)*[1.05,1.30,1.6,2,2.6,3.5][it.q]),racks=()=>S.objects.filter(o=>o.k==1),locked=()=>edit||['settings','fitting','help','book','reset','upgrade','storage','worker','fire'].includes(panel)
 const money=x=>Math.round(x+1e-8),fmt=x=>x.toLocaleString('tr-TR',{maximumFractionDigits:0})
 const limits=[18,6], triggers=[8,2]
-function physical(i){return S.m[i]+(i===3&&S.jobs[0]?.picked&&!S.jobs[0].run?3:0)+(S.bench[i]||0)+(S.haul?.load?.[i]||0)}
+function physical(i){
+ const j=S.jobs[0]
+ const load=j?.picked&&!j.run?(i===3&&j.id===4?3:i===0&&j.id>=5?cost[j.id]:0):0
+ return S.m[i]+load+(S.bench[i]||0)+(S.haul?.load?.[i]||0)}
 function held(i){return S.jobs.reduce((n,j)=>n+(j.run?0:i===0?cost[j.id]:i===1?wood[j.id]:i===3&&j.id===4?3:0),0)}
 function available(i){return physical(i)-held(i)}
 function supply(i,n){S.m[i]+=n}
 function low(){return triggers.some((n,i)=>S.bench[i]<n)}
-function ready(j){return j&&(j.id===4?j.picked||S.m[3]>=3:S.bench[0]>=cost[j.id]&&S.bench[1]>=wood[j.id])}
+function ready(j){return j&&(j.picked|| (j.id===4?S.m[3]>=3:S.bench[0]>=cost[j.id]&&S.bench[1]>=wood[j.id]))}
 function binAccess(){
  const p=O(0).p,targets=[p+7,p+10,p+16,p+17].filter(n=>n>=0&&n<96&&Math.abs(n%8-p%8)<=2)
  const r=path(91,targets)
@@ -81,7 +94,7 @@ function benchStatus(){
  (S.haul?.load?paragraph('Yolda · '+S.haul.load[0]+' demir · '+S.haul.load[1]+' odun'):'')+
  paragraph('Sıraya ayrılan · '+held(0)+' demir · '+held(1)+' odun')
 }
-const thresholds=[0,3,8,12,0],known=i=>S.xp>=thresholds[i]||!!(i===1?S.tech:i===2&&S.rare)
+const thresholds=[0,3,8,12,0,0,0,0,0],known=i=>S.xp>=thresholds[i]||!!(i===1?S.tech:i===2&&S.rare)
 function say(s){$('msg').textContent=tr(s);toastEnd=performance.now()+2300}
 function log(s){S.log.unshift(s);S.log.length=Math.min(6,S.log.length);say(s);save()}
 const X=p=>54+(p%8+.5)*54,Y=p=>166+(Math.floor(p/8)+.5)*59,at=(x,y)=>Math.floor((x-54)/54)+8*Math.floor((y-166)/59),cells=o=>o.k?[o.p]:[o.p,o.p+1,o.p+8,o.p+9],neigh=p=>[p-1,p+1,p-8,p+8].filter(n=>n>=0&&n<96&&Math.abs(n%8-p%8)<2)
@@ -183,7 +196,7 @@ if(!S.output){
  S.delivery=null
 }
 const courier=a=>a===S.worker?'worker':'hero'
-function accepts(r,id){return r?.k===1&&(r.armorRack?id===4:id>=0&&id<4)}
+function accepts(r,id){return r?.k===1&&(r.armorRack?(r.ironRack?!!equipmentBit(id):id===4):id>=0&&id<4)}
 function migrateRacks(){
  for(const r of racks())r.slots=r.slots.map(id=>accepts(r,id)?id:-1)
  let free=cap()-S.bag.length-(S.delivery?.goods||[]).filter(x=>x.dest===2).length
@@ -282,11 +295,11 @@ function add(i){
  S.jobs.push({id:i,time:0});save();refresh()
 }
 function complete(j){
- S.jobs.shift();if(j.id===4)S.armorXP++;else S.xp++;if(j.id===3)S.spearXP++
- let q=Math.min(5,O(benchId(j.id)).l+Number(j.id===2)+(Math.random()<.12?0:1)+Number(Math.random()<Math.min(.8,(j.id===4?S.armorXP:S.xp)/180))+Number(Math.random()<Math.min(.6,(j.id===4?S.armorXP:S.xp)/370)))
+ S.jobs.shift();if(j.id>=4)S.armorXP++;else S.xp++;if(j.id===3)S.spearXP++
+ let q=Math.min(5,O(benchId(j.id)).l+Number(j.id===2)+(Math.random()<.12?0:1)+Number(Math.random()<Math.min(.8,(j.id>=4?S.armorXP:S.xp)/180))+Number(Math.random()<Math.min(.6,(j.id>=4?S.armorXP:S.xp)/370)))
  let it={id:j.id,q}
  stock(benchId(j.id)).push(it);S.pickupAfter=S.t+.55
- log(j.id!==4&&[1,2,3].some(i=>thresholds[i]==S.xp)?products[thresholds.indexOf(S.xp)]+' açıldı':products[j.id]+' · '+grade[q])
+ log(j.id<4&&[1,2,3].some(i=>thresholds[i]==S.xp)?products[thresholds.indexOf(S.xp)]+' açıldı':products[j.id]+' · '+grade[q])
  refresh()
 }
 const hireCost=20,pay=5
@@ -366,7 +379,7 @@ function player(dt){
   const impact=Math.floor(j.time-impactTime)+1+impactTime
   const before=j.time
   j.time+=dt
-  if(j.id!==4&&before<impact&&j.time>=impact)hitAnvil()
+  if(j.id<4&&before<impact&&j.time>=impact)hitAnvil()
   if(j.time>=dur[j.id])complete(j)
   return
  }
@@ -382,22 +395,34 @@ function player(dt){
 
  if(!j?.picked&&manual!=null){if(move(a,manual,dt))manual=null;return}
  if(!j&&(!S.worker||due())){carrySupply(a,dt);return}
+ if(j?.id>=5&&!j.picked){
+  if(move(a,'bin',dt)){
+   S.bench[0]-=cost[j.id];j.picked=true;save();refresh()
+  }
+  return
+ }
  if(j?.id===4&&!j.picked){
   if(move(a,String(S.objects.indexOf(depot(3))),dt)){j.picked=true;S.m[3]-=3;save();refresh()}
   return
  }
- if(j&&move(a,String(benchId(j.id)),dt)){S.bench[0]-=cost[j.id];S.bench[1]-=wood[j.id];a.dir=X(O(benchId(j.id)).p)+(j.id===4?0:27)>a.x?1:-1;j.run=true;refresh();save()}
+ if(j&&move(a,String(benchId(j.id)),dt)){if(!j.picked){S.bench[0]-=cost[j.id];S.bench[1]-=wood[j.id]}a.dir=X(O(benchId(j.id)).p)+(j.id>=4?0:27)>a.x?1:-1;j.run=true;refresh();save()}
 }
 function customers(dt){
  if(S.t>=S.next){
  let type=night()&&Math.random()<.68?2:Math.floor(Math.random()*3),choices=racks().filter(o=>o.items.some((it,k)=>it&&accepts(o,it.id)&&o.slots[k]===it.id)),r=choices[Math.floor(Math.random()*choices.length)]||O(1)
- S.vis.push({p:91,dir:1,type,shop:S.objects.indexOf(r),wait:5+Math.random()*3,budget:24+type*24+Math.random()*50})
+ // In this first fitting trial the Human is the customer for stocked iron gear.
+ if(r.items.some((it,k)=>it&&it.id>=5&&it.id===r.slots[k]))type=2
+ S.vis.push({p:91,dir:1,type,gear:type===2?initialGear(r):0,shop:S.objects.indexOf(r),wait:5+Math.random()*3,budget:24+type*24+Math.random()*50})
  const popularity=Math.min(1,S.sales/120+S.sold.filter(Boolean).length*.05)
  S.next=S.t+(night()?38+14*Math.random():22+10*Math.random())-popularity*(night()?6:4)
  }
  S.vis=S.vis.filter(a=>{
  if(a.receipt&&S.t-a.receipt.at<Sale.duration)return true
  const pace=Rig.skins[a.type+1].gait.pace
+ if(a.receipt&&a.type===2&&a.receipt.ids.some(equipmentBit)){
+  for(const id of a.receipt.ids)a.gear=(a.gear||0)|equipmentBit(id)
+  delete a.receipt
+ }
  if(a.leave)return !move(a,92,dt,1.6*pace)
  if(!move(a,String(a.shop),dt,1.7*pace))return true
  a.inspectAt??=S.t
@@ -408,6 +433,8 @@ function customers(dt){
  let interest=S.sales===0?1:[.58,.70,.83][a.type]
  if(Math.random()>interest){a.leave=true;return true}
  for(let k=0;k<4;k++){let it=r.items[k];if(!it||!accepts(r,it.id)||it.id!==r.slots[k])continue
+ if(it.id>=5&&(a.type!==2||((a.gear||0)&equipmentBit(it.id))||ids.includes(it.id)))continue
+ if(ids.length&&(ids[0]>=5)!==(it.id>=5))continue
  let v=price(it);if(v>a.budget)continue
  ids.push(it.id);a.budget-=v;sum+=v;S.sales++;S.sold[it.id]++;S.rep[a.type]++;r.items[k]=null
  count++;if(count>=2||!a.type||S.sales<10||Math.random()>(a.type===2?.20:.08))break}
@@ -469,9 +496,9 @@ function bars(n){
 function forge(o){
  const el=$('craft');el.hidden=false;$('shade').hidden=true
  el.classList.toggle('armor',o.k===4)
- el.style.left=Math.min(o.k===4?81:55,Math.max(o.k===4?19:45,(X(o.p)+(o.k?0:27))/5.4))+'%'
+ el.style.left=Math.min(55,Math.max(45,(X(o.p)+(o.k?0:27))/5.4))+'%'
  el.style.top=(Y(o.p)+(o.p>=64?-139:o.k?34:83))/9.6+'%'
- el.innerHTML=tr(products.map((p,i)=>(i===4)!==(o.k===4)?'':'<button aria-label="'+p+' · '+(i===4?'3 deri':cost[i]+' demir ve '+wood[i]+' odun')+'" class="'+(known(i)?'':'sealed')+'" onclick="add('+i+')">'+productIcon(i)+'<span class="need '+(available(0)<cost[i]||available(1)<wood[i]||i===4&&available(3)<3?'missing':'')+'">'+(i===4?img('leather').repeat(3):bars(cost[i])+img('54d13').repeat(wood[i]))+'</span>'+(known(i)?'':'<small>🔒 '+S.xp+'/'+thresholds[i]+'</small>')+'</button>').join('')+`<div class="tools"><button aria-label="Tezgah ayrıntıları" onclick="openP('upgrade',obj)">⚙</button><button aria-label="Üretimi kapat" onclick="closeP()">×</button></div>`)
+ el.innerHTML=tr(products.map((p,i)=>(i>=4)!==(o.k===4)?'':'<button aria-label="'+p+' · '+(i===4?'3 deri':i>=5?cost[i]+' demir':cost[i]+' demir ve '+wood[i]+' odun')+'" class="'+(known(i)?'':'sealed')+'" onclick="add('+i+')">'+productIcon(i)+'<span class="need '+(available(0)<cost[i]||available(1)<wood[i]||i===4&&available(3)<3?'missing':'')+'">'+(i===4?img('leather').repeat(3):bars(cost[i])+img('54d13').repeat(wood[i]))+'</span>'+(known(i)?'':'<small>🔒 '+S.xp+'/'+thresholds[i]+'</small>')+'</button>').join('')+`<div class="tools"><button aria-label="Tezgah ayrıntıları" onclick="openP('upgrade',obj)">⚙</button><button aria-label="Üretimi kapat" onclick="closeP()">×</button></div>`)
  hud()
 }
 let bagPage=0
@@ -502,19 +529,22 @@ function refresh(){
  let o=O(obj),html='',title=names[o.k],bag=()=>S.bag.filter(it=>accepts(o,it.id)).map(it=>row(products[it.id],info(it),'')).join('')||paragraph('Kasa boş.'),up=()=>o.l<2?wide('Geliştir · '+45*(o.l+1)+' altın','upgrade()'):''
  $('craft').hidden=panel!='forge';$('chest').hidden=panel!='bag';if(panel=='bag')return chest(o)
  if(panel=='forge'){$('shade').hidden=true;return forge(o)}
- if(panel=='settings'){
- title='Ayarlar';html=paragraph('Dil')+['en','tr'].map((l,i)=>btn(i?'Türkçe':'English',"setLang('"+l+"')",'wide '+(lang===l?'hot':''))).join('')+wide('Yardım',"openP('help')")
+ if(panel==='fitting'){
+  title='Human · Erkek'
+  html='<canvas id="fitView" width="600" height="530"></canvas><div class="fitGrid">'+metalIcons.map((_,i)=>btn(productIcon(i+5)+'<br>'+products[i+5],'togglePiece('+i+')',fitGear&(1<<i)?'hot':'')).join('')+'</div><div class="tabs">'+btn('Kumaş','fitGear=0;refresh()')+btn(fitWalk?'Bekle':'Yürü','fitWalk=!fitWalk;refresh()')+btn('Tam takım','fitGear=15;refresh()')+'</div>'
+ }else if(panel=='settings'){
+ title='Ayarlar';html=wide('Human · Ekipman denemesi',"openP('fitting')")+paragraph('Dil')+['en','tr'].map((l,i)=>btn(i?'Türkçe':'English',"setLang('"+l+"')",'wide '+(lang===l?'hot':''))).join('')+wide('Yardım',"openP('help')")
  }else if(panel=='upgrade'&&o.k===4){
- html=paragraph('Deri Zırh · 3 deri · 12 sn')+paragraph('Sıra '+waiting(obj)+'/'+(2+o.l)+' · '+S.armor.length+'/2')+up()+wide('Üretime dön',"openP('forge',obj)")
+ html=paragraph('Deri Zırh · 3 deri · 12 sn')+metalIcons.map((_,k)=>paragraph(products[k+5]+' · '+cost[k+5]+' demir · '+dur[k+5]+' sn')).join('')+paragraph('Sıra '+waiting(obj)+'/'+(2+o.l)+' · '+S.armor.length+'/2')+up()+wide('Üretime dön',"openP('forge',obj)")
  }else if(panel=='upgrade'){
  html=paragraph('Örste hazır · '+S.output.length+'/2')+benchStatus()+paragraph('Sıra '+waiting(0)+'/'+queueMax()+' · '+S.xp+' üretim')+products.slice(0,4).map((p,i)=>row(productIcon(i)+' '+p,dur[i]+' sn',known(i)?'Açık':S.xp+'/'+thresholds[i])).join('')+up()+wide('Üretime dön',"openP('forge',0)")
  }else if(panel=='rack'){
- title=o.armorRack?'Zırh rafı':'Silah rafı'
- html=paragraph('Bir yuva ve ürün seç. Silik simge, stok bekleyen yuvayı gösterir.')+'<div class=tabs>'+o.slots.map((id,i)=>btn((i+1)+'<br>'+(id<0?'Boş':products[id].split(' ')[0])+'<small>'+(o.items[i]?(id===o.items[i].id?grade[o.items[i].q]:'İade'):reservedSlot(o,i)?'Yolda':'—')+'</small>','slot='+i+';refresh()',i==slot?'sel':'')).join('')+'</div>'
+ title=o.ironRack?'Demir zırh rafı':o.armorRack?'Zırh rafı':'Silah rafı'
+ html=paragraph('Bir yuva ve ürün seç. Silik simge, stok bekleyen yuvayı gösterir.')+'<div class=tabs>'+o.slots.map((id,i)=>btn((i+1)+'<br>'+(id<0?'Boş':(id>=5?products[id].split(' ')[1]:products[id].split(' ')[0]))+'<small>'+(o.items[i]?(id===o.items[i].id?grade[o.items[i].q]:'İade'):reservedSlot(o,i)?'Yolda':'—')+'</small>','slot='+i+';refresh()',i==slot?'sel':'')).join('')+'</div>'
  html+=paragraph(o.items[slot]?products[o.items[slot].id]+' · '+info(o.items[slot]):'Sıradan kalite için tahmini fiyatlar')
  products.forEach((p,i)=>{if(accepts(o,i))html+=row(p,fmt(price({id:i,q:1}))+' altın · Kasada '+S.bag.filter(it=>it.id==i).length+' adet',btn(o.slots[slot]==i?'Atandı':'Ata','assign('+i+')',o.slots[slot]==i?'hot':''))})
  html+=wide('Yuvayı boşalt','assign(-1)')+paragraph('Ürün kasası · '+S.bag.length+'/'+cap())+bag()
- }else if(panel=='storage'){html=paragraph(S.bag.length+' / '+cap()+' ürün · Atanan ürünleri usta rafa taşır.')+wide('Yuvalara dön',"openP('bag',2)")+up()+(armIndex()<0?wide('Zırh tezgahı · 4 odun','newRack(true)'):'')+wide('Silah rafı · 4 odun','newRack()')+wide('Zırh rafı · 4 odun','newRack(false,true)')}
+ }else if(panel=='storage'){html=paragraph(S.bag.length+' / '+cap()+' ürün · Atanan ürünleri usta rafa taşır.')+wide('Yuvalara dön',"openP('bag',2)")+up()+(armIndex()<0?wide('Zırh tezgahı · 4 odun','newRack(true)'):'')+wide('Silah rafı · 4 odun','newRack()')+wide('Zırh rafı · 4 odun','newRack(false,true)')+wide('Demir zırh rafı · 4 odun','newRack(false,true,true)')}
  else if(panel=='mat'){
   const i=o.mat
   title=['Demir kasası','Odun istifliği','Ot sepeti','Deri kasası'][i]
@@ -558,10 +588,10 @@ function hud(){
  $('pause').textContent=stop?'▶':'❚❚';$('rate').textContent=speed+'×';$('town').hidden=!town;$('door').textContent=tr(town?'Dükkâna dön':'Kasaba ›')
  if(trade())$('merchant').textContent=tr('Tüccar · '+res[S.vendor.id]+' · '+S.vendor.left+' adet · '+Math.ceil(S.vendor.end-S.t)+' sn');$('merchant').hidden=town||!trade()||!!edit
  $('note').textContent=tr(edit?'Yeşil alana dokun, ardından onayla':stop?'Zaman durdu':town?'Kasabada satışlar sürüyor':due()?'İşçi maaş bekliyor · '+due()+' altın':S.delivery?'Ürün taşınıyor':S.armor.length===2?'Zırh tezgahı dolu':S.output.length===2?(planGoods(0).length?'Örste iki ürün hazır':'Örs dolu · Rafta veya kasada yer aç'):S.haul&&!S.jobs[0]?.run?(S.haul.role==='worker'?'İşçi':'Usta')+' · Örs ikmali':S.jobs.length?(S.jobs[0].picked&&!S.jobs[0].run?'Deri taşıyor':S.jobs[0].run?'Üretiliyor · '+Math.ceil(dur[S.jobs[0].id]-S.jobs[0].time)+' sn':'Tezgaha gidiliyor'):S.xp+S.armorXP==0?'İlk üretim için örse dokun':available(0)<2||available(1)<1?'Eksik malzemeler için kasabaya git':!S.sales?'İlk müşteriyi bekle':'')
- let q=town||edit?'':S.jobs.map((j,i)=>j.run||j.id===4?'':ticket(j,i)).join('')
+ let q=town||edit?'':S.jobs.map((j,i)=>j.run||j.id>=4?'':ticket(j,i)).join('')
  const aq=$('aq')
  if(armIndex()>0){
- const p=O(armIndex()).p,h=town||edit?'':S.jobs.map((j,i)=>j.run||j.id!==4?'':ticket(j,i)).join('')
+ const p=O(armIndex()).p,h=town||edit?'':S.jobs.map((j,i)=>j.run||j.id<4?'':ticket(j,i)).join('')
  if(aq._h!==h){aq.innerHTML=h;aq._h=h}
  aq.style.left=Math.min(84,Math.max(16,X(p)/5.4))+'%';aq.style.top=(Y(p)-54)/9.6+'%'
  }else {aq.innerHTML='';aq._h=''}
@@ -583,9 +613,9 @@ function startEdit(i,o){
  document.querySelector('footer').hidden=true;document.querySelector('header').hidden=true
  edit.valid=Array.from({length:96},(_,p)=>!!valid(p));selectSpot(o.p)
 }
-function newRack(armor=false,armorRack=false){
+function newRack(armor=false,armorRack=false,ironRack=false){
  if(available(1)<4)return say('Keresteciden 4 odun al')
- startEdit(S.objects.length,armor?{k:4,p:-1,l:0}:{k:1,armorRack,p:-1,l:0,slots:[-1,-1,-1,-1],items:[null,null,null,null]})
+ startEdit(S.objects.length,armor?{k:4,p:-1,l:0}:{k:1,armorRack,ironRack,p:-1,l:0,slots:ironRack?[5,6,7,8]:[-1,-1,-1,-1],items:[null,null,null,null]})
 }
 function selectSpot(p){
  edit.p=p;$('ok').disabled=!edit.valid[p]
@@ -673,7 +703,7 @@ function drawObject(o){
  if(k===4){
  g.save();if(o.rot){g.translate(2*x,0);g.scale(-1,1)}
  shadow(x,y,38,9);g.drawImage(art.armbench,x-29,y-67,58,68)
- S.armor.forEach((it,i)=>{g.strokeStyle=colors[it.q];g.strokeRect(x-21+i*22,y-23,20,20);g.drawImage(art.armor,x-21+i*22,y-23,20,20)});g.restore()
+ S.armor.forEach((it,i)=>{g.strokeStyle=colors[it.q];g.strokeRect(x-21+i*22,y-23,20,20);g.drawImage(art[icon(it.id)],x-21+i*22,y-23,20,20)});g.restore()
  return
  }
  let im=k===3?art['store'+o.mat]:art[[['8bd0','8bd0','3412'],['3411','8bd1','3413'],['3414','8bd2','3416'],['3415','8bd3','3417']][k][o.l]]
@@ -689,12 +719,12 @@ function drawObject(o){
  if(k===1&&o.armorRack){
   g.fillStyle='#402618';g.fillRect(-24,-61,48,48)
   g.fillStyle='#ae7137';g.fillRect(-25,-38,50,3)
-  g.drawImage(art.armor,-10,-78,20,20)
+  g.drawImage(o.ironRack?art.helm:art.armor,-10,-78,20,20)
   o.slots.forEach((id,i)=>{
    if(id<0&&!o.items[i])return
    g.save();g.globalAlpha=o.items[i]?1:.36
    const u=-22+i%2*23,v=-59+Math.floor(i/2)*24
-   g.drawImage(art.armor,u,v,21,21)
+   g.drawImage(art[icon(o.items[i]?.id??id)],u,v,21,21)
    if(o.items[i]){g.strokeStyle=colors[o.items[i].q];g.strokeRect(u,v,21,21)}
    g.restore()
   })
@@ -750,7 +780,7 @@ function actor(a){
   g.scale(.34,.34)
   g.drawImage(art[1],frame%10*160,Math.floor(frame/10)*160,160,160,-240,-373,480,460)
  }else Rig.draw(g,art,visitor?a.type+1:0,{
-  actor:a,look:a.receipt&&S.t-a.receipt.at<Sale.duration?null:gazeTarget(a,Rig.skins[visitor?a.type+1:0],x,y),
+  gear:a.gear??(a.type===2?15:0),actor:a,look:a.receipt&&S.t-a.receipt.at<Sale.duration?null:gazeTarget(a,Rig.skins[visitor?a.type+1:0],x,y),
   purchase:a.receipt?Sale.pose(a.receipt,S.t):null,
   employee,time:S.t,dist:a.dist,walk:a.walk&&!work,work,
   sway:Rig.state(a).sway,product:j?.id,progress:work?j.time/dur[j.id]:0,
@@ -769,7 +799,7 @@ function actor(a){
   }
  }
  if(p>.9)glow(0,0,30,'#ffe39599')
- for(let i=0;i<2;i++){g.save();if(i){g.beginPath();g.rect(-22,17-34*p,44,34*p);g.clip()}g.globalAlpha=i?1:.22;if(j.id===4)g.drawImage(art.armor,-16,-16,32,32);else{g.rotate(-.8);g.drawImage(art[icon(j.id)],-20,-8,40,16)};g.restore()}g.restore()
+ for(let i=0;i<2;i++){g.save();if(i){g.beginPath();g.rect(-22,17-34*p,44,34*p);g.clip()}g.globalAlpha=i?1:.22;if(j.id>=4)g.drawImage(art[icon(j.id)],-16,-16,32,32);else{g.rotate(-.8);g.drawImage(art[icon(j.id)],-20,-8,40,16)};g.restore()}g.restore()
  }
 }
 function glow(x,y,r,c){let b=g.createRadialGradient(x,y,0,x,y,r);b.addColorStop(0,c);b.addColorStop(1,'#ff9b2300');g.fillStyle=b;g.fillRect(x-r,y-r,r*2,r*2)}
@@ -834,7 +864,21 @@ function draw(){
  if(edit.p>=0){drawObject({...edit.o,p:edit.p});g.strokeStyle=edit.valid[edit.p]?'#8eff89':'#ff5444';g.lineWidth=3;for(let p of cells({...edit.o,p:edit.p}))g.strokeRect(X(p)-26,Y(p)-28,52,56)}}
 }
 let last=0,nextHUD=0
+let fitGear=0,fitWalk=false
+const fitActor={}
+function togglePiece(i){fitGear^=1<<i;refresh()}
+function fitting(t){
+ const c=$('fitView')
+ if(!c)return
+ const ctx=c.getContext('2d')
+ ctx.clearRect(0,0,c.width,c.height)
+ ctx.save();ctx.translate(300,490);ctx.scale(4.9,4.9)
+ ctx.fillStyle='#38180444';ctx.beginPath();ctx.ellipse(0,0,26,4,0,0,Math.PI*2);ctx.fill()
+ Rig.draw(ctx,art,3,{actor:fitActor,time:t,walk:fitWalk,dist:fitWalk?t*90:0,gear:fitGear})
+ ctx.restore()
+}
 function frame(t){
+ if(panel==='fitting')fitting(t/1000)
  let dt=last?Math.min(.1,(t-last)/1000):0;last=t
  if(!stop&&!locked()&&!document.hidden)for(let i=0;i<speed;i++)tick(dt)
  draw();if(t>nextHUD){hud();nextHUD=t+100}requestAnimationFrame(frame)
@@ -847,8 +891,8 @@ function fail(reason,file,line){
  el.querySelector('p').textContent=tr('Sürüm 18.0 · '+(line?'Satır '+line+' · ':'')+String(reason?.message||reason).slice(0,120))
 }
 window.onerror=fail
-Promise.all(['bg','bin','store0','store1','store2','store3','armbench','spear','armor','leather',1,2,'54d1','54d5','54d9','54d12','54d13',...Array.from({length:8},(_,i)=>'341'+i),...Array.from({length:4},(_,i)=>'8bd'+i)].map(id=>new Promise((yes,no)=>{
- const url='assets/'+id+(id=='bg'?'.webp':['store3','armbench','spear','armor','leather'].includes(id)?'.svg':'.webp')
+Promise.all(['human',...metalIcons,'bg','bin','store0','store1','store2','store3','armbench','spear','armor','leather',1,2,'54d1','54d5','54d9','54d12','54d13',...Array.from({length:8},(_,i)=>'341'+i),...Array.from({length:4},(_,i)=>'8bd'+i)].map(id=>new Promise((yes,no)=>{
+ const url='assets/'+id+(id=='bg'?'.webp':['store3','armbench','spear','armor','leather',...metalIcons].includes(id)?'.svg':'.webp')
  let tries=0
  function start(){
  const im=art[id]=new Image()

@@ -4,7 +4,7 @@ const Sale=(()=>{
  const smooth=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)}
  function pose(receipt,time){
   const age=time-receipt.at
-  const armor=receipt.ids[0]===4
+  const armor=receipt.ids[0]>=4
   const lift=smooth(age/.32)*(1-smooth((age-.77)/.42))
   return {ids:receipt.ids,armor,lift}
  }

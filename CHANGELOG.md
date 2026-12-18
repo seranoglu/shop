@@ -1,5 +1,10 @@
 # Değişiklik günlüğü
 
+## 18 Aralık 2026 · ChatGPT · Human erkek ve dört parça plaka zırh
+
+- Kumaş temel, metal miğfer, gövde, bot ve eldiven eklendi. Arka dizin birleşimi düzeltildi. Ayarlardan 16 kombinasyon denenebilir.
+- Üretim, demir rafına teslim, satış, kuşanma, kayıt yükleme, hareket ve dikey Canvas testleri geçti. Cihaz testi bekliyor.
+
 ## 18 Aralık 2026 · ChatGPT · Ustanın bakışı
 
 - Ustanın eski baş ve boyun hareket katsayıları geri geldi. Göz dokusu korundu, bakışı belirginleştirildi. 800 işçi ve müşteri pozu, iki yönde 32 örs karesi ve kayıtlı testler doğrulandı.
