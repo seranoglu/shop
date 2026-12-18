@@ -567,11 +567,11 @@ function forge(o){
  const page=recipePage[armor?'armor':'weapon']
  el.hidden=false;$('shade').hidden=true
  el.classList.toggle('armor',armor)
- el.style.left=Math.min(55,Math.max(45,(X(o.p)+27)/5.4))+'%'
- const y=Y(o.p)
- el.style.top=(y+(y>=620?(armor?-194:-139):83))/9.6+'%'
- const tabs=pages.length>1?'<div class="materialTabs">'+pages.map((_,i)=>
-  btn(armor?(i?'Deri':'Demir'):String(i+1),'changeRecipePage('+i+')',page===i?'hot':'')).join('')+'</div>':''
+ const tabs=pages.length>1?'<div class="materialTabs">'+pages.map((_,i)=>{
+  const material=armor?['54d12','leather'][i]:null
+  const label=material?['Demir','Deri'][i]:String(i+1)
+  return '<button aria-label="'+label+'" aria-pressed="'+(page===i)+'" onclick="changeRecipePage('+i+')">'+(material?img(material):label)+'</button>'
+ }).join('')+'</div>':''
  const recipes=pages[page].map(i=>{
   const missing=available(0)<cost[i]||available(1)<wood[i]||available(3)<hides[i]
   const label=hides[i]?hides[i]+' deri':cost[i]+' demir'+(wood[i]?' ve '+wood[i]+' odun':'')

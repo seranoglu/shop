@@ -31,7 +31,11 @@ launch()(setup+`
    changeRecipePage(page)
    const html=$('craft').innerHTML
    assert.equal(html.match(/onclick="add/g).length,4)
-   assert.ok(html.includes(lang==='en'?'>Iron<':'>Demir<'))
+   const tabs=html.split('</div>')[0]
+   assert.ok(tabs.includes(lang==='en'?'aria-label="Iron"':'aria-label="Demir"'))
+   assert.ok(tabs.includes('54d12.webp')&&tabs.includes('leather.svg'))
+   assert.ok(!/>(Iron|Leather|Demir|Deri)</.test(tabs))
+   assert.ok(tabs.includes('aria-pressed="true" onclick="changeRecipePage('+page+')"'))
    for(const id of armorPages[page])assert.ok(html.includes('add('+id+')'))
   }
   openP('forge',0)

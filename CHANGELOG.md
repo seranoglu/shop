@@ -1,5 +1,9 @@
 # Değişiklik günlüğü
 
+## 18 Aralık 2026 · ChatGPT · Üst üretim menüsü
+
+- Örs ve zırh tarifleri üst çubuğun altına alındı. Demir ve deri seçimi resimli düğmelerle yapılıyor. İki dilde simge, sekme, dört tarif, satış ve test bakiyesi kontrolleri geçti. iPhone görsel doğrulaması bekliyor.
+
 ## 18 Aralık 2026 · ChatGPT · Test bakiyesi
 
 - Özel test sitesinde yeni oyunlar 100 altınla başlar. İlk açılış, kayıt yükleme ve yeni oyun denetlendi. Ana sürümde 24 altın korundu.
