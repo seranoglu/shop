@@ -1089,15 +1089,11 @@ function windowSky(fade){
 
 // The reference scene is 940 x 1672. Mirror the mount, offset the two clocks.
 const torchLayers=[]
-function wallTorch(x,y,side,time,nightLevel){
+function wallTorch(x,y,side,time){
  const frame=Math.floor(time*24)%288,t=frame/24,tau=Math.PI*2
  const w=t*tau/12,osc=(k,b=0)=>Math.sin(k*w+b)
  const lean=3.8*osc(11)+1.6*osc(21,.5),p=(torchPower(time)-1)/.16
  g.save();g.translate(x,y);g.scale(side,1)
- function glow(a,b,r,u){const gr=g.createRadialGradient(a,b,0,a,b,r);gr.addColorStop(0,'rgba(255,157,50,'+u+')');gr.addColorStop(1,'rgba(255,152,44,0)');g.fillStyle=gr;g.fillRect(a-r,b-r,2*r,2*r)}
- g.globalAlpha=(.22+.78*nightLevel)*torchPower(time)*.82
- glow(3,-10,46,.19)
- g.globalAlpha=1
  // Fasten the collar to the inward face of the timber, below the top edge.
  g.fillStyle='#26191abf';g.fillRect(-24,34,10,14)
  g.fillStyle='#50403a';g.fillRect(-23,34,8,12)
@@ -1148,7 +1144,6 @@ function wallTorch(x,y,side,time,nightLevel){
   layer.frame=frame
  }
  g.drawImage(layer.canvas,-22,-56)
- g.globalAlpha=1;glow(0,-8,24,.16+p*.09)
  for(let j=0;j<3;j++){
  const a=(t*(4+j)/12+.37*j)%1
  g.globalAlpha=.78*Math.sin(Math.PI*a)*(1-a)
@@ -1167,37 +1162,11 @@ function lightSource([x,y,side,offset],night){
  const power=(.14+.86*night)*torchPower(S.t+offset)
  return {x:x*540/940,y:y*960/1672-7,power}
 }
-function lightAmount(target,light,scene){
+function lightAmount(target,light){
  const dx=target.x-light.x,dy=target.y-target.height*.43-light.y
  const distance=Math.hypot(dx,dy)
  if(distance>=215)return 0
- let strength=light.power*(1-distance/215)**1.4
- // Trace toward the target in floor space. Partial overlap softens the edge.
- const vx=target.x-light.x,vy=target.y-(light.y+36)
- for(const b of scene){
-  if(b===target)continue
-  const bx=b.x-light.x,by=b.y-light.y-36
-  const t=(bx*vx+by*vy)/(vx*vx+vy*vy||1)
-  if(t<=0||t>=1)continue
-  const gap=Math.hypot(bx-vx*t,by-vy*t)
-  const cover=Math.min(1,Math.max(0,1.5-gap/b.radius))
-  const rayHeight=54*(1-t)+target.height*.45*t
-  strength*=1-.85*cover*Math.min(1,b.height/rayHeight)
- }
- return strength
-}
-function castShadow(o,light){
- const dx=o.x-light.x,dy=o.y-light.y-36
- const length=Math.min(94,o.height*.79)*(.72+.28*light.power)
- g.save()
- g.translate(o.x,o.y)
- g.rotate(Math.atan2(dy,dx))
- g.scale(length,o.radius*1.24)
- const fade=g.createRadialGradient(.32,0,.04,.39,0,.85)
- fade.addColorStop(0,'#201427');fade.addColorStop(.55,'#271624ab');fade.addColorStop(1,'#28142300')
- g.globalAlpha=Math.min(.6,o.strength*.69)
- g.fillStyle=fade;g.fillRect(-.5,-1,1.8,2)
- g.restore()
+ return light.power*(1-distance/215)**1.4
 }
 // Isolate one nearby sprite at native resolution. source-atop confines the
 // warm edge light to its actual silhouette, including carried equipment.
@@ -1221,10 +1190,10 @@ function litSprite(o){
   const angle=Math.atan2(o.light.y-cy,o.light.x-cx)
   const dx=Math.cos(angle)*o.radius,dy=Math.sin(angle)*o.height*.52
   const shade=g.createLinearGradient(cx+dx,cy+dy,cx-dx,cy-dy)
-  shade.addColorStop(0,'#ffce80')
-  shade.addColorStop(.34,'#ff963b87')
+  shade.addColorStop(0,'#ffce80bf')
+  shade.addColorStop(.34,'#ff963b60')
   shade.addColorStop(.67,'#e576380c')
-  shade.addColorStop(1,'#24173170')
+  shade.addColorStop(1,'#e5763800')
   g.globalAlpha=Math.min(.75,1.03*o.strength)
   g.fillStyle=shade;g.fillRect(left,top,224,220)
  }finally{g.restore();g=screen}
@@ -1244,19 +1213,10 @@ function drawScene(n){
   scene.push({x,y,depth:a===S.hero&&S.jobs[0]?.run?Y(O(benchId(S.jobs[0].id)).p)+59:y,
    height:82,radius:19,paint:()=>actor(a)})
  }
- g.save()
- for(const l of lights){
-  g.globalAlpha=Math.min(1,l.power*.91)
-  glow(l.x,l.y,205,'#ffad5170')
-  glow(l.x,l.y,92,'#ffb45293')
- }
- g.beginPath();g.rect(44,165,452,712);g.clip()
  for(const o of scene){
   o.light=lights[o.x<270?0:1]
-  o.strength=lightAmount(o,o.light,scene)
-  if(o.strength)castShadow(o,o.light)
+  o.strength=lightAmount(o,o.light)
  }
- g.restore()
  scene.sort((a,b)=>a.depth-b.depth).forEach(litSprite)
 }
 function draw(){
@@ -1267,7 +1227,7 @@ function draw(){
  drawScene(n)
  g.fillStyle='rgba(15,23,68,'+n*.53+')';g.fillRect(0,0,540,960)
  g.save();g.scale(540/940,960/1672)
- for(const [x,y,side,offset] of mounts)wallTorch(x,y,side,S.t+offset,n)
+ for(const [x,y,side,offset] of mounts)wallTorch(x,y,side,S.t+offset)
  g.restore()
  if(!n)for(let i=0;i<26;i++){g.fillStyle='#fff7ba99';g.fillRect(110+i*43%340+10*Math.sin(S.t+i),370-(S.t*6+39*i)%220,2,2)}
  if(!S.xp&&!S.armorXP&&!S.jobs.length&&!edit&&panel!='forge'){let x=X(O(0).p)+27,y=Y(O(0).p)-47+4*Math.sin(S.t*4);g.fillStyle='#fff09a';g.strokeStyle='#6e351b';g.lineWidth=3;g.beginPath();g.moveTo(x-13,y);g.lineTo(x+13,y);g.lineTo(x,y+16);g.closePath();g.fill();g.stroke()}

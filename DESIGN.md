@@ -185,4 +185,4 @@ Deri zırh standı demir standıyla aynı askılı mankeni kullanır. Başlık, 
 
 Standda yalnızca stoktaki parçalar mankenin ölçülerine göre çizilir. Boş yerlerde ahşap görünür. Ürün silüeti gösterilmez.
 
-Meşaleler kapı köşesi hariç yan duvardaki ikinci dikmeye takılır. Yönlü renk geçişi nesne silüetine uygulanır. Gölge ve kısmi ışık engeli, nesnenin yaklaşık boyu ve taban genişliğinden hesaplanır. Gündüz etki zayıflar.
+Meşaleler kapı köşesi hariç yan duvardaki ikinci dikmeye takılır. Yönlü renk geçişi nesne silüetine uygulanır. Alev çevresinde pus veya dinamik gölge çizilmez. Yakın yüzeyler hafifçe ısınır. Gündüz etki zayıflar.

@@ -1,5 +1,9 @@
 # Değişiklik günlüğü
 
+## 18 Aralık 2026 · ChatGPT · Sade meşale ışığı
+
+- Alev çevresindeki pus, dinamik gölgeler ve ışık engelleme kaldırıldı. Yüzeylerdeki sıcak renk hafifletildi. Dikey gece görünümü, yedi test ve test bakiyesi kontrol edildi.
+
 ## 18 Aralık 2026 · ChatGPT · Dinamik meşale ışığı
 
 - Meşaleler yan duvarda zeminden yükselen ahşaba bağlandı. Yakındaki nesne ve karakterler ışık yönüne göre renk alır, arkalarına yumuşak gölge düşer. Araya girenler ışığı kısmen keser.
