@@ -962,9 +962,8 @@ function armorStation(o){
   g.drawImage(art[matIcon(mat)],x-13,-36,26,24)
   g.globalAlpha=1
   g.fillStyle='#20120e';g.fillRect(x-18,-10,36,6)
+  // Like the anvil, the bench shows stock as a bar only, without a number.
   g.fillStyle=bin[mat]<(k?4:8)?'#ff884b':'#b3d476';g.fillRect(x-17,-9,34*f,4)
-  g.font='bold 12px system-ui';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#271611'
-  g.strokeText(bin[mat],x,-14);g.fillStyle='#fff2c6';g.fillText(bin[mat],x,-14)
  }
  g.restore()
 }

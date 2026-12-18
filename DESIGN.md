@@ -173,7 +173,7 @@ Dükkânın sol altındaki çekiç simgesi üretim ve satış mobilyalarını a�
 
 ## 2×2 zırh tezgâhı
 
-Örs ve zırh tezgâhı ikişer kare genişlik ve derinliktedir. Demir ve deri ayrı bölmelerde tutulur. Deneme kapasiteleri 18 demir, 12 deri. Usta veya işçi malzemeleri taşır. Gerekirse iki tezgâh arasında demir aktarır. İki hazır ürün yuvası dolunca tezgâh bekler. Önceki kayıtlar en yakın uygun yere genişler. Alan yoksa geçici küçük görünüm korunur.
+Örs ve zırh tezgâhı ikişer kare genişlik ve derinliktedir. Demir ve deri ayrı bölmelerde tutulur. Deneme kapasiteleri 18 demir, 12 deri. Örste olduğu gibi tezgâhtaki miktar yalnızca doluluk çubuğuyla gösterilir, sayı yazılmaz. Usta veya işçi malzemeleri taşır. Gerekirse iki tezgâh arasında demir aktarır. İki hazır ürün yuvası dolunca tezgâh bekler. Önceki kayıtlar en yakın uygun yere genişler. Alan yoksa geçici küçük görünüm korunur.
 
 Demir ve Deri sekmeleri dört tarif gösterir. Deri için deneme maliyetleri başlık 2, gövde 3, bot 2 ve eldiven 1 deridir. Silah tarifleri de dörtlü sayfalar kullanır. Tek sayfada sekme gizlidir.
 

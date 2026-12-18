@@ -1,5 +1,9 @@
 # Değişiklik günlüğü
 
+## 18 Aralık 2026 · Claude · Zırh tezgâhında yalnızca çubuk
+
+- Zırh tezgâhındaki demir ve deri miktarı yazısı kaldırıldı. Örsteki gibi yalnızca doluluk çubuğu görünüyor. Mevcut tüm testler ve dikey Chrome görünüm kontrolü geçti. iPhone kontrolü bekliyor.
+
 ## 18 Aralık 2026 · ChatGPT · Dokunmatik ses başlatma
 
 - Dokunma sonunda ve uygulamaya dönüşte ses yeniden başlatılabilir. Ayarlarda mevcut çekiç ve altın sesleri denenebilir. Simüle edilmiş kesinti, üretim, satış ve kayıt testleri geçti. Fiziksel iPhone doğrulaması bekliyor.
