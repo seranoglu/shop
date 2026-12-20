@@ -1,5 +1,10 @@
 # Değişiklik günlüğü
 
+## 20 Aralık 2026 · Claude · Okunamayan kaydın yedeği
+
+- Tarayıcıdaki kayıt okunamazsa oyun yeni başlıyor ama eski metni `ocak.v2.unreadable.<zaman>` anahtarıyla saklıyor. İlk otomatik kayıt artık bozuk kaydın tek kopyasını silmiyor. Defter bu durumda yanlışlıkla "Tarayıcı kayda izin vermedi" demiyor, önceki kaydın ayrı saklandığını yazıyor. Kayıt anahtarı değişmedi.
+- Yeni save.test.cjs ile bozuk JSON, dizi ve sayı kayıtları, okunabilir kayıt, erişilemeyen depolama ve yedeklenemeyen kayıt denetlendi. Mevcut tüm testler ve Chrome'da bozuk kayıtla açılış geçti. iPhone kontrolü bekliyor.
+
 ## 19 Aralık 2026 · ChatGPT · Yürüyüşte ışık geçişi
 
 - Karakterler ve eldeki eşyalar meşale sınırında çizim katmanı değiştirmiyor. Zemin ve sabit eşyaların ışığı korundu. Yedi test geçti. Gündüz ve gece 322 karede katman geçişi kalmadı. Bildirilen beyazlama yerelde tekrarlanamadı, iPhone kontrolü bekliyor.
